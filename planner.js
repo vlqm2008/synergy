@@ -304,10 +304,11 @@ function showPlanner() {
 function renderWorkspaceStart(d, r, fit, fc, s) {
   const peak = months[fit.peak];
   return `
-    <header class="ws-heading">
+    <header class="ws-heading suite-ws-head"><div>
       <div class="ws-context">${statusBadgeHtml(d)} <span>${period(d)}</span></div>
       <h1>${d.title} energy overview</h1>
       <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
+      </div>${campusMedia(active)}
     </header>
     <div class="ws-grid">
       <section class="ws-card" aria-labelledby="ws-chart">
@@ -436,7 +437,7 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
           const val = (k * niceTop) / 4;
           const py = y(val);
           return `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-                  <text x="${padL - 6}" y="${(py + 4).toFixed(1)}" text-anchor="end">${val >= 1000 ? fmt(val / 1000, 0) + "k" : val}</text>`;
+                  <text class="suite-axis-value" x="${padL - 6}" y="${(py + 4).toFixed(1)}" text-anchor="end">${val >= 1000 ? fmt(val / 1000, 0) + "k" : val}</text>`;
         }).join("")}
         ${gapRect}
         <path d="${basePts.join(" ")}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="2 4"/>
@@ -457,7 +458,7 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
         ${labels
           .map(
             (lb, i) =>
-              `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#6d28d9;font-weight:700" : ""}">${lb}</text>`
+              `<text class="suite-axis-month ${i===fcSlot || (i%3===0 && Math.abs(i-fcSlot)>1) ? "" : "suite-axis-skip"}" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#6d28d9;font-weight:700" : ""}">${lb}</text>`
           )
           .join("")}
       </svg>

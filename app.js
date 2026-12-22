@@ -70,34 +70,49 @@ const list = (a, v) => options(Object.fromEntries(a.map((x) => [x, x])), v);
 const select = (o, v, handler, label, icon = "") =>
   `<label class="select">${icon ? I(icon) : ""}<select aria-label="${label}" onchange="${handler.replaceAll('"', "&quot;")}">${o}</select>${I("chevron-down")}</label>`;
 
-function toggleMenu() {
-  document.body.classList.toggle("open");
+function toggleMenu(force) {
+  const open = typeof force === "boolean"
+    ? document.body.classList.toggle("open", force)
+    : document.body.classList.toggle("open");
+  const button = $("#bar .mobile");
+  button?.setAttribute("aria-expanded", String(open));
+  if (open) $("#side a.on")?.focus();
+  else if (button && button.offsetParent) button.focus();
 }
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("open")) toggleMenu(false);
+});
 
 let workspaceDetail = false;
 let decisionDetail = false;
 
 function navigate() {
   const [rawHash, query] = location.hash.slice(1).split("?");
-  const view = rawHash || "landing";
+  if (rawHash === "landing") {
+    location.replace(new URL("./index.html", location.href));
+    return;
+  }
+  const view = rawHash || "choose";
+  const options = new URLSearchParams(query);
+  const campus = options.get("campus");
+  if (campus && Object.hasOwn(network,campus)) {
+    active = campus;
+    persist();
+  }
   const publicView = Object.hasOwn(publicPages, view);
   document.body.classList.remove("open");
   document.body.dataset.surface = publicView ? "public" : "workspace";
-  document.getElementById("public-site").hidden = !publicView;
+  const shell = document.getElementById("public-site");
+  shell.hidden = !publicView;
   if (publicView) {
     leavePlanner();
     renderPublic(view);
     window.scrollTo(0, 0);
     return;
   }
-  const options = new URLSearchParams(query);
+  shell.replaceChildren();
   workspaceDetail = rawHash === "home" && options.get("view") === "detail";
   decisionDetail = options.get("view") === "detail";
-  const campus = options.get("campus");
-  if (rawHash === "home" && ["vku", "jnu", "kmutnb"].includes(campus)) {
-    active = campus;
-    persist();
-  }
   page = nav.find((r) => r[0] === rawHash)?.[0] || "home";
   document.body.classList.remove("open");
   render();
@@ -118,12 +133,13 @@ function render() {
   const unreviewedCount = db.events.filter((_, j) => !log[j]).length;
 
   $("#side").innerHTML = `
-    <a class="logo" href="#landing"><img src="logo.svg" alt="" />Synergy <sup>2.0</sup></a>
+    <a class="logo" href="./index.html"><img src="logo.svg" alt="" />Synergy</a>
+    <div class="workspace-context"><span>Current campus</span><a href="#choose">${active.toUpperCase()} · Switch campus</a></div>
     <div class="navlabel">Workspace</div>
     ${primaryLinks
       .map(
         ([id, n, ic]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
+          `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
       )
       .join("")}
     <details class="nav-secondary" ${isToolActive ? "open" : ""}>
@@ -131,11 +147,13 @@ function render() {
       ${tools
         .map(
           ([id, n, ic]) =>
-            `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`
+            `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`
         )
         .join("")}
     </details>
     <div class="bottom">
+      <a class="link suite-library-link" href="#tools">${I("layout-dashboard")} Explore tools</a>
+      <a class="link suite-library-link" href="./index.html#lab">${I("sun")} Field Lab</a>
       <div class="team">
         <strong>06</strong>
         <div>Team Synergy<small>VKU · JNU · KMUTNB</small></div>
@@ -145,7 +163,7 @@ function render() {
 
   $("#bar").innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;min-width:0">
-      <button type="button" class="mobile" aria-label="Toggle navigation menu" onclick="toggleMenu()">${I("menu")}</button>
+      <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")}</button>
       <div class="crumb">
         ${I("panels-top-left")}
         <span class="crumb-root">${isPlanner() ? "Campus Decision Workspace" : "Reference Benchmark Lab"}</span>

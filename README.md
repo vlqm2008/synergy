@@ -4,6 +4,12 @@ Live platform: **[https://vlqm2008.github.io/synergy/](https://vlqm2008.github.i
 
 Client-side energy monitoring, chronological forecasting, carbon disclosure, climate sensitivity, circular equipment planning, and geospatial roof validation for academic campuses in **Vietnam (VKU)**, **South Korea (JNU)**, and **Thailand (KMUTNB)** — built for the **Global Net-Zero AI Co-Lab & Hackathon 2026**.
 
+## Website entry points
+
+- The GitHub Pages root opens **Synergy Field Lab**, with a Three.js teaching model, interactive campus evidence, a scenario lab and public project references.
+- **Explore tools**, campus selection, the VKU case study and the application use workspace.html. Bookmarks to the original root URL with a workspace hash automatically open the corresponding workspace view. Existing scenarios stay on the same GitHub Pages origin.
+- Real campus satellite crops are attributed in [image credits](field/credits.html). Public project references are explicitly separate from Synergy's modeled interventions. The design's tool discovery and concise top navigation were informed by [SpringWave](https://www.springwave.io.vn/explore.html).
+
 ## Primary Three-Minute Facility Manager Flow
 
 1. **Overview (`#home`)** — Select a campus (`VKU` default, `JNU`, or `KMUTNB`) and inspect its actual reporting window and provenance (`Reported`, `Reported · Partial (8 mo)`, or `Simulated`). Review observed monthly electricity (`kWh`), daily-average intensity (`kWh/day`), the chronological next-month operational forecast vs. last-month baseline, an inline **Hotter month (`+Δ°C`)** stress control, and the top ranked operational recommendation with quantified kWh and Scope-2 carbon impact.

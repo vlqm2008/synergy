@@ -1,5 +1,4 @@
 const publicPages = {
- landing: "Campus energy decisions",
  tools: "Explore tools",
  case: "VKU case study",
  choose: "Choose a campus",
@@ -7,59 +6,64 @@ const publicPages = {
 const campusCards = [
  ["vku","Vietnam","VKU","Da Nang","Reported","Jan–Dec 2024","University-wide electricity totals."],
  ["jnu","South Korea","JNU","Jeju","Reported · partial","Jan–Aug 2026","Ara Lot 1 meter records."],
- ["kmutnb","Thailand","KMUTNB","Bangkok","Simulated","Jan–Dec 2024","A three-building scenario."],
+ ["kmutnb","Thailand","KMUTNB","Bangkok","Simulated","Jan–Dec 2024","A three-building energy scenario."],
 ];
-function renderPublic(view) {
- const titles = publicPages[view];
- const action = '<a class="sp-primary" href="#choose">Launch workspace <span aria-hidden="true">↗</span></a>';
- const caseLink = '<a class="sp-secondary" href="#case">Read the VKU case study <span aria-hidden="true">→</span></a>';
- let content;
- if (view === "landing") content = `
- <section class="sp-hero sp-portal-hero">
-  <div><p class="sp-label">Campus energy · Team 06</p><h1>Choose your next energy-saving action.</h1>
-   <p class="sp-intro">Understand campus electricity use, compare practical interventions, and show what each decision could save.</p>
-   <div class="sp-actions">${action}<a class="sp-secondary" href="#tools">Explore tools <span aria-hidden="true">→</span></a></div>
-  </div>
-  <figure><img src="campus-illustration.webp" width="1536" height="1024" alt="Illustration of a university building at dusk"><figcaption>Illustrative campus scene</figcaption></figure>
- </section>
- <section class="sp-quick" aria-label="Featured tools">
- ${campusTools.slice(0,3).map(([group,label,description,route,icon])=>`<a href="#${route}"><span class="catalog-icon" aria-hidden="true">${I(icon) || I("database")}</span><strong>${label}</strong><span>${description}</span></a>`).join("")}
- </section>
- <section class="sp-steps" aria-labelledby="sp-campuses"><h2 id="sp-campuses">Explore the three campuses</h2><div class="sp-grid sp-campus-links">
-  ${campusCards.map(([id,country,name,city,status,period,scope])=>`<a href="#home?campus=${id}"><p class="sp-label">${country} · ${city}</p><h3>${name} <span aria-hidden="true">↗</span></h3><p>${status} · ${period}</p><p>${scope}</p></a>`).join("")}
- </div></section>
- <section class="sp-callout"><div><p class="sp-label">Case study · Vietnam</p><h2>Could a lighting retrofit help VKU?</h2></div>${caseLink}</section>`;
- if (view === "tools") content = catalogMarkup();
- if (view === "case") content = `
- <div class="sp-case">
- <div><a class="sp-back" href="#landing">← Home</a><p class="sp-label">VKU · Da Nang, Vietnam</p>
- <h1>Testing a lighting retrofit at VKU.</h1>
- <p class="sp-intro">Compare an assumed retrofit with the campus electricity baseline before deciding which circuit to verify.</p>
- <a class="sp-primary" href="#home?campus=vku">Open VKU workspace <span aria-hidden="true">↗</span></a></div>
- <div class="sp-case-facts"><p class="sp-label">Evidence and scope</p><h2>1,391,056 <small>kWh</small></h2><p>Reported institutional electricity · January–December 2024</p><hr><p>Individual classroom use requires separate measurements.</p></div>
- <section class="sp-steps"><h2>What the scenario tests</h2><div class="sp-grid">
- <article><h3>Inputs</h3><p>Illustrative retrofit of 100 fixtures from 40 W to 24 W over 2,000 operating hours.</p></article>
- <article><h3>Estimated effect</h3><p>3,200 kWh per year before any adjustment for actual operating hours. Example only.</p></article>
- <article><h3>Verification</h3><p>Confirm count, wattage and operating hours, then meter a pilot circuit before and after.</p></article>
- </div></section></div>`;
- if (view === "choose") content = `
- <section class="sp-picker"><a class="sp-back" href="#landing">← Home</a><p class="sp-label">Campus workspace</p>
- <h1>Choose a campus.</h1><p class="sp-intro">Each dataset has a different reporting period and scope.</p>
- <form id="sp-campus"><fieldset class="sp-grid"><legend class="sp-sr">Campus</legend>
+function campusMedia(id, extraClass = "") {
+ const image = campusVisuals[id];
+ return `<span class="suite-campus-picture ${extraClass}">
+   <img src="${image.asset}" alt="${image.alt}" loading="lazy" width="1080" height="720">
+   <span class="suite-photo-label">Sentinel-2 · <time datetime="${image.date}">${image.date}</time></span>
+ </span>`;
+}
+function campusPicker() {
+ return `<section class="suite-section">
+ <div class="suite-intro"><p class="sp-label">Campus workspace</p>
+ <h1>Choose a campus.</h1><p class="sp-intro">Check how each dataset was collected, then open your workspace.</p></div>
+ <form id="sp-campus"><fieldset class="sp-grid suite-campus-grid"><legend class="sp-sr">Campus</legend>
  ${campusCards.map(([id,country,name,city,status,period,scope]) => `
- <label class="sp-option"><input type="radio" name="campus" value="${id}" ${active===id?"checked":""} required>
- <span class="sp-label">${country}</span><strong>${name}</strong><span>${city} · ${period}</span><span class="sp-status">${status}</span><span>${scope}</span></label>`).join("")}
- </fieldset><button class="sp-primary" type="submit">Open workspace <span aria-hidden="true">↗</span></button></form></section>`;
+ <label class="suite-campus-option"><input type="radio" name="campus" value="${id}" ${active===id?"checked":""} required>
+ ${campusMedia(id)}
+ <span class="suite-campus-copy">
+ <span class="sp-label">${country} · ${city}</span><strong>${name}</strong><span class="suite-pill">${status}</span><span>${period}</span><span>${scope}</span>
+ </span></label>`).join("")}
+ </fieldset><div class="suite-form-end"><button class="sp-primary" type="submit">Open workspace</button><a href="index.html#evidence">Compare data coverage</a></div></form></section>`;
+}
+function campusCaseStudy() {
+ return `<article class="suite-section">
+ <div class="suite-case-intro">
+ <div class="suite-intro"><p class="sp-label">VKU · Da Nang, Vietnam</p>
+ <h1>Testing a lighting retrofit at VKU.</h1>
+ <p class="sp-intro">Compare a modeled retrofit with the campus electricity baseline. Use the result to decide what to verify on a pilot circuit.</p>
+ <a class="sp-primary" href="#home?campus=vku">Open VKU workspace</a></div>
+ ${campusMedia("vku","suite-case-media")}
+ </div>
+ <div class="suite-case-evidence">
+ <div><p class="sp-label">Reported electricity</p><strong>${fmt(_sum(network.vku.load),0)} kWh</strong><p>University-wide · January–December 2024</p></div>
+ <div><p class="sp-label">Modeled retrofit</p><strong>3,200 kWh</strong><p>100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000.</p></div>
+ </div>
+ <div class="suite-case-verify">
+ <div><h2>What to verify on site</h2><p>Confirm the lamp count, wattage and operating hours. Measure the same pilot circuit before and after changing the lamps on comparable occupied days.</p></div>
+ <div class="suite-form-end"><a class="sp-primary" href="#plan?campus=vku">Compare actions at VKU</a><a href="index.html#projects">See documented projects</a></div>
+ </div></article>`;
+}
+function renderPublic(view) {
+ const content = {tools:catalogMarkup,case:campusCaseStudy,choose:campusPicker}[view]();
  const shell = document.getElementById("public-site");
- shell.innerHTML = `<header class="sp-top"><a class="sp-brand" href="#landing"><img src="logo.svg" alt="">Synergy</a>
- <nav aria-label="Public site"><a href="#tools" ${view==="tools"?'aria-current="page"':""}>Explore</a><a href="#case" ${view==="case"?'aria-current="page"':""}>Case study</a><a href="#choose" ${view==="choose"?'aria-current="page"':""}>Workspace</a></nav></header>
- <div class="sp-content" role="main" tabindex="-1">${content}</div>
- <footer class="sp-footer"><span>Synergy · Team 06</span><a href="#sources">Data sources</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></footer>`;
+ shell.innerHTML = `<header class="suite-top"><div class="suite-top-inner">
+ <a class="suite-brand" href="./index.html" aria-label="Synergy home"><img src="logo.svg" alt="" width="28" height="28"><strong>Synergy</strong></a>
+ <nav class="suite-top-nav" aria-label="Public site">
+  <a href="index.html#lab">Field Lab</a><a href="#tools" ${view==="tools"?'aria-current="page"':""}>Explore</a>
+  <a href="index.html#projects">Projects</a><a href="#choose" class="suite-open" ${view==="choose"?'aria-current="page"':""}>Workspace</a>
+ </nav><details class="suite-public-menu"><summary>Menu</summary><nav aria-label="Mobile site menu">
+  <a href="index.html#lab">Field Lab</a><a href="#tools">Explore tools</a><a href="index.html#projects">Campus projects</a><a href="#choose">Open workspace</a>
+ </nav></details></div></header>
+ <div class="suite-content" role="main" tabindex="-1">${content}</div>
+ <footer class="suite-footer"><div><strong>Synergy · Team 06</strong><a href="#sources">Data sources</a><a href="field/credits.html">Image credits</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></div></footer>`;
  if (view === "tools") bindCatalog(shell);
- document.title = titles + " · Synergy";
+ document.title = publicPages[view] + " · Synergy";
  document.getElementById("sp-campus")?.addEventListener("submit", (event) => {
-   event.preventDefault();
-   location.hash = "home?campus=" + new FormData(event.currentTarget).get("campus");
+  event.preventDefault();
+  location.hash = "home?campus=" + new FormData(event.currentTarget).get("campus");
  });
- shell.querySelector(".sp-content").focus({ preventScroll: true });
+ shell.querySelector(".suite-content").focus({ preventScroll: true });
 }
