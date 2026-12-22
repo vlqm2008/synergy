@@ -1,5 +1,6 @@
 const publicPages = {
  landing: "Campus energy decisions",
+ tools: "Explore tools",
  case: "VKU case study",
  choose: "Choose a campus",
 };
@@ -14,19 +15,21 @@ function renderPublic(view) {
  const caseLink = '<a class="sp-secondary" href="#case">Read the VKU case study <span aria-hidden="true">→</span></a>';
  let content;
  if (view === "landing") content = `
- <section class="sp-hero">
+ <section class="sp-hero sp-portal-hero">
   <div><p class="sp-label">Campus energy · Team 06</p><h1>Choose your next energy-saving action.</h1>
    <p class="sp-intro">Understand campus electricity use, compare practical interventions, and show what each decision could save.</p>
-   <div class="sp-actions">${action}${caseLink}</div>
+   <div class="sp-actions">${action}<a class="sp-secondary" href="#tools">Explore tools <span aria-hidden="true">→</span></a></div>
   </div>
-  <figure><img src="workspace-preview.webp" width="1440" height="900" alt="Synergy workspace with the VKU consumption chart and an example lighting recommendation"><figcaption>VKU workspace · Example planning scenario</figcaption></figure>
+  <figure><img src="campus-illustration.webp" width="1536" height="1024" alt="Illustration of a university building at dusk"><figcaption>Illustrative campus scene</figcaption></figure>
  </section>
- <section class="sp-steps" aria-labelledby="sp-how"><h2 id="sp-how">From meter readings to a decision</h2><div class="sp-grid">
-  <article><h3>Review electricity use</h3><p>See what changed within the available meter period.</p></article>
-  <article><h3>Compare actions</h3><p>Change assumptions for lighting, schedules or rooftop solar.</p></article>
-  <article><h3>Share a plan</h3><p>Export energy and carbon estimates for review.</p></article>
+ <section class="sp-quick" aria-label="Featured tools">
+ ${campusTools.slice(0,3).map(([group,label,description,route,icon])=>`<a href="#${route}"><span class="catalog-icon" aria-hidden="true">${I(icon) || I("database")}</span><strong>${label}</strong><span>${description}</span></a>`).join("")}
+ </section>
+ <section class="sp-steps" aria-labelledby="sp-campuses"><h2 id="sp-campuses">Explore the three campuses</h2><div class="sp-grid sp-campus-links">
+  ${campusCards.map(([id,country,name,city,status,period,scope])=>`<a href="#home?campus=${id}"><p class="sp-label">${country} · ${city}</p><h3>${name} <span aria-hidden="true">↗</span></h3><p>${status} · ${period}</p><p>${scope}</p></a>`).join("")}
  </div></section>
  <section class="sp-callout"><div><p class="sp-label">Case study · Vietnam</p><h2>Could a lighting retrofit help VKU?</h2></div>${caseLink}</section>`;
+ if (view === "tools") content = catalogMarkup();
  if (view === "case") content = `
  <div class="sp-case">
  <div><a class="sp-back" href="#landing">← Home</a><p class="sp-label">VKU · Da Nang, Vietnam</p>
@@ -49,9 +52,10 @@ function renderPublic(view) {
  </fieldset><button class="sp-primary" type="submit">Open workspace <span aria-hidden="true">↗</span></button></form></section>`;
  const shell = document.getElementById("public-site");
  shell.innerHTML = `<header class="sp-top"><a class="sp-brand" href="#landing"><img src="logo.svg" alt="">Synergy</a>
- <nav aria-label="Public site"><a href="#case" ${view==="case"?'aria-current="page"':""}>Case study</a><a href="#choose" ${view==="choose"?'aria-current="page"':""}>Workspace</a></nav></header>
+ <nav aria-label="Public site"><a href="#tools" ${view==="tools"?'aria-current="page"':""}>Explore</a><a href="#case" ${view==="case"?'aria-current="page"':""}>Case study</a><a href="#choose" ${view==="choose"?'aria-current="page"':""}>Workspace</a></nav></header>
  <div class="sp-content" role="main" tabindex="-1">${content}</div>
  <footer class="sp-footer"><span>Synergy · Team 06</span><a href="#sources">Data sources</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></footer>`;
+ if (view === "tools") bindCatalog(shell);
  document.title = titles + " · Synergy";
  document.getElementById("sp-campus")?.addEventListener("submit", (event) => {
    event.preventDefault();
