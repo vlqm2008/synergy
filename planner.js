@@ -258,6 +258,13 @@ function showPlanner() {
     $("#page").innerHTML = renderWorkspaceStart(d, r, fit, fc, s);
     return;
   }
+  const guidedView = {audit:decisionAudit, plan:decisionPlan, report:decisionReport}[page];
+  if (guidedView && !decisionDetail) {
+    $("#bar .right").innerHTML = '<a class="btn" href="#choose">Change campus</a>';
+    $("#page").innerHTML = guidedView(d, s, r, fit, fc);
+    if (page === "plan") bindDecisionPlan(d,s,r);
+    return;
+  }
   $("#bar .right").innerHTML = `
     <button type="button" onclick="exportPlan()">${I("download")} Export CSV</button>
     ${

@@ -27,7 +27,7 @@ const sites = {
 const nav = [
   ["home", "Overview", "layout-dashboard", "1"],
   ["audit", "Energy audit", "file-chart-column", "2"],
-  ["plan", "Scenario planner", "sliders-horizontal", "3"],
+  ["plan", "Compare actions", "sliders-horizontal", "3"],
   ["report", "Decision report", "clipboard-check", "4"],
   ["solar", "Solar map", "sun", ""],
   ["agent", "Gemini advisor", "zap", ""],
@@ -75,6 +75,7 @@ function toggleMenu() {
 }
 
 let workspaceDetail = false;
+let decisionDetail = false;
 
 function navigate() {
   const [rawHash, query] = location.hash.slice(1).split("?");
@@ -91,6 +92,7 @@ function navigate() {
   }
   const options = new URLSearchParams(query);
   workspaceDetail = rawHash === "home" && options.get("view") === "detail";
+  decisionDetail = options.get("view") === "detail";
   const campus = options.get("campus");
   if (rawHash === "home" && ["vku", "jnu", "kmutnb"].includes(campus)) {
     active = campus;
@@ -121,7 +123,7 @@ function render() {
     ${primaryLinks
       .map(
         ([id, n, ic]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${I(ic)}${n}</a>`
+          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
       )
       .join("")}
     <details class="nav-secondary" ${isToolActive ? "open" : ""}>
