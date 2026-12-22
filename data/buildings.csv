@@ -1,0 +1,115 @@
+﻿site,osm_way,label,building,lat,lon,area_m2,box_long_m,box_short_m,fill_ratio,target_inside,center_offset_m,edited,source,reference_type
+VKU,1044449889,Kí túc xá,dormitory,15.9732298,108.2519004,5958.8,100.5,84.8,0.699,True,46.3,2023-05-07T08:28:52Z,https://www.openstreetmap.org/way/1044449889,OSM proxy only
+VKU,1044449886,eSTI,university,15.9744614,108.251529,1491.7,63.3,41.5,0.567,False,96.7,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/1044449886,OSM proxy only
+VKU,1044449887,Khu A,university,15.9745809,108.2522828,1626.6,62.1,41.8,0.627,False,113.2,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/1044449887,OSM proxy only
+VKU,998387237,khu C,university,15.9741908,108.2530632,1249.7,64.7,21.9,0.884,False,142.8,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/998387237,OSM proxy only
+VKU,998376350,Hội trường K,yes,15.9749595,108.2514657,374.7,24.8,18.8,0.806,False,151.2,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/998376350,OSM proxy only
+VKU,1044449884,Tòa nhà hành chính,university,15.97507,108.251712,879.3,43.0,36.7,0.557,False,158.3,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/1044449884,OSM proxy only
+VKU,1044449888,Khu B,university,15.9745582,108.2530161,1539.3,71.0,37.7,0.575,False,160.2,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/1044449888,OSM proxy only
+VKU,998376349,,yes,15.975207,108.251401,175.3,14.1,12.4,1.0,False,179.4,2021-11-02T10:50:20Z,https://www.openstreetmap.org/way/998376349,OSM proxy only
+VKU,998387215,Khu E,university,15.9755676,108.2522439,1778.2,65.4,43.5,0.625,False,216.7,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/998387215,OSM proxy only
+VKU,998296400,Khu K,yes,15.9757047,108.2515679,3073.7,66.2,46.4,1.0,False,229.8,2021-11-02T03:59:43Z,https://www.openstreetmap.org/way/998296400,OSM proxy only
+VKU,1044449881,Khu D,university,15.9755697,108.2529706,2038.1,74.4,43.2,0.634,False,244.2,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/1044449881,OSM proxy only
+VKU,1169542374,,yes,15.9732177,108.2493812,863.8,69.6,12.8,0.968,False,268.9,2023-05-07T08:28:52Z,https://www.openstreetmap.org/way/1169542374,OSM proxy only
+VKU,998387222,Phòng Dịch Vụ,university,15.9759328,108.2530022,990.1,73.2,14.8,0.911,False,281.3,2023-02-25T15:43:24Z,https://www.openstreetmap.org/way/998387222,OSM proxy only
+VKU,998376342,Khu ngồi,grandstand,15.9768698,108.2518798,765.1,63.7,12.0,1.0,False,356.7,2022-03-27T10:59:47Z,https://www.openstreetmap.org/way/998376342,OSM proxy only
+JNU,286085051,사회과학대학,university,33.4547771,126.5619348,2201.5,95.0,38.1,0.608,True,33.5,2018-12-25T03:51:58Z,https://www.openstreetmap.org/way/286085051,OSM proxy only
+JNU,471697621,학생회관,yes,33.4551037,126.5605542,2767.2,65.4,58.1,0.729,False,100.0,2026-03-18T13:48:18Z,https://www.openstreetmap.org/way/471697621,OSM proxy only
+JNU,471297909,경상대학 1호관,university,33.4539885,126.5618415,1782.1,77.8,44.6,0.514,False,101.7,2026-03-18T13:48:18Z,https://www.openstreetmap.org/way/471297909,OSM proxy only
+JNU,471490497,본관,school,33.4559329,126.562076,4035.9,157.9,45.8,0.558,False,124.7,2026-03-18T13:48:18Z,https://www.openstreetmap.org/way/471490497,OSM proxy only
+JNU,482676134,사범대학1호관,university,33.4549948,126.5630365,1203.5,64.2,18.8,1.0,False,134.4,2021-07-28T06:04:46Z,https://www.openstreetmap.org/way/482676134,OSM proxy only
+JNU,471377429,외국어교육관,university,33.4540945,126.5604245,1211.3,58.2,24.4,0.853,False,139.7,2018-12-25T04:06:27Z,https://www.openstreetmap.org/way/471377429,OSM proxy only
+JNU,471297922,경상대학 2호관,university,33.453992,126.5628885,2124.6,77.9,40.8,0.668,False,155.5,2026-03-18T13:48:18Z,https://www.openstreetmap.org/way/471297922,OSM proxy only
+JNU,286070813,체육관,yes,33.4560994,126.5604773,1982.2,46.5,42.6,1.0,False,170.4,2018-12-25T03:51:57Z,https://www.openstreetmap.org/way/286070813,OSM proxy only
+JNU,286085048,정보통신원,university,33.4545413,126.5634904,909.3,43.3,21.0,1.0,False,180.1,2018-12-25T03:51:57Z,https://www.openstreetmap.org/way/286085048,OSM proxy only
+JNU,471377428,법학전문대학원,university,33.4534779,126.5603347,2238.4,79.1,33.4,0.847,False,195.0,2018-12-25T04:06:26Z,https://www.openstreetmap.org/way/471377428,OSM proxy only
+JNU,471377422,미술관,university,33.4529911,126.5617092,1576.0,59.1,29.3,0.91,False,210.0,2018-12-25T04:06:25Z,https://www.openstreetmap.org/way/471377422,OSM proxy only
+JNU,471490807,아라뮤즈홀,university,33.453739,126.5596457,3442.6,76.3,52.9,0.853,False,221.3,2018-12-25T04:06:33Z,https://www.openstreetmap.org/way/471490807,OSM proxy only
+JNU,286237890,중앙도서관,yes,33.4526623,126.5608672,2541.8,65.6,38.8,1.0,False,255.4,2026-08-29T06:03:34Z,https://www.openstreetmap.org/way/286237890,OSM proxy only
+JNU,471377416,교양강의동,university,33.4557129,126.5642991,2018.9,76.4,27.1,0.974,False,267.6,2018-12-25T04:06:25Z,https://www.openstreetmap.org/way/471377416,OSM proxy only
+JNU,471377430,효담교수회관,university,33.4528751,126.5599717,804.2,42.7,19.8,0.949,False,269.1,2018-12-25T04:06:27Z,https://www.openstreetmap.org/way/471377430,OSM proxy only
+JNU,471377424,조소실습관,university,33.4525037,126.5621832,654.8,27.5,24.2,0.983,False,269.4,2018-12-25T04:06:26Z,https://www.openstreetmap.org/way/471377424,OSM proxy only
+JNU,471377417,간호대학,university,33.4560082,126.5641902,1948.3,84.6,36.2,0.637,False,271.5,2018-12-25T04:06:25Z,https://www.openstreetmap.org/way/471377417,OSM proxy only
+JNU,369681556,,university,33.4554448,126.5587277,315.1,20.8,15.1,1.0,False,273.9,2015-09-08T13:18:51Z,https://www.openstreetmap.org/way/369681556,OSM proxy only
+JNU,286070802,,university,33.456729,126.5596276,464.6,35.3,21.3,0.619,False,274.7,2015-09-08T13:18:54Z,https://www.openstreetmap.org/way/286070802,OSM proxy only
+JNU,953800083,야외음악당,yes,33.4571681,126.5628212,160.2,15.0,12.3,0.872,False,277.9,2021-06-12T17:20:58Z,https://www.openstreetmap.org/way/953800083,OSM proxy only
+JNU,953564621,디지털도서관,yes,33.452313,126.5608919,2401.3,64.4,47.1,0.791,False,292.4,2021-06-11T19:23:00Z,https://www.openstreetmap.org/way/953564621,OSM proxy only
+JNU,964179014,제주대학교 통번역대학원,university,33.4565314,126.5640665,1726.1,84.4,21.9,0.934,False,293.5,2021-07-14T05:08:12Z,https://www.openstreetmap.org/way/964179014,OSM proxy only
+JNU,953564967,음악관,university,33.4523943,126.5628154,1582.0,51.3,36.5,0.846,False,298.3,2021-06-11T19:25:14Z,https://www.openstreetmap.org/way/953564967,OSM proxy only
+JNU,471377419,평생교육원,university,33.4523946,126.560152,781.1,58.1,17.1,0.788,False,306.9,2018-12-25T04:06:25Z,https://www.openstreetmap.org/way/471377419,OSM proxy only
+JNU,471377421,의과대학,university,33.4529849,126.564048,2672.8,89.2,37.5,0.799,False,310.2,2018-12-25T04:06:25Z,https://www.openstreetmap.org/way/471377421,OSM proxy only
+JNU,286070815,약학대학,university,33.4573994,126.5601164,1172.0,57.3,20.5,1.0,False,311.2,2021-08-02T05:47:09Z,https://www.openstreetmap.org/way/286070815,OSM proxy only
+JNU,471377394,공과대학 4호관,university,33.4547307,126.5650586,4299.5,127.1,34.9,0.968,False,322.3,2018-12-25T04:06:24Z,https://www.openstreetmap.org/way/471377394,OSM proxy only
+JNU,964178491,해양과학대학 1호관,university,33.4571198,126.5638555,1173.6,67.5,18.0,0.967,False,325.1,2021-07-14T05:03:54Z,https://www.openstreetmap.org/way/964178491,OSM proxy only
+JNU,953556450,인문대학 1호관,university,33.4534862,126.5583968,2142.8,107.2,34.6,0.578,False,335.4,2021-06-11T18:38:50Z,https://www.openstreetmap.org/way/953556450,OSM proxy only
+JNU,471377426,게스트하우스,university,33.4522817,126.559676,1339.4,62.0,23.6,0.917,False,339.3,2018-12-25T04:06:26Z,https://www.openstreetmap.org/way/471377426,OSM proxy only
+JNU,953800624,친환경농업연구소,university,33.4578173,126.5627107,1687.3,53.9,52.4,0.597,False,341.6,2021-06-12T17:25:27Z,https://www.openstreetmap.org/way/953800624,OSM proxy only
+JNU,953547407,해양과학대학 3호관,university,33.457312,126.5642326,1246.4,64.1,21.5,0.902,False,364.2,2021-06-11T17:46:38Z,https://www.openstreetmap.org/way/953547407,OSM proxy only
+JNU,741724816,인문대학 2호관,university,33.4528399,126.5584309,3201.2,114.3,34.7,0.807,False,371.4,2019-11-03T19:14:03Z,https://www.openstreetmap.org/way/741724816,OSM proxy only
+JNU,471377425,골프아카데미,university,33.4516618,126.5629835,1037.6,73.9,18.8,0.745,False,379.8,2018-12-25T04:06:26Z,https://www.openstreetmap.org/way/471377425,OSM proxy only
+JNU,953543988,공과대학 3호관,university,33.4564727,126.565227,1875.6,95.4,31.3,0.629,False,380.8,2021-06-11T17:27:09Z,https://www.openstreetmap.org/way/953543988,OSM proxy only
+JNU,953800279,생명자원과학대학,university,33.4582511,126.5626472,1311.4,71.4,19.3,0.951,False,386.2,2021-06-12T17:22:43Z,https://www.openstreetmap.org/way/953800279,OSM proxy only
+JNU,369681559,공동실험실습관,university,33.4581522,126.5601424,1084.7,62.1,19.1,0.915,False,387.0,2018-12-25T03:54:07Z,https://www.openstreetmap.org/way/369681559,OSM proxy only
+JNU,286070805,자연과학대학2호관,university,33.4583652,126.5602877,1639.9,79.7,34.5,0.596,False,405.0,2018-12-25T03:51:57Z,https://www.openstreetmap.org/way/286070805,OSM proxy only
+JNU,953787363,수의과대학,university,33.4520978,126.558607,1369.9,86.7,17.5,0.904,False,415.5,2021-06-12T16:32:02Z,https://www.openstreetmap.org/way/953787363,OSM proxy only
+JNU,471697017,Jeju National University Museum,yes,33.4586971,126.5618461,1759.1,55.4,31.8,1.0,False,423.7,2025-04-01T07:48:26Z,https://www.openstreetmap.org/way/471697017,OSM proxy only
+JNU,471377420,공과대학 부설공장,university,33.4557879,126.5660362,2516.7,84.7,42.5,0.699,False,424.8,2021-06-11T17:32:53Z,https://www.openstreetmap.org/way/471377420,OSM proxy only
+JNU,953546804,공과대학 1호관,university,33.4570736,126.5654479,2220.9,109.4,21.8,0.931,False,432.7,2021-06-11T17:42:15Z,https://www.openstreetmap.org/way/953546804,OSM proxy only
+JNU,471368858,해양과학대학 4호관,university,33.4548733,126.56632,2144.4,59.0,36.5,0.994,False,439.1,2018-12-25T04:06:24Z,https://www.openstreetmap.org/way/471368858,OSM proxy only
+JNU,953546128,감귤화훼과학기술센터,university,33.4588276,126.5624538,1223.7,53.5,23.5,0.975,False,444.7,2021-06-11T17:39:01Z,https://www.openstreetmap.org/way/953546128,OSM proxy only
+JNU,953558789,자연과학대학 1호관,university,33.4580169,126.564595,2701.7,122.2,43.4,0.509,False,445.6,2021-06-11T18:54:37Z,https://www.openstreetmap.org/way/953558789,OSM proxy only
+JNU,964179746,학생생활관 6호관 E동,dormitory,33.4532224,126.5570807,1541.9,68.3,47.7,0.473,False,458.5,2021-07-14T05:13:27Z,https://www.openstreetmap.org/way/964179746,OSM proxy only
+JNU,964178045,Jeju University Busok Animal Hospital,yes,33.4513488,126.558841,998.1,48.8,25.6,0.798,False,468.3,2025-11-25T12:38:43Z,https://www.openstreetmap.org/way/964178045,OSM proxy only
+JNU,964181122,학생생활관 6호관 F동,dormitory,33.4534837,126.5566325,1577.5,87.5,41.3,0.437,False,486.9,2021-07-14T05:21:53Z,https://www.openstreetmap.org/way/964181122,OSM proxy only
+JNU,964178047,학생생활관 4호관 A동,dormitory,33.45138,126.5581147,1368.6,60.0,46.5,0.491,False,505.7,2021-07-14T05:00:23Z,https://www.openstreetmap.org/way/964178047,OSM proxy only
+JNU,953547034,공과대학 2호관,university,33.4576359,126.5659603,1226.3,71.5,17.7,0.968,False,507.8,2021-06-11T17:43:46Z,https://www.openstreetmap.org/way/953547034,OSM proxy only
+JNU,953790880,학생생활관 5호관,dormitory,33.4525147,126.5568076,2747.1,120.7,55.3,0.411,False,516.9,2021-06-12T16:37:13Z,https://www.openstreetmap.org/way/953790880,OSM proxy only
+JNU,741724818,학생생활관 3호관 B동,dormitory,33.4516963,126.5573082,881.6,55.3,20.8,0.765,False,532.8,2019-11-03T19:14:03Z,https://www.openstreetmap.org/way/741724818,OSM proxy only
+JNU,964178044,원자력과학기술연구소,yes,33.4583809,126.5657005,1261.5,49.7,31.1,0.817,False,544.2,2021-07-14T05:00:23Z,https://www.openstreetmap.org/way/964178044,OSM proxy only
+JNU,953792456,인재양성관,dormitory,33.4526173,126.5563691,763.6,48.8,15.8,0.993,False,547.1,2021-06-12T16:50:09Z,https://www.openstreetmap.org/way/953792456,OSM proxy only
+JNU,741724817,학생생활관 3호관 A동,dormitory,33.4517696,126.556706,3142.6,76.7,63.5,0.646,False,570.9,2019-11-03T19:14:03Z,https://www.openstreetmap.org/way/741724817,OSM proxy only
+JNU,953785723,학생생활관 4호관 B동,dormitory,33.4505852,126.5579833,1272.0,83.4,23.9,0.638,False,583.1,2021-06-12T16:19:13Z,https://www.openstreetmap.org/way/953785723,OSM proxy only
+JNU,953791993,학생생활관 2호관 B동,dormitory,33.4502871,126.5574646,832.1,52.9,28.3,0.556,False,638.3,2021-06-12T16:44:47Z,https://www.openstreetmap.org/way/953791993,OSM proxy only
+JNU,953792267,학생생활관 2호관 A동,dormitory,33.4503343,126.5569951,1267.7,65.1,47.6,0.409,False,661.5,2021-06-12T16:47:43Z,https://www.openstreetmap.org/way/953792267,OSM proxy only
+KMUTNB,158474996,40th Year Building,university,13.8211682,100.5146893,2946.3,58.3,51.9,0.973,True,13.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474996,OSM proxy only
+KMUTNB,158474987,อาคาร 78 โซน A,university,13.8215486,100.5150623,737.2,32.3,22.9,0.997,False,46.8,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474987,OSM proxy only
+KMUTNB,986219914,อาคาร 75,university,13.8216518,100.5148121,359.7,22.9,15.7,0.996,False,49.3,2026-09-22T10:33:37Z,https://www.openstreetmap.org/way/986219914,OSM proxy only
+KMUTNB,158475006,สโมสรบุคลากรมจพ.,university,13.8213656,100.5152684,1033.4,40.7,26.0,0.976,False,52.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475006,OSM proxy only
+KMUTNB,986168003,Institute for Technology Education Development,university,13.8206722,100.5143839,746.9,49.1,15.2,0.998,False,74.8,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/986168003,OSM proxy only
+KMUTNB,158474983,อาคาร 78 โซน B,university,13.8215145,100.51548,1316.5,66.5,36.3,0.545,False,80.1,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474983,OSM proxy only
+KMUTNB,158475014,Gymnasium,yes,13.821945,100.5154079,1352.4,64.9,20.9,0.999,False,104.3,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475014,OSM proxy only
+KMUTNB,158475005,Building 64 KMUTNB,university,13.8210507,100.515764,737.1,45.6,22.1,0.732,False,104.6,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475005,OSM proxy only
+KMUTNB,158475013,Building 84,university,13.8216913,100.5138746,1041.0,57.5,18.1,0.998,False,114.5,2026-11-13T07:26:58Z,https://www.openstreetmap.org/way/158475013,OSM proxy only
+KMUTNB,986219906,Building 85,university,13.8214298,100.5137495,680.4,29.2,23.3,0.997,False,117.3,2026-11-13T07:26:58Z,https://www.openstreetmap.org/way/986219906,OSM proxy only
+KMUTNB,986219908,Building 65,university,13.8211145,100.5160519,552.2,27.7,26.7,0.746,False,134.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/986219908,OSM proxy only
+KMUTNB,158475010,Building 81,university,13.8212723,100.51356,2214.1,97.4,27.1,0.838,False,135.3,2026-11-13T07:26:58Z,https://www.openstreetmap.org/way/158475010,OSM proxy only
+KMUTNB,158475000,Faculty of Applied Arts,university,13.8199697,100.5146195,1088.6,45.4,24.0,0.998,False,138.3,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475000,OSM proxy only
+KMUTNB,158475007,Building 63,university,13.8204872,100.5159614,3285.7,90.2,49.5,0.735,False,147.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475007,OSM proxy only
+KMUTNB,986219909,66 KMUTNB,university,13.8209736,100.5161925,131.0,18.8,7.0,0.999,False,151.7,2025-07-07T07:55:59Z,https://www.openstreetmap.org/way/986219909,OSM proxy only
+KMUTNB,158475003,Building 83,university,13.8220132,100.5133656,1012.2,57.1,17.8,0.998,False,179.9,2026-11-13T07:26:58Z,https://www.openstreetmap.org/way/158475003,OSM proxy only
+KMUTNB,986219910,67 KMUTNB,university,13.8208704,100.5164791,172.5,18.3,9.5,0.993,False,184.3,2025-05-26T16:48:58Z,https://www.openstreetmap.org/way/986219910,OSM proxy only
+KMUTNB,158475016,44 Building,university,13.8197013,100.5155875,1308.8,44.4,33.2,0.89,False,186.5,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475016,OSM proxy only
+KMUTNB,158475181,Navamindra Rajini Building,university,13.8196749,100.5140206,2570.2,117.5,28.9,0.758,False,189.6,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158475181,OSM proxy only
+KMUTNB,986219913,Thai-French Innovation Institute,university,13.8196367,100.5157198,214.3,33.6,6.8,0.939,False,199.6,2025-05-26T16:48:58Z,https://www.openstreetmap.org/way/986219913,OSM proxy only
+KMUTNB,158474999,Faculty of Architecture and Design,university,13.8198538,100.5160424,1023.1,76.6,14.5,0.918,False,200.3,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474999,OSM proxy only
+KMUTNB,986219911,68 KMUTNB,university,13.8208156,100.5166311,159.9,16.9,9.5,0.997,False,201.6,2025-05-26T16:48:58Z,https://www.openstreetmap.org/way/986219911,OSM proxy only
+KMUTNB,158474989,Building 82,university,13.8217653,100.5130092,1161.2,55.3,21.1,0.998,False,204.3,2026-11-13T07:26:58Z,https://www.openstreetmap.org/way/158474989,OSM proxy only
+KMUTNB,158474997,อาคาร 21 อเนกประสงค์,university,13.8193575,100.5144758,1827.1,53.7,36.4,0.935,False,207.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474997,OSM proxy only
+KMUTNB,986219920,Building 86,university,13.8224948,100.513252,443.1,31.5,14.1,0.997,False,220.7,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/986219920,OSM proxy only
+KMUTNB,158474984,Science and Technology Research Institute,university,13.8192735,100.5153514,871.8,29.9,29.3,0.996,False,221.7,2021-09-23T08:58:58Z,https://www.openstreetmap.org/way/158474984,OSM proxy only
+KMUTNB,158474986,อาคาร 22 อเนกประสงค์,university,13.8192884,100.5141196,1304.7,59.1,24.0,0.919,False,224.9,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474986,OSM proxy only
+KMUTNB,158474981,Building 42,university,13.8195085,100.5159964,1468.1,54.5,27.0,0.998,False,227.4,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474981,OSM proxy only
+KMUTNB,986219912,69 KMUTNB,university,13.8207577,100.5168902,164.9,20.9,8.4,0.943,False,230.4,2025-05-26T16:48:58Z,https://www.openstreetmap.org/way/986219912,OSM proxy only
+KMUTNB,986219919,Building 88,university,13.822617,100.5130599,616.7,31.5,19.6,0.997,False,245.3,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/986219919,OSM proxy only
+KMUTNB,158474992,Building 89,university,13.8219418,100.5126604,1532.1,62.3,24.7,0.998,False,246.2,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474992,OSM proxy only
+KMUTNB,158474985,The Sirindhorn International Thai-German Graduate School of Engineering,university,13.8190509,100.5138327,1588.1,73.7,21.6,0.998,False,260.8,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/158474985,OSM proxy only
+KMUTNB,158475183,,university,13.8191877,100.5131651,344.8,23.1,16.2,0.923,False,285.4,2013-05-29T22:02:17Z,https://www.openstreetmap.org/way/158475183,OSM proxy only
+KMUTNB,1338567120,อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา,university,13.8226732,100.5120586,11129.5,134.7,86.0,0.96,False,338.8,2024-11-28T08:46:24Z,https://www.openstreetmap.org/way/1338567120,OSM proxy only
+KMUTNB,1561314830,Document Storage Building,university,13.8236204,100.512607,311.0,24.3,12.8,0.997,False,357.9,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/1561314830,OSM proxy only
+KMUTNB,1561697996,,yes,13.8238472,100.5127345,1132.3,40.5,28.1,0.996,False,368.4,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/1561697996,OSM proxy only
+KMUTNB,985826917,KMUTNB Women's Dormitory,dormitory,13.8235905,100.5124251,728.5,42.5,17.2,0.998,False,368.9,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/985826917,OSM proxy only
+KMUTNB,985826916,KMUTNB Men's Dormitory,dormitory,13.8234765,100.5122422,755.4,43.1,17.6,0.997,False,374.4,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/985826916,OSM proxy only
+KMUTNB,986219917,โรงอาหาร,yes,13.8240991,100.5123001,76.8,14.5,5.3,0.997,False,419.6,2021-09-23T11:42:30Z,https://www.openstreetmap.org/way/986219917,OSM proxy only
+KMUTNB,986168002,Faculty of Business and Industrial Development,university,13.8240179,100.5121725,783.6,41.8,19.3,0.968,False,422.0,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/986168002,OSM proxy only
+KMUTNB,985826915,Thai-German Pre-Engineering School,school,13.8236262,100.5116552,1174.4,48.4,25.4,0.956,False,433.6,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/985826915,OSM proxy only
+KMUTNB,1561697997,,yes,13.8239708,100.5114265,1434.7,47.1,30.6,0.996,False,476.8,2026-09-23T12:23:59Z,https://www.openstreetmap.org/way/1561697997,OSM proxy only

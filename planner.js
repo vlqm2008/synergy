@@ -1,407 +1,1851 @@
+// Synergy 2.0 Primary Decision Flow: Overview -> Energy Audit -> Scenario Planner -> Decision Report (+ Solar Map)
+const escapeHtml = (v) =>
+  String(v ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
 const isPlanner = () =>
-  ["home", "audit", "solar", "plan", "report","agent"].includes(page);
-const currency = () => ({ vku: "VND", jnu: "KRW", kmutnb: "THB" })[active];
+  ["home", "audit", "solar", "plan", "report", "agent"].includes(page);
+
+const currency = (k = active) => ({ vku: "VND", jnu: "KRW", kmutnb: "THB" })[k] || "USD";
+
 const period = (d) =>
   months[0] +
   (d.load.length > 1 ? " – " + months[d.load.length - 1] : "") +
   " " +
   d.year;
+
 const mwh = (x) => fmt(x / 1000, 2);
-const go = (route, text, icon = "arrow-right") =>
-  `<a class="btn" href="#${route}">${text} ${I(icon)}</a>`;
+const go = (route, text, icon = "arrow-right", solid = false) =>
+  `<a class="btn ${solid ? "solid" : ""}" href="#${route}">${text} ${I(icon)}</a>`;
+
+function statusBadgeHtml(d) {
+  if (d.isUserOverride) return `<span class="tag tag-assumption">User session bills</span>`;
+  if (d.isSynthetic) return `<span class="tag tag-simulated">Simulated</span>`;
+  if (d.isPartial) return `<span class="tag tag-partial">Reported · Partial (${d.load.length} mo)</span>`;
+  return `<span class="tag tag-reported">Reported</span>`;
+}
+
+function activeEfMeta(d, s) {
+  if (isMissingFactor(s.ef)) {
+    return {
+      available: false,
+      label: "Factor unset (Unavailable)",
+      short: "Unset",
+      gas: s.efGas || "CO₂",
+      provenance: "Missing",
+    };
+  }
+  const preset = (d.efPresets || []).find(
+    (p) => p.id === s.efPreset && Math.abs(p.value - Number(s.ef)) < 1e-6
+  );
+  if (preset) {
+    return {
+      available: true,
+      value: preset.value,
+      gas: preset.gasBasis,
+      label: `${preset.value} ${preset.units} (${preset.country} ${preset.year})`,
+      short: `${preset.value} ${preset.units}`,
+      source: preset.source,
+      url: preset.url,
+      note: preset.note,
+      provenance: d.isSynthetic ? "Sourced EF × Simulated load" : "Sourced national factor",
+    };
+  }
+  return {
+    available: true,
+    value: Number(s.ef),
+    gas: s.efGas || "CO₂",
+    label: `${s.ef} kg ${s.efGas || "CO₂"}/kWh (User manual factor)`,
+    short: `${s.ef} kg ${s.efGas || "CO₂"}/kWh`,
+    source: s.efDoc || "User-supplied manual grid factor",
+    url: "",
+    note: "Verify gas basis, grid boundary and reporting year.",
+    provenance: "User assumption",
+  };
+}
+
+function effectiveCoolingSensitivity(s, fit) {
+  if (s.coolingSens !== "" && s.coolingSens !== null && Number.isFinite(Number(s.coolingSens)) && Number(s.coolingSens) >= 0) {
+    return {
+      value: Number(s.coolingSens),
+      basis: "User assumption",
+      note: "Manager-supplied cooling sensitivity isolated from measured series.",
+    };
+  }
+  if (s.coolingSensBasis === "fitted" && fit?.coolingSlopeKwhDayC > 0) {
+    return {
+      value: Number(fit.coolingSlopeKwhDayC.toFixed(1)),
+      basis: "Retrospective monthly fit",
+      note: `Fitted on ${fit.coolingMonthsCount} months >24 °C (diagnostic correlation, not a causal climate forecast).`,
+    };
+  }
+  return {
+    value: 45,
+    basis: "Illustrative assumption",
+    note: "Assumption-based example isolated from measured readings (edit kWh/day/°C anytime).",
+  };
+}
+
 function switchCampus(k) {
+  if (!Object.hasOwn(network, k)) return;
   active = k;
   persist();
   render();
 }
+
+function applyEfPreset(presetId, k = active) {
+  const d = campusData(k),
+    s = state(k);
+  if (presetId === "unset") {
+    s.ef = "";
+    s.efPreset = "unset";
+  } else if (presetId === "manual") {
+    s.efPreset = "manual";
+    if (s.ef === "") s.ef = 0.5;
+  } else {
+    const p = (d.efPresets || []).find((x) => x.id === presetId);
+    if (p) {
+      s.ef = p.value;
+      s.efPreset = p.id;
+      s.efGas = p.gasBasis;
+      s.efDoc = p.source;
+    }
+  }
+  persist();
+  render();
+}
+
+function openEvidenceDrawer() {
+  const d = campusData(),
+    s = state(),
+    r = balance(d, s),
+    fc = forecastNextMonth(d),
+    fit = auditFit(d),
+    act = evaluateOperationalAction(d, s),
+    efMeta = activeEfMeta(d, s),
+    drawer = $("#drawer");
+
+  drawer.innerHTML = `
+    <div class="line">
+      <h2>${I("clipboard-check")} Evidence &amp; assumptions · ${d.title}</h2>
+      <button type="button" aria-label="Close drawer" onclick="$('#drawer').close()">${I("x")}</button>
+    </div>
+    <p>Every number in the GUI, AI advisor and exported report comes from the same deterministic formulas below. Source records remain immutable.</p>
+    <div class="controls" style="margin:10px 0">
+      <span class="tag tag-reported">Reported</span>
+      <span class="tag tag-simulated">Simulated</span>
+      <span class="tag tag-assumption">User assumption</span>
+      <span class="tag tag-forecast">Forecast</span>
+      <span class="tag tag-map">Map estimate</span>
+    </div>
+
+    <div class="form-section">
+      <h3>1. Campus evidence boundary</h3>
+      <dl class="meta-list" style="margin-top:6px">
+        <div><dt>Institution</dt><dd>${escapeHtml(d.name)} (${escapeHtml(d.area)})</dd></div>
+        <div><dt>Coverage</dt><dd>${period(d)} (${d.load.length} months · ${_sum(d.days.slice(0, d.load.length))} days)</dd></div>
+        <div><dt>Data status</dt><dd>${statusBadgeHtml(d)} — ${escapeHtml(d.kind)}</dd></div>
+        <div><dt>Meter scope</dt><dd>${escapeHtml(d.scope)}</dd></div>
+        <div><dt>Spatial boundary</dt><dd>114 OpenStreetMap building footprints (14 VKU, 58 JNU, 42 KMUTNB; ODbL 1.0) are screening proxies, not surveyed roof plans or building sub-meters.</dd></div>
+      </dl>
+    </div>
+
+    <div class="form-section">
+      <h3>2. Audited calculation formulas</h3>
+      <ul style="padding-left:18px;margin:6px 0;font-size:12.5px;color:var(--ink-secondary);line-height:1.55">
+        <li><b>Lighting action:</b> <code>fixtures × (W_before − W_after) × hours ÷ 1,000</code> (active: ${escapeHtml(act.formula || "percent mode")}).</li>
+        <li><b>Schedule action:</b> <code>power_kW × hours_avoided</code> (requires occupancy &amp; thermal comfort check).</li>
+        <li><b>No double counting:</b> Only one operational intervention mode is subtracted from baseline load; self-consumed PV (<code>min(remaining_load, PV × direct_use%)</code>) applies strictly to remaining demand.</li>
+        <li><b>Operational carbon (Scope 2):</b> <code>grid_kWh × EF_kg_per_kWh ÷ 1,000 = tonnes</code> (${escapeHtml(efMeta.label)}). Explicit <code>0</code> is preserved; missing factors stay unavailable.</li>
+        <li><b>Next-month forecast:</b> Expanding-window daily mean × next-month days vs. last-month total on identical chronological test months (${fc.sampleCount} test steps; past inputs only, zero future weather).</li>
+        <li><b>Hotter-month stress:</b> <code>Δ°C × cooling_kWh_per_day_C × days</code> (<code>0 °C</code> = zero change; non-causal stress test).</li>
+        <li><b>Circular inventory:</b> <code>retained + reused + sent_for_recycling + disposed + unknown = original_fixtures</code>. New units tracked separately; no embodied carbon inferred without LCA data.</li>
+      </ul>
+    </div>
+
+    <div class="form-section">
+      <h3>3. Provenance &amp; reset controls</h3>
+      <div class="controls" style="margin-top:8px">
+        ${overrides[active] ? `<button type="button" class="solid" onclick="delete overrides[active];$('#drawer').close();render()">Restore immutable ${network[active].title} source</button>` : ""}
+        <button type="button" onclick="$('#drawer').close();resetScenario()">Reset ${d.title} scenario assumptions</button>
+      </div>
+    </div>
+  `;
+  drawer.showModal();
+}
+
+function renderContextHeader(d, s, r, fc, fit) {
+  const totalDays = _sum(d.days.slice(0, d.load.length));
+  const avgDaily = r.base / (totalDays || 1);
+  const efMeta = activeEfMeta(d, s);
+  const em = computeEmissions({
+    baselineKwh: r.base,
+    gridKwh: r.grid,
+    ef: s.ef,
+    targetPct: s.goal,
+    gasBasis: efMeta.gas,
+  });
+
+  return `
+    <div class="ctx-bar">
+      <div class="ctx-top">
+        <div class="ctx-title">
+          <div class="pills" role="group" aria-label="Select campus">
+            ${Object.entries(network)
+              .map(
+                ([k, x]) =>
+                  `<button type="button" aria-pressed="${active === k}" onclick="switchCampus('${k}')">${x.title}</button>`
+              )
+              .join("")}
+          </div>
+          ${statusBadgeHtml(d)}
+          <div class="ctx-meta">
+            <b>${escapeHtml(d.name)}</b> · <span>${period(d)}</span> · <span>Currency: ${currency()}</span>
+          </div>
+        </div>
+        <div class="controls no-print">
+          <button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; assumptions</button>
+          <button type="button" onclick="resetScenario()">Reset ${d.title}</button>
+        </div>
+      </div>
+      ${
+        overrides[active]
+          ? `<div class="session line" style="margin:0">
+              <span><b>Session bills active</b> (${d.load.length} months in memory; source ${network[active].title} data unchanged).</span>
+              <button type="button" onclick="delete overrides[active];render()">Restore source readings</button>
+            </div>`
+          : ""
+      }
+      <div class="kpi-strip">
+        <div class="kpi-item accent-teal">
+          <small>Observed electricity (${period(d)})</small>
+          <strong>${fmt(r.base, 0)} kWh</strong>
+          <span>${fmt(avgDaily, 1)} kWh/day avg · Peak: ${months[fit.peak]} (${fmt(fit.daily[fit.peak], 0)} kWh/day)</span>
+        </div>
+        <div class="kpi-item accent-purple">
+          <small>Next-month forecast (${fc.nextMonthLabel})</small>
+          <strong>${fmt(fc.forecastKwh, 0)} kWh</strong>
+          <span>${fc.isHistoricalReplay ? "Historical replay" : "Live forecast"} · ${fc.baselineWon ? "Baseline won" : "Daily-mean won"}${fc.scoresSuppressed ? " (naive)" : ` (MAE ${fmt(Math.min(fc.candidateMaeKwh, fc.baselineMaeKwh), 0)} kWh)`}</span>
+        </div>
+        <div class="kpi-item accent-blue">
+          <small>Scenario grid imports (${period(d)})</small>
+          <strong>${fmt(r.grid, 0)} kWh</strong>
+          <span>−${fmt(r.avoid, 0)} kWh (−${fmt(r.pct, 1)}% vs ${s.goal}% target)</span>
+        </div>
+        <div class="kpi-item accent-amber">
+          <small>Operational emissions (Scope 2)</small>
+          <strong>${em.available ? `${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}` : "Factor unset"}</strong>
+          <span>${em.available ? `Avoids ${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas} · ${efMeta.short}` : `Select ${d.country} grid factor or enter manual EF`}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function showPlanner() {
   const d = campusData(),
     s = state(),
     r = balance(d, s),
-    fit = auditFit(d);
+    fit = auditFit(d),
+    fc = forecastNextMonth(d);
+
   $("#page").classList.add("v2");
-  $("#bar .right").innerHTML =
-    `<button onclick="exportPlan()">${I("download")} Export CSV</button>${page === "report" ? '<button class="solid" onclick="window.print()">Print / PDF</button>' : '<button class="solid" onclick="billDialog()">' + I("upload") + " Add bills</button>"}`;
-  let title = nav.find((n) => n[0] === page)[1];
-  $("#page").innerHTML =
-    `<div class="heading"><div><h1>${title}</h1><p>${d.area}  ·  ${period(d)}  ·  ${d.kind}</p></div><div class="pills">${Object.entries(
-      network,
-    )
-      .map(
-        ([k, x]) =>
-          `<button aria-pressed="${active === k}" onclick="switchCampus('${k}')">${x.title}</button>`,
-      )
-      .join("")}</div></div>
-${overrides[active] ? '<div class="session line">Session readings · Refreshing clears your inputs.<button onclick="delete overrides[active];render()">Restore source</button></div>' : ""}
-${{ home: homeUI, audit: auditUI, solar: solarUI, plan: planUI, report: reportUI,agent: agentUI }[page](d, s, r, fit)}
-<div class="line under clear"><small>Planning scenario · Inputs saved on this device</small><button onclick="resetScenario()">Reset ${d.title} assumptions</button></div>
-<details class="method" ${page === "report" ? "open" : ""}><summary>${d.title} · Data sources & calculation notes</summary>${notes(d)}</details>`;
-  if (page === "solar")
+  $("#bar .right").innerHTML = `
+    <button type="button" onclick="exportPlan()">${I("download")} Export CSV</button>
+    ${
+      page === "report"
+        ? `<button type="button" class="solid" onclick="window.print()">Print / Save PDF</button>`
+        : `<button type="button" class="solid" onclick="billDialog()">${I("upload")} Add bills</button>`
+    }
+  `;
+
+  const viewHtml = {
+    home: homeUI,
+    audit: auditUI,
+    solar: solarUI,
+    plan: planUI,
+    report: reportUI,
+    agent: agentUI,
+  }[page](d, s, r, fit, fc);
+
+  $("#page").innerHTML = `
+    ${renderContextHeader(d, s, r, fc, fit)}
+    ${viewHtml}
+    <details class="appendix no-print" style="margin-top:16px">
+      <summary>${d.title} · Scope boundary, NASA POWER solar climatology &amp; data provenance</summary>
+      ${notes(d)}
+    </details>
+  `;
+
+  if (page === "solar") {
     (roofMode === "map" ? mountMap() : mountScene()).catch(() => {
-      if ($("#world"))
-        $("#world").textContent =
-          "Viewer unavailable. Enter the usable roof area below.";
+      if ($("#world")) {
+        $("#world").textContent = "Viewer unavailable. Enter the usable roof area below.";
+      }
     });
+  }
 }
+
 function resetScenario() {
   const m = $("#modal");
-  m.innerHTML = `<h2>Restore example settings?</h2><p>This resets the roof outline, costs and scenario assumptions for ${campusData().title}. Session readings will stay.</p><div class="controls"><button onclick="$('#modal').close()">Cancel</button><button class="solid" onclick="delete scenarios[active];persist();$('#modal').close();render()">Restore defaults</button></div>`;
+  m.innerHTML = `
+    <div class="line">
+      <h2>Restore default assumptions for ${campusData().title}?</h2>
+      <button type="button" aria-label="Close" onclick="$('#modal').close()">${I("x")}</button>
+    </div>
+    <p>This resets action parameters, circular fixture counts, climate stress settings, roof outline and costs for ${campusData().title}. Immutable source data is preserved.</p>
+    <div class="controls" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" onclick="$('#modal').close()">Cancel</button>
+      <button type="button" class="solid" onclick="delete scenarios[active];delete roofLabStore[currentLabKey()];draft=[];persist();$('#modal').close();render()">Restore defaults</button>
+    </div>
+  `;
   m.showModal();
 }
+
 function notes(d) {
-  return `<p>${d.name} · ${d.scope} ${d.title === "VKU" ? '<a href="https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045">University of Danang</a> · Team 06 Da Nang weather.' : d.title === "JNU" ? "Team 06 · JNU monthly electricity and temperature." : "Team 06 · Synthetic energy and weather."}</p><p><a href="${nasa(d)}">NASA POWER · SYN1deg</a> 2001–2025 monthly mean daily horizontal irradiance near ${d.lat}°, ${d.lon}°. Regional climate values, not a roof survey. The map is centered near the campus. Verify the site and choose a roof served by the same meter as the load.</p>
-<p>Every 2 m² of usable area allows one 400 W module. Monthly output uses kWp × equivalent sun hours × calendar days × performance ratio × remaining fraction after shade. A horizontal reference plane is assumed. Check orientation, structural capacity, access, shading and inverter limits on site.</p><p>Efficiency reduces the baseline first. On-site solar use is capped by remaining monthly demand. Excess has no export credit. No battery, tax, degradation, maintenance or time-of-use adjustments. Use local tariffs and grid factors. Results are scenarios, not verified savings. Assumptions and traced points persist on this browser. Bills and imported readings stay in memory.</p>`;
+  return `
+    <p><b>${escapeHtml(d.name)}</b> · ${escapeHtml(d.scope)} ${
+      d.title === "VKU"
+        ? '<a href="https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045" target="_blank" rel="noreferrer">University of Danang Decision 5495</a> · Team 06 ERA5 Da Nang meteorology.'
+        : d.title === "JNU"
+          ? "Team 06 · JNU Ara Lot 1 monthly electricity (Jan–Aug 2026) and KMA Jeju temperature. Sep–Dec 2026 are unrecorded and never annualized."
+          : "Team 06 · Synthetic three-building scenario (B001–B003, 27,000 m²). Spatial OSM buildings at KMUTNB are independent geographic references."
+    }</p>
+    <p><a href="${nasa(d)}" target="_blank" rel="noreferrer">NASA POWER · SYN1deg</a> 2001–2025 monthly mean daily horizontal irradiance near ${d.lat}°, ${d.lon}°. Every 2 m² of usable roof allows one 400 W module (<code>kWp × GHI × days × PR × (1 − shade)</code>). Operational efficiency reduces demand first; on-site PV direct use is capped by remaining monthly demand; surplus exports receive zero credit in baseline screening.</p>
+  `;
 }
-function bars(d, r) {
-  let peak = Math.max(...d.load);
-  return `<div class="keys"><span>Grid imports</span><span>Solar used</span><span>Efficiency</span></div><div class="bars">${r.rows.map((x, i) => `<div class="column"><div class="stack" style="height:${(100 * x.base) / peak}%">${["saved", "used", "grid"].map((k) => `<i style="height:${(100 * x[k]) / (x.base || 1)}%"></i>`).join("")}</div><small>${months[i]}</small><div class="hovertext">${months[i]} · kWh<br>Load ${fmt(x.base, 0)}<br>Grid ${fmt(x.grid, 0)}<br>PV used ${fmt(x.used, 0)}<br>Saved ${fmt(x.saved, 0)}</div></div>`).join("")}</div>`;
-}
-function monthly(d, r) {
-  return grid(
-    ["Month", "Load", "Saved", "PV output", "PV used", "Surplus", "Grid"],
-    r.rows.map((x, i) => [
-      months[i],
-      ...[x.base, x.saved, x.pv, x.used, x.excess, x.grid].map((v) =>
-        fmt(v, 1),
-      ),
-    ]),
+
+// --- Screen 1: Overview (#home) — Zero-Scroll 1440×900 Decision Workspace ---
+function renderConsumptionForecastChart(d, s, fc, fit, heat) {
+  const n = d.load.length;
+  // Build 13-slot timeline: 12 calendar months of d.year (showing missing months as explicit gaps!) + next-month slot if n===12
+  // Wait: if n < 12 (like JNU Jan–Aug 2026), slot n is Sep 2026 (the immediate next month forecast!), and slots n+1..11 (Oct–Dec 2026) are explicit unrecorded gaps!
+  const totalSlots = n === 12 ? 13 : 12;
+  const labels = Array.from({ length: totalSlots }, (_, i) =>
+    i < 12 ? `${months[i]} '${String(d.year).slice(-2)}` : `Jan '${String(d.year + 1).slice(-2)}`
   );
+  const fcSlot = n; // Immediately after last record (index 8 for JNU = Sep '26; index 12 for VKU/KMUTNB = Jan '25)
+  const baseSeries = Array.from({ length: totalSlots }, (_, i) => (i >= 1 && i < n ? d.load[i - 1] : i === fcSlot ? fc.baselineNextKwh : null));
+
+  const vals = [
+    ...d.load,
+    fc.forecastKwh,
+    fc.baselineNextKwh,
+    fc.candidateNextKwh,
+    ...(heat.active && heat.valid ? [d.load[n - 1] + (heat.addedKwh / Math.max(1, heat.days)) * d.days[n - 1], fc.forecastKwh + (heat.addedKwh / Math.max(1, heat.days)) * fc.nextMonthDays] : []),
+  ].filter((v) => Number.isFinite(v) && v >= 0);
+
+  const maxVal = Math.max(...vals, 1000);
+  const niceTop = Math.ceil(maxVal / 25000) * 25000;
+  const W = 720, H = 242, padL = 56, padR = 18, padT = 16, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const x = (i) => padL + (i * plotW) / (totalSlots - 1);
+  const y = (v) => padT + plotH - (v * plotH) / niceTop;
+
+  // Observed solid line (0 .. n-1)
+  const obsPath = d.load.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  // Baseline dotted line (1 .. fcSlot)
+  const basePts = [];
+  for (let i = 1; i <= fcSlot; i++) {
+    if (baseSeries[i] != null) basePts.push(`${basePts.length === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(baseSeries[i]).toFixed(1)}`);
+  }
+  // Dashed forecast extension from last observed (n-1) to immediate next month (fcSlot)
+  const fcExtension = `M${x(n - 1).toFixed(1)} ${y(d.load[n - 1]).toFixed(1)} L${x(fcSlot).toFixed(1)} ${y(fc.forecastKwh).toFixed(1)}`;
+
+  // Optional Hotter-Month stressed curve
+  let heatPath = "";
+  if (heat.active && heat.valid && heat.coolingSensKwhPerDayC != null) {
+    const hPts = d.load.map((v, i) => {
+      const addM = s.heatDeltaC * heat.coolingSensKwhPerDayC * d.days[i];
+      return `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(Math.min(niceTop, v + addM)).toFixed(1)}`;
+    });
+    const nextAdd = s.heatDeltaC * heat.coolingSensKwhPerDayC * fc.nextMonthDays;
+    hPts.push(`L${x(fcSlot).toFixed(1)} ${y(Math.min(niceTop, fc.forecastKwh + nextAdd)).toFixed(1)}`);
+    heatPath = `<path d="${hPts.join(" ")}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4"/>`;
+  }
+
+  // Shaded unrecorded gap region when n < 12 (e.g. JNU Oct–Dec 2026)
+  let gapRect = "";
+  if (n < 12 && fcSlot < 11) {
+    const gx = (x(fcSlot) + x(fcSlot + 1)) / 2;
+    gapRect = `
+      <rect x="${gx.toFixed(1)}" y="${padT}" width="${(W - padR - gx).toFixed(1)}" height="${plotH}" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#64748b" style="font-size:10.5px;font-weight:600">Unrecorded gap</text>
+      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2 + 14).toFixed(1)}" text-anchor="middle" fill="#64748b" style="font-size:10px">(not annualized)</text>
+    `;
+  }
+
+  return `
+    <div class="ts-chart">
+      <div class="legend" style="margin:4px 0 6px">
+        <span>Observed (${d.isSynthetic ? "Simulated" : "Reported"})</span>
+        <span class="pred">Next-month forecast (${fc.nextMonthLabel})</span>
+        <span class="base-line">Last-month baseline</span>
+        ${heat.active && heat.valid ? `<span class="heat-line">Hotter (+${s.heatDeltaC} °C)</span>` : ""}
+        <small style="margin-left:auto">Unit: kWh / month</small>
+      </div>
+      <svg role="img" aria-label="Monthly electricity consumption, last-month baseline and next-month forecast in kWh" viewBox="0 0 ${W} ${H}">
+        ${Array.from({ length: 5 }, (_, k) => {
+          const val = (k * niceTop) / 4;
+          const py = y(val);
+          return `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+                  <text x="${padL - 6}" y="${(py + 4).toFixed(1)}" text-anchor="end">${val >= 1000 ? fmt(val / 1000, 0) + "k" : val}</text>`;
+        }).join("")}
+        ${gapRect}
+        <path d="${basePts.join(" ")}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="2 4"/>
+        ${heatPath}
+        <path d="${obsPath}" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="${fcExtension}" fill="none" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6 4"/>
+        ${d.load
+          .map(
+            (v, i) => `
+          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === fit.peak ? 4.8 : 3.5}" fill="${i === fit.peak ? "#0f766e" : "#ffffff"}" stroke="#0f766e" stroke-width="2">
+            <title>${labels[i]}: ${fmt(v, 0)} kWh (${fmt(v / d.days[i], 1)} kWh/day)</title>
+          </circle>`
+          )
+          .join("")}
+        <circle cx="${x(fcSlot).toFixed(1)}" cy="${y(fc.forecastKwh).toFixed(1)}" r="5" fill="#6d28d9" stroke="#ffffff" stroke-width="2">
+          <title>Forecast ${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh (${fc.winnerLabel})</title>
+        </circle>
+        ${labels
+          .map(
+            (lb, i) =>
+              `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#6d28d9;font-weight:700" : ""}">${lb}</text>`
+          )
+          .join("")}
+      </svg>
+    </div>
+  `;
 }
-function impact(r) {
-  return `<div class="row3">${[
-    ["Grid reduction", fmt(r.pct, 1) + "%"],
-    ["Avoided cost", money(r.value)],
-    ["Avoided CO₂", r.co2 === null ? "—" : fmt(r.co2) + " t"],
-  ]
-    .map(([n, x]) => `<div><small>${n}</small><b>${x}</b></div>`)
-    .join("")}</div>`;
+
+function setOverviewHeat(deltaVal, sensVal) {
+  const s = state();
+  if (deltaVal !== null) s.heatDeltaC = Math.max(0, Math.min(8, Number(deltaVal) || 0));
+  if (sensVal !== null) s.coolingSens = sensVal === "" ? "" : Math.max(0, Number(sensVal));
+  persist();
+  render();
 }
-function advice(d, s, r, f) {
-  let { need } = solve(d, s);
-  return [
-    [
-      f.flag != null && f.delta[f.flag] > 0.01
-        ? "Review " + months[f.flag] + " usage"
-        : "Review " + months[f.peak] + " usage",
-      f.flag != null && f.delta[f.flag] > 0.01
-        ? `${fmt(f.delta[f.flag], 0)} kWh/day above the selected reference. Check schedules and meter coverage before assigning a cause.`
-        : "Check the peak daily average against occupancy and the billing period.",
-    ],
-    [
-      "Test a shorter operating schedule",
-      `A ${s.cut}% reduction represents ${mwh(r.saved)} MWh. Pilot one circuit and compare matched occupied days before scaling.`,
-    ],
-    [
-      "Check the roof constraint",
-      need === null
-        ? "The current direct-use and loss assumptions cannot meet the target within the search limit."
-        : !need
-          ? "The efficiency assumption meets the target without solar."
-          : `${fmt(need * 2, 0)} m² usable area required for a ${s.goal}% grid reduction. ${need > r.panels ? "Find another " + fmt(need * 2 - s.roof, 0) + " m² or improve efficiency." : "Verify daytime demand and shading before procurement."}`,
-    ],
-  ];
+
+function homeUI(d, s, r, fit, fc) {
+  const sensInfo = effectiveCoolingSensitivity(s, fit);
+  const totalDays = _sum(d.days.slice(0, d.load.length));
+  const heat = computeHeatStress({
+    baselineKwh: r.base,
+    days: totalDays,
+    deltaTempC: s.heatDeltaC,
+    coolingSensKwhPerDayC: sensInfo.value,
+    ef: s.ef,
+    gasBasis: s.efGas,
+    mitigationKw: s.heatSchedKw,
+    mitigationHours: s.heatSchedHoursMonth * d.load.length,
+    comfortChecked: s.heatComfortChecked,
+  });
+  const act = evaluateOperationalAction(d, s);
+  const efMeta = activeEfMeta(d, s);
+  const em = computeEmissions({
+    baselineKwh: r.base,
+    gridKwh: r.grid,
+    ef: s.ef,
+    targetPct: s.goal,
+    gasBasis: efMeta.gas,
+  });
+
+  const jumpDir = fit.biggestJumpDelta >= 0 ? "rose" : "dropped";
+  const jumpText =
+    d.load.length >= 2
+      ? `<b>What changed:</b> Daily-average use ${jumpDir} by <b>${fit.biggestJumpDelta >= 0 ? "+" : ""}${fmt(fit.biggestJumpDelta, 0)} kWh/day</b> in <b>${months[fit.biggestJumpIdx]} ${d.year}</b> vs ${months[fit.biggestJumpIdx - 1]}; highest intensity occurred in <b>${months[fit.peak]}</b> (${fmt(fit.daily[fit.peak], 0)} kWh/day · ${fmt(d.load[fit.peak], 0)} kWh total).`
+      : `<b>Single month recorded:</b> ${fmt(d.load[0], 0)} kWh (${fmt(fit.daily[0], 0)} kWh/day).`;
+
+  const actionTitle =
+    s.actionMode === "lighting"
+      ? s.lightOption === "repair"
+        ? "Maintain & trim existing lighting circuits"
+        : s.lightOption === "replace"
+          ? "Full high-efficiency LED lighting replacement"
+          : "Targeted partial LED retrofit & fixture retention"
+      : s.actionMode === "schedule"
+        ? "Occupancy-verified HVAC & lab schedule trim"
+        : `Operational efficiency package (${s.cut}% reduction)`;
+
+  return `
+    <div class="overview-grid">
+      <article class="panel">
+        <div class="line">
+          <div>
+            <h1>Electricity trajectory &amp; next-month forecast</h1>
+            <small>${escapeHtml(d.boundaryNote)}</small>
+          </div>
+          <div class="heat-inline" aria-label="Hotter month climate stress test">
+            <label>Hotter month
+              <select id="ov-heat-dt" onchange="setOverviewHeat(this.value, null)">
+                ${[0, 1, 2, 3, 4].map((v) => `<option value="${v}" ${Number(s.heatDeltaC) === v ? "selected" : ""}>+${v} °C${v === 0 ? " (Off)" : ""}</option>`).join("")}
+              </select>
+            </label>
+            <label>Sensitivity
+              <input id="ov-heat-sens" type="number" min="0" max="10000" step="0.5" value="${s.coolingSens !== "" ? s.coolingSens : sensInfo.value}" aria-label="Cooling sensitivity in kWh per day per degree Celsius" onchange="setOverviewHeat(null, this.value)" />
+              <span>kWh/d/°C</span>
+            </label>
+          </div>
+        </div>
+
+        ${renderConsumptionForecastChart(d, s, fc, fit, heat)}
+
+        ${
+          heat.active && heat.valid
+            ? `<div class="callout warn-box">
+                <strong>+${s.heatDeltaC} °C hotter-period stress (${escapeHtml(sensInfo.basis)}):</strong> Adds <b>+${fmt(heat.addedKwh, 0)} kWh</b> over ${totalDays} days (${heat.addedCarbonTonnes != null ? `+${fmt(heat.addedCarbonTonnes, 2)} t ${efMeta.gas}` : "EF unset"}). ${s.heatComfortChecked ? `Occupancy-checked cooling schedule trim offsets ${fmt(heat.mitigationKwh, 0)} kWh.` : "Verify comfort & occupancy before curtailing cooling hours."}
+              </div>`
+            : `<div class="callout">${jumpText}</div>`
+        }
+
+        <details style="margin-top:8px">
+          <summary>Inspect accessible monthly readings &amp; forecast table (kWh)</summary>
+          ${grid(
+            ["Period", "Data status", "Days", "Electricity (kWh)", "Avg (kWh/day)", "Last-month baseline (kWh)"],
+            [
+              ...d.load.map((v, i) => [
+                `${months[i]} ${d.year}`,
+                d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
+                d.days[i],
+                fmt(v, 0),
+                fmt(v / d.days[i], 1),
+                i > 0 ? fmt(d.load[i - 1], 0) : "—",
+              ]),
+              ...(d.load.length < 12
+                ? [
+                    [
+                      `${fc.nextMonthLabel}`,
+                      `Forecast (${fc.isHistoricalReplay ? "Replay" : "Live"})`,
+                      fc.nextMonthDays,
+                      fmt(fc.forecastKwh, 0),
+                      fmt(fc.forecastKwh / fc.nextMonthDays, 1),
+                      fmt(fc.baselineNextKwh, 0),
+                    ],
+                    ...Array.from({ length: 11 - d.load.length }, (_, k) => [
+                      `${months[d.load.length + 1 + k]} ${d.year}`,
+                      "Missing (unrecorded gap)",
+                      d.days[d.load.length + 1 + k],
+                      "—",
+                      "—",
+                      "—",
+                    ]),
+                  ]
+                : [
+                    [
+                      `${fc.nextMonthLabel}`,
+                      `Forecast (${fc.isHistoricalReplay ? "Replay" : "Live"})`,
+                      fc.nextMonthDays,
+                      fmt(fc.forecastKwh, 0),
+                      fmt(fc.forecastKwh / fc.nextMonthDays, 1),
+                      fmt(fc.baselineNextKwh, 0),
+                    ],
+                  ]),
+            ]
+          )}
+        </details>
+      </article>
+
+      <article class="panel decision-card">
+        <div class="line">
+          <span class="tag tag-reported">Rank #1 Recommendation</span>
+          <span class="tag tag-assumption">User assumption</span>
+        </div>
+        <h2>${escapeHtml(actionTitle)}</h2>
+        <p>${
+          act.valid
+            ? `Reproducible operational saving: <b>${escapeHtml(act.formula)} = ${fmt(act.savedKwh, 0)} kWh</b> (${fmt(act.effectivePct, 1)}% of baseline). Combined with ${fmt(s.roof, 0)} m² rooftop PV (${r.panels} modules, capped by remaining demand).`
+            : `<span class="err-text">${escapeHtml(act.error)}</span>`
+        }</p>
+
+        <div class="decision-ledger">
+          <div class="ledger-row"><span>Baseline grid use (${period(d)})</span><strong>${fmt(r.base, 0)} kWh</strong></div>
+          <div class="ledger-row"><span>Operational action savings</span><strong>−${fmt(r.saved, 0)} kWh</strong></div>
+          <div class="ledger-row"><span>Direct on-site PV used</span><strong>−${fmt(r.used, 0)} kWh</strong></div>
+          <div class="ledger-row highlight"><span>Projected grid imports</span><strong>${fmt(r.grid, 0)} kWh (−${fmt(r.pct, 1)}%)</strong></div>
+          <div class="ledger-row highlight">
+            <span>Avoided emissions (${period(d)})</span>
+            <strong>${em.available ? `${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas}` : "Unavailable (EF unset)"}</strong>
+          </div>
+          <div class="ledger-row">
+            <span>Remaining operational emissions</span>
+            <strong>${em.available ? `${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}` : "—"}</strong>
+          </div>
+        </div>
+
+        ${
+          !em.available
+            ? `<div class="callout warn-box" style="margin:0">
+                <strong>Grid emission factor missing:</strong>
+                <div class="controls" style="margin-top:6px">
+                  ${(d.efPresets || [])
+                    .map(
+                      (p) =>
+                        `<button type="button" onclick="applyEfPreset('${p.id}')">Apply ${p.country} ${p.year} (${p.value} ${p.units})</button>`
+                    )
+                    .join("")}
+                  <a class="btn" href="#audit">Enter manual EF</a>
+                </div>
+              </div>`
+            : ""
+        }
+
+        <dl class="meta-list">
+          <div><dt>Assumption source</dt><dd>Editable ${d.title} facility baseline (${s.roofSource === "manual" ? "manual 500 m² PV area" : escapeHtml(s.roofSource)})</dd></div>
+          <div><dt>Responsible role</dt><dd>${escapeHtml(d.sampleAction?.role || "Campus Facility Manager")}</dd></div>
+          <div><dt>Verification step</dt><dd>Sub-meter one pilot circuit for 14 matched occupied teaching days before &amp; after rollout.</dd></div>
+        </dl>
+
+        <a class="btn primary" href="#plan">Compare actions ${I("arrow-right")}</a>
+        <div class="line" style="font-size:12.5px">
+          <a href="#audit">Inspect forecast &amp; carbon audit →</a>
+          <a href="#solar">Assess rooftop solar →</a>
+        </div>
+      </article>
+    </div>
+  `;
 }
-function recommendations(d, s, r, f) {
-  return advice(d, s, r, f)
-    .map(
-      ([title, p], i) =>
-        `<div class="rec"><span>0${i + 1}</span><div><h3>${title}</h3><p>${p}</p></div></div>`,
-    )
-    .join("");
-}
-function homeUI(d, s, r, f) {
-  let solar = r.rows.map((v) => v.pv);
-  return `<div class="stats">${card("zap", "green", "Electricity use", fmt(r.base / 1000, 1), "MWh", d.load.length + " months", d.load)}
-${card("sun", "orange", "Solar potential", fmt(r.pv / 1000, 1), "MWh", fmt(r.kw, 1) + " kWp", solar)}
-${card(
-  "activity",
-  "blue",
-  "Grid remaining",
-  fmt(r.grid / 1000, 1),
-  "MWh",
-  "Modeled",
-  r.rows.map((v) => v.grid),
-)}
-${card(
-  "leaf",
-  "purple",
-  "Grid reduction",
-  fmt(r.pct, 1),
-  "%",
-  "Target " + s.goal + "%",
-  r.rows.map((v) => (v.base ? (100 * (v.saved + v.used)) / v.base : 0)),
-)}</div>
-<div class="split"><article class="panel"><div class="line"><h2>Monthly energy balance</h2><small>kWh · Scenario</small></div>${bars(d, r)}
-<div class="line under"><small>Peak demand month · ${months[d.load.indexOf(Math.max(...d.load))]} · ${fmt(Math.max(...d.load), 0)} kWh</small><a href="#audit">Audit usage ${I("arrow-right")}</a></div><details><summary>View monthly values</summary>${monthly(d, r)}</details></article>
-<article class="roofHero"><div class="line"><h2>${I("sun")} Rooftop solar</h2><span>${s.poly.length ? "Traced" : "Illustration"}</span></div>${campus()}<h3>${fmt(s.roof, 0)} m² usable · ${fmt(r.panels, 0)} panels</h3><p>${fmt(sum(d.ghi) / 12)} kWh/m²/day · Mean of 12 NASA monthly values</p><a href="#solar" class="btn">Explore solar map ${I("arrow-right")}</a></article></div>
-<div class="split"><article class="panel"><div class="line"><h2>Suggested next steps</h2><a href="#report">Full report ${I("arrow-right")}</a></div>${recommendations(d, s, r, f)}</article>
-<article class="panel"><h2>${I("sliders-horizontal")} Scenario inputs</h2><p>${d.scope}</p>${[
-    ["Efficiency", s.cut + "%"],
-    ["Solar used on site", s.use + "%"],
-    ["System performance", s.pr + "%"],
-  ]
-    .map(([l, v]) => `<div class="line under">${l}<b>${v}</b></div>`)
-    .join("")}${go("plan", "Compare scenarios")}</article></div>
-${table(
-  "Three-campus portfolio",
-  [
-    "Campus",
-    "Coverage",
-    "Source",
-    "Load (MWh)",
-    "Modeled PV (MWh)",
-    "Grid reduction",
-  ],
-  Object.keys(network).map((k) => {
-    let a = campusData(k),
-      b = balance(a, scenarios[k] || defaults());
-    return [
-      `<button class="plain" onclick="switchCampus('${k}');window.scrollTo(0,0)">${a.title} ${I("arrow-up-right")}</button>`,
-      period(a),
-      a.kind,
-      mwh(b.base),
-      mwh(b.pv),
-      fmt(b.pct, 1) + "%",
-    ];
-  }),
-)}<p>Each campus has its own assumptions and reporting period. These figures are not a performance ranking.</p>`;
-}
+
+// --- Screen 2: Energy Audit (#audit) — Analysis · Forecast · Carbon ---
 const limits = {
-  roof: ["Usable area · m²", 0, 100000, 1],
+  roof: ["Usable PV area · m²", 0, 100000, 1],
   height: ["Building height · m", 1, 200, 1],
-  area: ["Floor area · m²", 1, 100000000, 0.01],
+  area: ["Matched floor area · m²", 1, 100000000, 0.01],
   hours: ["Operating hours / week", 0, 168, 1],
   cost: ["Solar cost / kWp", 0.01, 1e12, 0.01],
   rate: ["Electricity tariff / kWh", 0, 1e7, 0.0001],
-  ef: ["Grid factor · kg CO₂/kWh", 0, 10, 0.00001],
-  project: ["Efficiency package cost", 0, 1e15, 0.01],
-  budget: ["Available budget", 0, 1e15, 0.01],
+  ef: ["Manual grid factor · kg/kWh", 0, 10, 0.00001],
+  project: ["Operational action cost", 0, 1e15, 0.01],
+  budget: ["Available capital budget", 0, 1e15, 0.01],
 };
+
 function field(k) {
-  let [l, min, max, step] = limits[k];
-  return `<label>${l}<input id="p-${k}" type="number" step="${step}" min="${min}" max="${max}" value="${state()[k]}" placeholder="Enter value" onchange="numeric(this,'${k}')"></label>`;
+  const [l, min, max, step] = limits[k];
+  return `<label>${l}<input id="p-${k}" type="number" step="${step}" min="${min}" max="${max}" value="${state()[k]}" placeholder="Unset" onchange="numeric(this,'${k}')"></label>`;
 }
+
 function numeric(el, k) {
-  if (!el.validity.valid || (el.value === "" && defaults()[k] !== "")) {
+  if (!el.validity.valid) {
     el.value = state()[k];
     toast("Check the allowed range and step");
     return;
   }
   const s = state();
-  s[k] = el.value === "" ? "" : +el.value;
-  if (k === "roof") s.poly = [];
+  if (el.value === "") {
+    if (["area", "cost", "rate", "ef", "project", "budget"].includes(k)) {
+      s[k] = "";
+      if (k === "ef") s.efPreset = "unset";
+    } else {
+      el.value = s[k];
+      return;
+    }
+  } else {
+    s[k] = +el.value;
+    if (k === "ef") s.efPreset = "manual";
+  }
+  if (k === "roof") {
+    s.poly = [];
+    s.roofSource = "manual";
+    s.roofWay = null;
+  }
   persist();
   if (page === "plan") updatePlan();
-  else if (page === "audit") updateEui();
-  else if (k === "roof") {
+  else if (page === "audit" && k === "area") updateEui();
+  else if (k === "roof" && page === "solar") {
     if (roofMode === "map") {
       draft = [];
       if (shapeLayer && mapInstance) outline();
-      $("#areaNote").textContent = "Manual area · verify on site";
+      if ($("#areaNote")) $("#areaNote").textContent = "Manual area · verify on site";
       updatePlan();
     } else render();
   } else render();
 }
+
 function updateEui() {
-  let s = state(),
+  const s = state(),
     d = campusData();
-  $("#eui").textContent = s.area
-    ? fmt(sum(d.load) / s.area) + " kWh/m² · " + period(d)
-    : "Add floor area for energy use per m².";
-}
-function auditUI(d, s, r, f) {
-  return `<div class="split"><article class="panel"><div class="line"><h2>Daily load diagnostics</h2><span class="pill done">${d.load.length} months</span></div>
-<p>${d.scope}</p>
-${
-  f.pred
-    ? `<div class="row3"><div><small>Weather WAPE</small><b>${fmt(f.weather, 1)}%</b></div><div><small>Mean WAPE</small><b>${fmt(f.simple, 1)}%</b></div><div><small>Selected model</small><b>${f.model === f.pred ? "Weather" : "Mean"}</b></div></div>
-<div class="mint"><b>Review ${months[f.flag]} · +${fmt(f.delta[f.flag], 0)} kWh/day</b><p>Largest positive deviation from the reference. Verify the calendar, holidays and meter boundary. This does not establish waste.</p></div>
-<p>Each month is held out in turn. A nonnegative regression fits daily load to monthly temperature below 18°C and above 24°C. The alternative uses the other months’ mean. The smaller weighted absolute percentage error wins. This is retrospective screening, not a future forecast.</p>`
-    : "<p>Model unavailable. At least eight matching months of weather and electricity are needed. See the descriptive comparison below.</p>"
-}
-<div class="line under"><b>Monthly bills</b><button onclick="billDialog()">${I("upload")} Review inputs</button></div></article>
-<article class="panel"><h2>Building profile</h2><p>Use the same boundary for energy and floor area. Profile settings are planning inputs.</p>
-<div class="fields">${field("area")}${field("hours")}${[
-    [
-      "hvac",
-      "HVAC",
-      [
-        "Unknown",
-        "Split AC",
-        "Central plant",
-        "Heat pump",
-        "Natural ventilation",
-      ],
-    ],
-    ["lighting", "Lighting", ["Unknown", "LED", "Fluorescent", "Mixed"]],
-  ]
-    .map(
-      ([k, l, a]) =>
-        `<label>${l}<select onchange="state().${k}=this.value;persist()">${list(a, s[k])}</select></label>`,
-    )
-    .join(
-      "",
-    )}</div><div id="eui" class="mint">${s.area ? fmt(r.base / s.area) + " kWh/m² · " + period(d) : "Add floor area for energy use per m²."}</div>${go("solar", "Assess the roof")}</article></div>
-${table(
-  "Monthly audit",
-  [
-    "Month",
-    "Energy (kWh)",
-    "kWh/day",
-    "Mean °C",
-    "Reference / day",
-    "Gap / day",
-  ],
-  d.load.map((v, i) => [
-    months[i],
-    fmt(v, 0),
-    fmt(f.daily[i], 1),
-    d.temp ? fmt(d.temp[i], 1) : "—",
-    f.pred ? fmt(f.model[i], 1) : "—",
-    f.pred ? fmt(f.delta[i], 1) : "—",
-  ]),
-)}
-<p>For hourly AI forecasts, validation and alert review, use the reference lab with its separate meter datasets.</p>`;
+  if ($("#eui")) {
+    $("#eui").innerHTML = s.area
+      ? `<b>${fmt(_sum(d.load) / s.area, 1)} kWh/m²</b> over ${period(d)} ${d.isPartial ? "(8-month partial window — not annual EUI)" : ""} · Confirm floor area matches exact meter scope.`
+      : "Unavailable — enter gross floor area served by this exact meter to compute kWh/m².";
+  }
 }
 
+function renderEndUseSection(d, s) {
+  if (d.endUse && d.endUse.status === "Simulated") {
+    const acSum = _sum(d.endUse.ac);
+    const ltSum = _sum(d.endUse.lighting);
+    const eqSum = _sum(d.endUse.equipment);
+    const tot = acSum + ltSum + eqSum || 1;
+    return `
+      <div class="form-section">
+        <div class="line">
+          <h3>End-use electricity breakdown</h3>
+          <span class="tag tag-simulated">Explicitly simulated</span>
+        </div>
+        <p>${escapeHtml(d.endUse.provenance)}.</p>
+        <div class="enduse-bars">
+          ${[
+            ["AC & cooling", acSum, "bar-fill-blue"],
+            ["Lighting", ltSum, "bar-fill-amber"],
+            ["Plug & lab equip.", eqSum, "bar-fill-teal"],
+          ]
+            .map(
+              ([name, val, cls]) => `
+            <div class="enduse-row">
+              <span>${name}</span>
+              <div class="bar-track"><div class="${cls}" style="width:${((100 * val) / tot).toFixed(1)}%"></div></div>
+              <strong class="num">${fmt(val / 1000, 1)} MWh (${fmt((100 * val) / tot, 1)}%)</strong>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // Measured totals without sub-meters: offer isolated user-supplied split only if explicitly toggled
+  const total = _sum(d.load);
+  const sumPct = Number(s.userAcPct) + Number(s.userLightPct) + Number(s.userEquipPct);
+  return `
+    <div class="form-section">
+      <div class="line">
+        <h3>End-use breakdown</h3>
+        <span class="tag ${s.userEndUseEnabled ? "tag-assumption" : "tag-reported"}">${s.userEndUseEnabled ? "User assumption (isolated)" : "Unmeasured in billing totals"}</span>
+      </div>
+      <p>Monthly utility totals do not measure cooling vs. lighting sub-circuits, nor instantaneous peak kW demand.</p>
+      <label class="check-row">
+        <input type="checkbox" ${s.userEndUseEnabled ? "checked" : ""} onchange="state().userEndUseEnabled=this.checked;persist();render()" />
+        <span>Supply an illustrative user-assumed end-use split (kept separate from reported meter data)</span>
+      </label>
+      ${
+        s.userEndUseEnabled
+          ? `
+          <div class="grid-3" style="margin-top:8px">
+            <label>Cooling (%)<input type="number" min="0" max="100" value="${s.userAcPct}" onchange="state().userAcPct=+this.value;persist();render()"/></label>
+            <label>Lighting (%)<input type="number" min="0" max="100" value="${s.userLightPct}" onchange="state().userLightPct=+this.value;persist();render()"/></label>
+            <label>Equipment (%)<input type="number" min="0" max="100" value="${s.userEquipPct}" onchange="state().userEquipPct=+this.value;persist();render()"/></label>
+          </div>
+          ${
+            Math.abs(sumPct - 100) > 0.01
+              ? `<div class="callout err-box">Shares sum to ${sumPct}%. Adjust percentages to equal 100%.</div>`
+              : `<div class="enduse-bars">
+                  ${[
+                    ["Cooling (assumed)", (total * s.userAcPct) / 100, s.userAcPct, "bar-fill-blue"],
+                    ["Lighting (assumed)", (total * s.userLightPct) / 100, s.userLightPct, "bar-fill-amber"],
+                    ["Equipment (assumed)", (total * s.userEquipPct) / 100, s.userEquipPct, "bar-fill-teal"],
+                  ]
+                    .map(
+                      ([lb, v, pct, cls]) => `
+                    <div class="enduse-row">
+                      <span>${lb}</span>
+                      <div class="bar-track"><div class="${cls}" style="width:${pct}%"></div></div>
+                      <strong class="num">${fmt(v / 1000, 1)} MWh (${pct}%)</strong>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+          }`
+          : ""
+      }
+    </div>
+  `;
+}
+
+function auditUI(d, s, r, fit, fc) {
+  const totalDays = _sum(d.days.slice(0, d.load.length));
+  const efMeta = activeEfMeta(d, s);
+  const em = computeEmissions({
+    baselineKwh: r.base,
+    gridKwh: r.grid,
+    ef: s.ef,
+    targetPct: s.goal,
+    gasBasis: efMeta.gas,
+  });
+
+  return `
+    <div class="split">
+      <article class="panel">
+        <div class="line">
+          <h2>1. Electricity consumption analysis</h2>
+          ${statusBadgeHtml(d)}
+        </div>
+        <p>${escapeHtml(d.scope)}</p>
+        <div class="row3">
+          <div><small>Total period energy</small><b>${fmt(r.base, 0)} kWh</b></div>
+          <div><small>Daily average (${totalDays} d)</small><b>${fmt(r.base / totalDays, 1)} kWh/d</b></div>
+          <div><small>Highest daily-avg month</small><b>${months[fit.peak]} · ${fmt(fit.daily[fit.peak], 0)} kWh/d</b></div>
+        </div>
+        <div class="callout">
+          <strong>Monthly energy (kWh) vs. instantaneous peak demand (kW):</strong> ${months[fit.peak]} had the highest daily-average energy consumption (${fmt(d.load[fit.peak], 0)} kWh ÷ ${d.days[fit.peak]} days). True 15-minute peak kW demand requires interval meter logs (see Reference Lab).
+        </div>
+        ${renderEndUseSection(d, s)}
+        <div class="line" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--edge-quiet)">
+          <span>Import or edit session monthly bills (CSV, PDF, image OCR)</span>
+          <button type="button" onclick="billDialog()">${I("upload")} Review / Add bills</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="line">
+          <h2>2. Next-month operational forecast</h2>
+          <span class="tag tag-forecast">${fc.isHistoricalReplay ? "Historical replay" : "Live forecast"} · ${fc.nextMonthLabel}</span>
+        </div>
+        <p>Chronological expanding-window backtest using <b>past inputs only</b> (zero observed future weather) on identical held-out months.</p>
+
+        ${
+          fc.scoresSuppressed
+            ? `<div class="callout warn-box">
+                <strong>Error scores suppressed:</strong> ${escapeHtml(fc.limitedReason)}
+                <br/>Naive next-month estimate (${fc.nextMonthLabel}): <b>${fmt(fc.forecastKwh, 0)} kWh</b>.
+              </div>`
+            : `
+              <div class="row3">
+                <div><small>Selected ${fc.nextMonthLabel} forecast</small><b>${fmt(fc.forecastKwh, 0)} kWh</b></div>
+                <div><small>Expanding daily-mean MAE</small><b>${fmt(fc.candidateMaeKwh, 0)} kWh</b></div>
+                <div><small>Last-month baseline MAE</small><b>${fmt(fc.baselineMaeKwh, 0)} kWh</b></div>
+              </div>
+              <div class="callout ${fc.limitedEvidence ? "warn-box" : ""}">
+                <strong>Winning method (${fc.sampleCount} identical test months): ${escapeHtml(fc.winnerLabel)}.</strong>
+                ${
+                  fc.baselineWon
+                    ? `Last month's total beat the expanding daily-mean by ${fmt(fc.candidateMaeKwh - fc.baselineMaeKwh, 0)} kWh MAE (${fmt(fc.baselineWapePct, 1)}% vs ${fmt(fc.candidateWapePct, 1)}% WAPE), so Synergy uses the baseline (${fmt(fc.baselineNextKwh, 0)} kWh) rather than forcing a higher-error model.`
+                    : `Expanding daily-mean × calendar days beat last-month repeat by ${fmt(fc.baselineMaeKwh - fc.candidateMaeKwh, 0)} kWh MAE (${fmt(fc.candidateWapePct, 1)}% vs ${fmt(fc.baselineWapePct, 1)}% WAPE).`
+                }
+                <br/><small>${escapeHtml(fc.limitedReason)}</small>
+              </div>
+              <details style="margin-top:8px">
+                <summary>Inspect ${fc.sampleCount} chronological backtest steps (kWh)</summary>
+                ${grid(
+                  ["Test month", "History used", "Actual kWh", "Daily-mean cand.", "Last-month base", "Cand. |err|", "Base |err|"],
+                  fc.backtestRows.map((row) => [
+                    row.monthLabel,
+                    `1..${row.historyMonthsUsed} mo`,
+                    fmt(row.actualKwh, 0),
+                    fmt(row.candidateKwh, 0),
+                    fmt(row.baselineKwh, 0),
+                    fmt(row.candidateAbsErr, 0),
+                    fmt(row.baselineAbsErr, 0),
+                  ])
+                )}
+              </details>
+            `
+        }
+
+        <details class="form-section" style="margin-top:12px">
+          <summary>Retrospective diagnostic · Leave-one-month-out temperature fit (non-forecast)</summary>
+          ${
+            fit.pred
+              ? `<p style="margin-top:6px">Retrospective screening holding out one month at a time against observed monthly °C (&lt;18 °C heating, &gt;24 °C cooling). <b>Weather WAPE: ${fmt(fit.weather, 1)}%</b> vs <b>Leave-one-out mean WAPE: ${fmt(fit.simple, 1)}%</b>. Fitted cooling slope: <b>${fmt(fit.coolingSlopeKwhDayC, 1)} kWh/day/°C</b> (${fit.coolingMonthsCount} months &gt;24 °C). Largest positive residual: <b>${months[fit.flag]} (+${fmt(fit.delta[fit.flag], 0)} kWh/day)</b>. Never used for future forecasting or causal climate claims.</p>`
+              : `<p style="margin-top:6px">Unavailable — requires at least 8 months with matched monthly mean temperature.</p>`
+          }
+        </details>
+      </article>
+    </div>
+
+    <div class="split">
+      <article class="panel">
+        <div class="line">
+          <h2>3. Net-Zero carbon boundary &amp; factor disclosure</h2>
+          <span class="tag tag-reported">Scope 2 · Operational electricity</span>
+        </div>
+        <p>Emissions cover purchased grid electricity only (<code>grid_kWh × factor ÷ 1,000</code>). Modeled scenarios do not establish campus-wide carbon neutrality, offsets or verified reductions.</p>
+
+        <div class="fields">
+          <label>Grid emission factor source
+            <select aria-label="Grid emission factor preset" onchange="applyEfPreset(this.value)">
+              ${(d.efPresets || [])
+                .map(
+                  (p) =>
+                    `<option value="${p.id}" ${s.efPreset === p.id && !isMissingFactor(s.ef) ? "selected" : ""}>${escapeHtml(p.label)}</option>`
+                )
+                .join("")}
+              <option value="manual" ${s.efPreset === "manual" && !isMissingFactor(s.ef) ? "selected" : ""}>Documented manual factor</option>
+              <option value="unset" ${isMissingFactor(s.ef) ? "selected" : ""}>Unset / unavailable</option>
+            </select>
+          </label>
+          ${field("ef")}
+        </div>
+        <div class="fields">
+          <label>Gas basis
+            <select onchange="state().efGas=this.value;persist();render()">
+              ${["CO₂", "CO₂e"].map((g) => `<option value="${g}" ${(efMeta.gas || s.efGas) === g ? "selected" : ""}>${g} (do not mix bases)</option>`).join("")}
+            </select>
+          </label>
+          <label>Manual factor source / citation
+            <input type="text" value="${escapeHtml(s.efDoc || "")}" placeholder="e.g., Utility disclosure 2025" onchange="state().efDoc=this.value;persist()" />
+          </label>
+        </div>
+
+        ${
+          em.available
+            ? `<div class="row3" style="margin-top:14px">
+                <div><small>Baseline emissions</small><b>${fmt(em.baselineTonnes, 2)} t ${efMeta.gas}</b></div>
+                <div><small>After-action emissions</small><b>${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}</b></div>
+                <div><small>Avoided / Gap to ${s.goal}% goal</small><b>−${fmt(em.avoidedTonnes, 2)} t · ${em.gapToTargetTonnes > 0 ? `Gap ${fmt(em.gapToTargetTonnes, 2)} t` : "Target met"}</b></div>
+              </div>
+              <small>Factor provenance: <b>${escapeHtml(efMeta.provenance)}</b> — ${escapeHtml(efMeta.source || "")} ${efMeta.note ? `(${escapeHtml(efMeta.note)})` : ""}</small>`
+            : `<div class="callout warn-box"><strong>Emissions unavailable:</strong> No emission factor is set for ${d.title}. Select an official national factor above or supply a documented nonnegative manual factor (explicit 0 is preserved).</div>`
+        }
+      </article>
+
+      <article class="panel">
+        <h2>Building profile &amp; matched-scope EUI</h2>
+        <p>Use <code>kWh/m²</code> only when gross floor area matches the exact meter boundary.</p>
+        <div class="fields">
+          ${field("area")}
+          ${field("hours")}
+          <label>HVAC system<select onchange="state().hvac=this.value;persist()">${list(["Unknown", "Split AC", "Central plant", "Heat pump", "Natural ventilation"], s.hvac)}</select></label>
+          <label>Lighting type<select onchange="state().lighting=this.value;persist()">${list(["Unknown", "LED", "Fluorescent", "Mixed"], s.lighting)}</select></label>
+        </div>
+        <div id="eui" class="callout" style="margin-top:12px">
+          ${
+            s.area
+              ? `<b>${fmt(r.base / s.area, 1)} kWh/m²</b> over ${period(d)} ${d.isPartial ? "(8-month partial window — not annual EUI)" : ""} · Verify floor area matches meter scope.`
+              : d.endUse?.matchedFloorAreaM2
+                ? `Simulated B001–B003 matched floor area (27,000 m²): <b>${fmt(r.base / d.endUse.matchedFloorAreaM2, 1)} kWh/m²</b> (Simulated). Enter custom m² above to override.`
+                : "Unavailable — enter gross floor area served by this exact meter to compute kWh/m²."
+          }
+        </div>
+        <div class="controls" style="margin-top:12px">
+          ${go("plan", "Configure actions in Scenario Planner", "arrow-right", true)}
+          ${go("solar", "Inspect 114 campus roofs")}
+        </div>
+      </article>
+    </div>
+
+    ${table(
+      `Monthly electricity & temperature ledger · ${d.title} (${period(d)})`,
+      ["Month", "Status", "Days", "Energy (kWh)", "Daily avg (kWh/d)", "Mean °C", "MoM Δ (kWh/d)", "Retrospective ref (kWh/d)"],
+      d.load.map((v, i) => [
+        `${months[i]} ${d.year}`,
+        d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
+        d.days[i],
+        fmt(v, 0),
+        fmt(fit.daily[i], 1),
+        d.temp?.[i] != null ? fmt(d.temp[i], 1) : "—",
+        i > 0 ? `${fit.daily[i] - fit.daily[i - 1] >= 0 ? "+" : ""}${fmt(fit.daily[i] - fit.daily[i - 1], 1)}` : "—",
+        fit.pred ? fmt(fit.model[i], 1) : "—",
+      ])
+    )}
+  `;
+}
+
+// --- Screen 3: Scenario Planner (#plan) — 4 Themes + Sticky Delta + Cross-Campus Matrix ---
 function slide(k, l, max, min = 0) {
-  return `<label>${l}<output id="out-${k}">${state()[k]}%</output><input type="range" min="${min}" max="${max}" value="${state()[k]}" oninput="state().${k}=+this.value;$('#out-${k}').textContent=this.value+'%';persist();updatePlan()"></label>`;
+  return `<label>${l} <output id="out-${k}" style="float:right;color:var(--teal);font-weight:700">${state()[k]}%</output><input type="range" min="${min}" max="${max}" value="${state()[k]}" oninput="state().${k}=+this.value;$('#out-${k}').textContent=this.value+'%';persist();updatePlan()"></label>`;
 }
+
+function setLightOption(opt) {
+  const s = state(),
+    d = campusData();
+  s.actionMode = "lighting";
+  s.lightOption = opt;
+  const orig = Math.max(1, Math.round(Number(s.origFixtures) || 100));
+  s.origFixtures = orig;
+  if (opt === "repair") {
+    s.retroFixtures = orig;
+    s.keptCount = orig;
+    s.reusedCount = 0;
+    s.recycleCount = 0;
+    s.disposedCount = 0;
+    s.unknownCount = 0;
+    s.newUnitsCount = 0;
+  } else if (opt === "partial") {
+    const retro = Math.round(orig * 0.6);
+    const kept = orig - retro;
+    const reused = Math.floor(retro * 0.25);
+    const disp = Math.floor(retro * 0.05);
+    s.retroFixtures = retro;
+    s.keptCount = kept;
+    s.reusedCount = reused;
+    s.recycleCount = retro - reused - disp;
+    s.disposedCount = disp;
+    s.unknownCount = 0;
+    s.newUnitsCount = retro;
+  } else {
+    const reused = Math.floor(orig * 0.15);
+    const disp = Math.floor(orig * 0.1);
+    s.retroFixtures = orig;
+    s.keptCount = 0;
+    s.reusedCount = reused;
+    s.recycleCount = orig - reused - disp;
+    s.disposedCount = disp;
+    s.unknownCount = 0;
+    s.newUnitsCount = orig;
+  }
+  s.opHoursPeriod = (Number(s.opHoursMonth) || 220) * d.load.length;
+  persist();
+  render();
+}
+
+function updateActionField(fieldKey, rawVal, isInt = false) {
+  const s = state(),
+    d = campusData();
+  if (rawVal === "" && fieldKey === "unitMassKg") {
+    s.unitMassKg = "";
+  } else {
+    const num = Number(rawVal);
+    if (!Number.isFinite(num) || num < 0) {
+      toast("Enter a nonnegative value");
+      render();
+      return;
+    }
+    s[fieldKey] = isInt ? Math.round(num) : num;
+  }
+  if (fieldKey === "opHoursMonth") {
+    s.opHoursPeriod = s.opHoursMonth * d.load.length;
+  } else if (fieldKey === "schedHoursMonth") {
+    s.schedHoursPeriod = s.schedHoursMonth * d.load.length;
+  }
+  persist();
+  render();
+}
+
+function renderStickyDelta(d, s, r, fc) {
+  const isNext = s.horizonMode === "next_month";
+  const nm = evaluateNextMonthScenario(d, s);
+  const efMeta = activeEfMeta(d, s);
+  const circ = computeCircularInventory({
+    originalCount: s.origFixtures,
+    retainedInService: s.keptCount,
+    reusedElsewhere: s.reusedCount,
+    sentForRecycling: s.recycleCount,
+    disposed: s.disposedCount,
+    unknown: s.unknownCount,
+    newUnits: s.newUnitsCount,
+    massKgPerUnit: s.unitMassKg,
+    destinationBasis: s.destBasis,
+  });
+
+  const baseKwh = isNext ? nm.pathways.baseline.baselineKwh : r.base;
+  const projKwh = isNext ? nm.pathways.combined.gridImportsKwh : r.grid;
+  const redPct = isNext ? nm.pathways.combined.gridReductionPct : r.pct;
+  const avoidCo2 = isNext ? nm.pathways.combined.emissions.avoidedTonnes : r.co2;
+
+  return `
+    <div class="sticky-delta" aria-live="polite">
+      <div class="pills" role="group" aria-label="Scenario time window">
+        <button type="button" aria-pressed="${!isNext}" onclick="state().horizonMode='period';persist();render()">Recorded window (${period(d)})</button>
+        <button type="button" aria-pressed="${isNext}" onclick="state().horizonMode='next_month';persist();render()">Next month (${fc.nextMonthLabel})</button>
+      </div>
+      <div class="delta-metrics">
+        <div><small>Baseline grid</small><b>${fmt(baseKwh, 0)} kWh</b></div>
+        <div><small>Active plan grid</small><b class="good">${fmt(projKwh, 0)} kWh (−${fmt(redPct, 1)}%)</b></div>
+        <div><small>Avoided emissions</small><b class="good">${avoidCo2 != null ? `−${fmt(avoidCo2, 2)} t ${efMeta.gas}` : "EF unset"}</b></div>
+        <div><small>Circular balance</small><b class="${circ.valid ? "good" : "err-text"}">${circ.valid ? `${circ.retainedInService + circ.reusedElsewhere}/${circ.originalCount} kept/reused` : "Mismatch!"}</b></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCircularTradeoffTable(d, s, isNext) {
+  const hrs = isNext ? Number(s.opHoursMonth) || 220 : Number(s.opHoursPeriod) || 220 * d.load.length;
+  const orig = Math.max(1, Number(s.origFixtures) || 100);
+  const wb = Number(s.wattsBefore) || 40;
+  const wa = Number(s.wattsAfter) || 24;
+  const mass = s.unitMassKg !== "" && Number.isFinite(Number(s.unitMassKg)) ? Number(s.unitMassKg) : null;
+
+  const opts = [
+    ["Keep / Repair existing", orig, Math.max(0, wb - 4), orig, 0, 0],
+    ["Partial LED retrofit (60%)", Math.round(orig * 0.6), wa, orig - Math.round(orig * 0.6) + Math.floor(Math.round(orig * 0.6) * 0.25), Math.round(orig * 0.6), Math.round(orig * 0.6) - Math.floor(Math.round(orig * 0.6) * 0.25)],
+    ["Full LED replacement (100%)", orig, wa, Math.floor(orig * 0.15), orig, orig - Math.floor(orig * 0.15)],
+  ];
+  return grid(
+    ["Equipment strategy", "Electricity saved", "Retained / reused", "New units bought", "Recycling / disposal stream"],
+    opts.map(([name, nChanged, wNew, keptReused, newBought, toEol]) => {
+      const kwh = (nChanged * Math.max(0, wb - wNew) * hrs) / 1000;
+      return [
+        name,
+        `${fmt(kwh, 0)} kWh`,
+        `${keptReused} / ${orig} units`,
+        `${newBought} units${mass != null ? ` (${fmt(newBought * mass, 1)} kg)` : ""}`,
+        `${toEol} units${mass != null ? ` (${fmt(toEol * mass, 1)} kg)` : " (mass unset)"}`,
+      ];
+    })
+  );
+}
+
+function planResults(d, s, r) {
+  const isNext = s.horizonMode === "next_month";
+  const fc = forecastNextMonth(d);
+  const nm = evaluateNextMonthScenario(d, s);
+  const efMeta = activeEfMeta(d, s);
+  const act = evaluateOperationalAction(d, s, null, isNext);
+  const { need, best } = solve(d, s);
+
+  const totalDays = isNext ? fc.nextMonthDays : _sum(d.days.slice(0, d.load.length));
+  const sensInfo = effectiveCoolingSensitivity(s, auditFit(d));
+  const baseForHeat = isNext ? nm.pathways.baseline.baselineKwh : r.base;
+  const heat = computeHeatStress({
+    baselineKwh: baseForHeat,
+    days: totalDays,
+    deltaTempC: s.heatDeltaC,
+    coolingSensKwhPerDayC: sensInfo.value,
+    ef: s.ef,
+    gasBasis: efMeta.gas,
+    mitigationKw: s.heatSchedKw,
+    mitigationHours: isNext ? s.heatSchedHoursMonth : s.heatSchedHoursMonth * d.load.length,
+    comfortChecked: s.heatComfortChecked,
+  });
+
+  // Build 4 pathways on identical selected time window (never mixing next-month and historical totals!)
+  let pathwayRows = [];
+  if (isNext) {
+    const P = nm.pathways;
+    pathwayRows = [
+      ["Baseline (Forecast)", P.baseline],
+      ["Operational action only", P.efficiency],
+      ["Rooftop solar PV only", P.solar],
+      ["Combined (Action → PV)", P.combined],
+    ].map(([label, pw]) =>
+      pw
+        ? [
+            `<b>${label}</b>`,
+            fmt(pw.operationalSavedKwh, 0),
+            fmt(pw.pvGeneratedKwh, 0),
+            fmt(pw.pvDirectUsedKwh, 0),
+            fmt(pw.pvExportSurplusKwh, 0),
+            `<b>${fmt(pw.gridImportsKwh, 0)}</b>`,
+            `${fmt(pw.gridReductionPct, 1)}%`,
+            pw.emissions.available ? `${fmt(pw.emissions.projectedTonnes, 2)} t` : "—",
+            money(pw.tariffSavings),
+          ]
+        : [label, "—", "GHI missing", "—", "—", "Unavailable", "—", "—", "—"]
+    );
+  } else {
+    const pBase = balance(d, s, 0, 0);
+    const pEff = balance(d, s, 0);
+    const pSol = balance(d, s, Math.floor(s.roof / 2), 0);
+    const pComb = r;
+    pathwayRows = [
+      ["Baseline", pBase],
+      ["Operational action only", pEff],
+      ["Rooftop solar PV only", pSol],
+      ["Combined (Action → PV)", pComb],
+    ].map(([label, x]) => [
+      `<b>${label}</b>`,
+      fmt(x.saved, 0),
+      fmt(x.pv, 0),
+      fmt(x.used, 0),
+      fmt(x.excess, 0),
+      `<b>${fmt(x.grid, 0)}</b>`,
+      `${fmt(x.pct, 1)}%`,
+      x.gridCo2 == null ? "—" : `${fmt(x.gridCo2, 2)} t`,
+      money(x.value),
+    ]);
+  }
+
+  // Cross-campus evidence-bounded comparison matrix (no rankings!)
+  const stdInterventionKwhDay = ((100 * (40 - 24) * 8) / 1000); // Common 100-fixture × 16 W × 8 h/day = 12.8 kWh/day reference
+  const crossRows = Object.keys(network).map((k) => {
+    const cd = campusData(k);
+    const cs = state(k);
+    const cr = balance(cd, cs);
+    const cDays = _sum(cd.days.slice(0, cd.load.length));
+    const cEf = activeEfMeta(cd, cs);
+    const matchedArea = cs.area ? Number(cs.area) : cd.endUse?.matchedFloorAreaM2 || null;
+    const euiCell = matchedArea
+      ? `${fmt(cr.base / matchedArea, 1)} kWh/m²${cd.isPartial ? " (8 mo)" : ""}`
+      : "— (Unmatched scope)";
+    return [
+      `<button type="button" class="plain" onclick="switchCampus('${k}')">${cd.title} ${I("arrow-up-right")}</button>`,
+      `${period(cd)} (${cDays} d)`,
+      statusBadgeHtml(cd),
+      `${fmt(cr.base / cDays, 1)} kWh/d`,
+      euiCell,
+      `−${fmt(stdInterventionKwhDay * cDays, 0)} kWh (${fmt(stdInterventionKwhDay, 1)} kWh/d)`,
+      `−${fmt(cr.pct, 1)}% (${fmt(cr.grid / 1000, 1)} MWh left)`,
+      cEf.available ? `${fmt(cr.co2 ?? 0, 2)} t ${cEf.gas}` : "Factor unset",
+    ];
+  });
+
+  return `
+    <article class="panel">
+      <div class="line">
+        <h2>Four-pathway comparison · ${isNext ? `${fc.nextMonthLabel} (${fc.isHistoricalReplay ? "Historical replay" : "Live forecast"})` : period(d)}</h2>
+        <span class="tag ${isNext ? "tag-forecast" : "tag-reported"}">${isNext ? "Next-month window (isolated)" : "Recorded period window"}</span>
+      </div>
+      <p>Operational intervention reduces demand first (${escapeHtml(act.formula || "active mode")}). Self-consumed PV applies strictly to remaining demand; uncredited PV exports are separated.</p>
+      ${grid(
+        ["Pathway", "Op. kWh", "PV gen.", "PV used", "Surplus", "Grid kWh", "Δ %", `${efMeta.gas}`, `Cost (${currency()})`],
+        pathwayRows
+      )}
+
+      ${
+        heat.active && heat.valid
+          ? `<div class="callout warn-box">
+              <strong>Climate stress overlay (+${s.heatDeltaC} °C · ${escapeHtml(sensInfo.basis)}):</strong> Baseline load increases by <b>+${fmt(heat.addedKwh, 0)} kWh</b> (${heat.addedCarbonTonnes != null ? `+${fmt(heat.addedCarbonTonnes, 2)} t ${efMeta.gas}` : "EF unset"}). ${s.heatComfortChecked ? `Cooling schedule action offsets <b>−${fmt(heat.mitigationKwh, 0)} kWh</b>, leaving net delta ${heat.netDeltaKwh >= 0 ? "+" : ""}${fmt(heat.netDeltaKwh, 0)} kWh.` : "Occupancy & thermal comfort check unchecked — cooling schedule curtailment withheld."}
+            </div>`
+          : ""
+      }
+
+      <div class="mint">
+        <b>${s.goal}% reduction target (${period(d)}) · ${r.pct + 1e-8 >= s.goal ? "Target achieved" : "Gap remains"}</b>
+        <p>${
+          need === null
+            ? "Target unreachable within 500,000-module search limit under current self-use and shading assumptions."
+            : need === 0
+              ? "The active operational intervention meets the target without rooftop solar."
+              : `${fmt(need, 0)} whole 400 W modules (${fmt(need * 0.4, 1)} kWp · ${fmt(need * 2, 0)} m² usable roof) required alongside active operational settings. ${need > r.panels ? `${fmt(need * 2 - s.roof, 0)} m² more usable roof area needed (or deepen operational savings).` : "Fits within available usable roof area."}`
+        }</p>
+      </div>
+    </article>
+
+    <article class="panel" style="margin-top:16px">
+      <div class="line">
+        <h2>Capital &amp; budget optimization · ${currency()}</h2>
+        <a class="btn" href="#solar">${I("sun")} Assess rooftop solar</a>
+      </div>
+      <p>Full-roof combined investment: <b>${money(r.capex)}</b> · Simple payback: <b>${r.payback === null ? "Unavailable (requires 12-month window, tariff & capex)" : fmt(r.payback, 1) + " years"}</b>.</p>
+      <div class="callout">
+        <strong>${best ? (best.pct + 1e-8 >= s.goal ? "Lowest cost meeting target" : "Best reduction within budget") : "Whole-module budget solver"}:</strong>
+        ${
+          best
+            ? ` ${fmt(best.cut, 1)}% operational reduction + <b>${best.panels} modules</b> (${fmt(best.kw, 1)} kWp) · Investment <b>${money(best.capex)}</b> · Achieves <b>${fmt(best.pct, 1)}%</b> grid reduction.`
+            : " Enter available budget, solar cost/kWp and operational package cost to solve for the optimal whole-panel + efficiency combination."
+        }
+      </div>
+    </article>
+
+    <article class="panel" style="margin-top:16px">
+      <div class="line">
+        <h2>Cross-campus comparison (evidence-bounded)</h2>
+        <small>Normalized per day · No institution ranking</small>
+      </div>
+      <p>Each site is shown alongside its actual evidence window and measured/simulated status. Common lighting benchmark applies 100 fixtures (40 W → 24 W, 8 h/day = 12.8 kWh/day) across each site's recorded days.</p>
+      ${grid(
+        ["Campus", "Evidence window", "Data status", "Normalized load", "Matched EUI", "Common 100-fixture test", "Active plan Δ", "Avoided emissions"],
+        crossRows
+      )}
+      <div class="controls" style="margin-top:12px;justify-content:flex-end">
+        ${page === "plan" ? go("report", "Generate Decision Report", "arrow-right", true) : ""}
+      </div>
+    </article>
+  `;
+}
+
+function planUI(d, s, r, fit, fc) {
+  const isNext = s.horizonMode === "next_month";
+  const act = evaluateOperationalAction(d, s, null, isNext);
+  const sensInfo = effectiveCoolingSensitivity(s, fit);
+  const circ = computeCircularInventory({
+    originalCount: s.origFixtures,
+    retainedInService: s.keptCount,
+    reusedElsewhere: s.reusedCount,
+    sentForRecycling: s.recycleCount,
+    disposed: s.disposedCount,
+    unknown: s.unknownCount,
+    newUnits: s.newUnitsCount,
+    massKgPerUnit: s.unitMassKg,
+    destinationBasis: s.destBasis,
+  });
+
+  return `
+    ${renderStickyDelta(d, s, r, fc)}
+    <div class="planner-split">
+      <article class="panel">
+        <h2>1. Operational intervention (Energy &amp; Circularity)</h2>
+        <p>Select one reproducible operational method. Synergy never stacks a blanket % on top of a physical action.</p>
+        <div class="seg-tabs" role="group" aria-label="Operational intervention mode">
+          <button type="button" aria-pressed="${s.actionMode === "lighting"}" onclick="state().actionMode='lighting';persist();render()">Lighting &amp; Circularity</button>
+          <button type="button" aria-pressed="${s.actionMode === "schedule"}" onclick="state().actionMode='schedule';persist();render()">HVAC / Schedule</button>
+          <button type="button" aria-pressed="${s.actionMode === "percent"}" onclick="state().actionMode='percent';persist();render()">Assumed %</button>
+        </div>
+
+        ${
+          s.actionMode === "lighting"
+            ? `
+            <div class="controls" style="margin-bottom:8px">
+              <button type="button" aria-pressed="${s.lightOption === "repair"}" class="${s.lightOption === "repair" ? "solid" : ""}" onclick="setLightOption('repair')">Keep / Repair</button>
+              <button type="button" aria-pressed="${s.lightOption === "partial"}" class="${s.lightOption === "partial" ? "solid" : ""}" onclick="setLightOption('partial')">Partial Retrofit</button>
+              <button type="button" aria-pressed="${s.lightOption === "replace"}" class="${s.lightOption === "replace" ? "solid" : ""}" onclick="setLightOption('replace')">Full Replace</button>
+            </div>
+            <div class="fields">
+              <label>Original fixtures (count)<input id="c-orig" type="number" min="0" step="1" value="${s.origFixtures}" onchange="updateActionField('origFixtures',this.value,true)"/></label>
+              <label>Active changed fixtures<input id="c-retro" type="number" min="0" step="1" value="${s.lightOption === "partial" ? s.retroFixtures : s.origFixtures}" ${s.lightOption !== "partial" ? "disabled" : ""} onchange="updateActionField('retroFixtures',this.value,true)"/></label>
+              <label>Existing wattage (W)<input id="c-wb" type="number" min="0" step="0.1" value="${s.wattsBefore}" onchange="updateActionField('wattsBefore',this.value)"/></label>
+              <label>Post-action wattage (W)<input id="c-wa" type="number" min="0" step="0.1" value="${s.lightOption === "repair" ? Math.max(0, s.wattsBefore - 4) : s.wattsAfter}" ${s.lightOption === "repair" ? "disabled" : ""} onchange="updateActionField('wattsAfter',this.value)"/></label>
+              <label>Operating hours / month<input id="c-hm" type="number" min="0" max="744" step="1" value="${s.opHoursMonth}" onchange="updateActionField('opHoursMonth',this.value)"/></label>
+              <label>Mass per fixture (kg · opt.)<input id="c-mass" type="number" min="0" step="0.01" value="${s.unitMassKg}" placeholder="Counts only" onchange="updateActionField('unitMassKg',this.value)"/></label>
+            </div>
+            <div class="callout ${act.valid ? "" : "err-box"}">
+              ${act.valid ? `<strong>Formula:</strong> ${escapeHtml(act.formula)} = <b>${fmt(act.savedKwh, 0)} kWh</b> saved in selected window.` : `<strong>Invalid lighting scenario:</strong> ${escapeHtml(act.error)}`}
+            </div>
+
+            <div class="form-section">
+              <div class="line">
+                <h3>Circular equipment disposition ledger</h3>
+                <span class="tag tag-assumption">${escapeHtml(s.destBasis)}</span>
+              </div>
+              <p>Sample editable inputs (no verified campus waste inventory exists). Sent for recycling denotes shipment destination only, never confirmed material recovery. No mass-to-CO₂ conversion is claimed.</p>
+              <div class="fields">
+                <label>Retained in service<input id="c-kept" type="number" min="0" step="1" value="${s.keptCount}" onchange="updateActionField('keptCount',this.value,true)"/></label>
+                <label>Reused elsewhere<input id="c-reused" type="number" min="0" step="1" value="${s.reusedCount}" onchange="updateActionField('reusedCount',this.value,true)"/></label>
+                <label>Sent for recycling<input id="c-rec" type="number" min="0" step="1" value="${s.recycleCount}" onchange="updateActionField('recycleCount',this.value,true)"/></label>
+                <label>Disposed (landfill/incin.)<input id="c-disp" type="number" min="0" step="1" value="${s.disposedCount}" onchange="updateActionField('disposedCount',this.value,true)"/></label>
+                <label>Unknown destination<input id="c-unk" type="number" min="0" step="1" value="${s.unknownCount}" onchange="updateActionField('unknownCount',this.value,true)"/></label>
+                <label>New units procured (sep.)<input id="c-new" type="number" min="0" step="1" value="${s.newUnitsCount}" onchange="updateActionField('newUnitsCount',this.value,true)"/></label>
+              </div>
+              <label style="margin-top:8px">Destination evidence status
+                <select onchange="state().destBasis=this.value;persist();render()">
+                  ${["User assumption", "Documented record"].map((b) => `<option value="${b}" ${s.destBasis === b ? "selected" : ""}>${b}</option>`).join("")}
+                </select>
+              </label>
+              <div class="callout ${circ.valid ? "" : "err-box"}">
+                ${
+                  circ.valid
+                    ? `<strong>Inventory balanced (${circ.accountedCount} / ${circ.originalCount} original units):</strong> ${circ.retainedInService} kept + ${circ.reusedElsewhere} reused (${fmt(circ.retainedOrReusedPct, 0)}% circular retention) · ${circ.sentForRecycling} sent for recycling${circ.massAvailable ? ` (${fmt(circ.massesKg.sentForRecyclingShipmentKg, 1)} kg shipment)` : ""} · ${circ.disposed} disposed · ${circ.unknown} unknown. Separate procurement: <b>${circ.newUnitsProcured} new units</b>${circ.massAvailable ? ` (${fmt(circ.massesKg.newUnitsProcuredKg, 1)} kg)` : ""}.`
+                    : `<strong>${escapeHtml(circ.error)}</strong> Adjust fate counts to sum to ${s.origFixtures}.`
+                }
+              </div>
+              <details style="margin-top:6px">
+                <summary>Compare energy vs. material resource trade-offs</summary>
+                ${renderCircularTradeoffTable(d, s, isNext)}
+              </details>
+            </div>
+            `
+            : s.actionMode === "schedule"
+              ? `
+              <div class="fields">
+                <label>Curtailable power (kW)<input type="number" min="0" step="0.5" value="${s.schedKw}" onchange="updateActionField('schedKw',this.value)"/></label>
+                <label>Hours avoided / month<input type="number" min="0" max="744" step="1" value="${s.schedHoursMonth}" onchange="updateActionField('schedHoursMonth',this.value)"/></label>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" ${s.comfortChecked ? "checked" : ""} onchange="state().comfortChecked=this.checked;persist();render()"/>
+                <span>Room occupancy, class timetable and indoor thermal comfort bounds verified before schedule curtailment</span>
+              </label>
+              <div class="callout ${act.valid ? "" : "err-box"}">
+                ${act.valid ? `<strong>Schedule saving:</strong> ${escapeHtml(act.formula)} = <b>${fmt(act.savedKwh, 0)} kWh</b>.` : `<strong>Blocked:</strong> ${escapeHtml(act.error)}`}
+              </div>
+              `
+              : `
+              ${slide("cut", "Assumed demand reduction", 60)}
+              <small>Explicit screening assumption applied across baseline demand.</small>
+              `
+        }
+
+        <div class="form-section">
+          <h3>2. Environment · Hotter-month stress &amp; cooling check</h3>
+          <div class="fields">
+            <label>Temperature shift (+Δ°C)
+              <input type="number" min="0" max="8" step="0.5" value="${s.heatDeltaC}" onchange="setOverviewHeat(this.value, null)" />
+            </label>
+            <label>Cooling sensitivity (kWh/d/°C)
+              <input type="number" min="0" max="10000" step="0.5" value="${s.coolingSens !== "" ? s.coolingSens : sensInfo.value}" onchange="setOverviewHeat(null, this.value)" />
+            </label>
+            <label>Cooling trim power (kW)
+              <input type="number" min="0" step="0.5" value="${s.heatSchedKw}" onchange="updateActionField('heatSchedKw',this.value)" />
+            </label>
+            <label>Trim hours / month
+              <input type="number" min="0" max="744" step="1" value="${s.heatSchedHoursMonth}" onchange="updateActionField('heatSchedHoursMonth',this.value)" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" ${s.heatComfortChecked ? "checked" : ""} onchange="state().heatComfortChecked=this.checked;persist();render()"/>
+            <span>Comfort &amp; occupancy check passed for unoccupied pre-cooling / evening setback</span>
+          </label>
+        </div>
+
+        <div class="form-section">
+          <div class="line">
+            <h3>3. Solar PV, carbon factor &amp; budget</h3>
+            <a href="#solar">Assess rooftop solar →</a>
+          </div>
+          <div class="fields">
+            ${field("roof")}
+            ${field("ef")}
+          </div>
+          ${slide("use", "Direct on-site PV self-use cap", 100)}
+          ${slide("goal", "Grid reduction target", 100, 1)}
+          <div class="fields">
+            ${field("rate")}
+            ${field("cost")}
+            ${field("project")}
+            ${field("budget")}
+          </div>
+        </div>
+      </article>
+
+      <div id="results" aria-live="polite">
+        ${planResults(d, s, r)}
+      </div>
+    </div>
+  `;
+}
+
+function updatePlan() {
+  const d = campusData(),
+    s = state(),
+    r = balance(d, s);
+  if (page === "solar") {
+    if ($("#solarTotals")) $("#solarTotals").innerHTML = solarTotals(r);
+    const tb = $("#solarResourceTable tbody");
+    if (tb) {
+      tb.innerHTML = r.rows
+        .map(
+          (x, i) =>
+            "<tr>" +
+            [months[i], fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)]
+              .map((v, idx) => `<td class="${idx ? "num" : ""}">${v}</td>`)
+              .join("") +
+            "</tr>"
+        )
+        .join("");
+    }
+  } else {
+    if ($("#results")) $("#results").innerHTML = planResults(d, s, r);
+    const sticky = $(".sticky-delta");
+    if (sticky) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderStickyDelta(d, s, r, forecastNextMonth(d));
+      sticky.replaceWith(tmp.firstElementChild);
+    }
+  }
+}
+
+// --- Screen 5: Solar Map (#solar) — 2/3 Map + 1/3 Inspector + 114 OSM Roofs + Roof Validation Lab ---
+function onBuildingSearchInput(val) {
+  const box = $("#bldgResults");
+  if (!box) return;
+  if (!roofRefPack) {
+    box.hidden = false;
+    box.innerHTML = `<div style="padding:10px;font-size:12px">Reference buildings unavailable offline.</div>`;
+    return;
+  }
+  const matches = searchCampusBuildings(val, active);
+  box.hidden = false;
+  if (!matches.length) {
+    box.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No matching building in the 114-roof reference pack. Try campus code, local/English name or OSM way ID.</div>`;
+    return;
+  }
+  box.innerHTML = matches
+    .map((f) => {
+      const p = f.properties;
+      return `<button type="button" class="bldg-opt" onclick="selectReferenceBuilding(${p.osm_way}, true)">
+        <span><b>${p.site}</b> · ${escapeHtml(buildingDisplayName(p))} <small>(#${p.osm_way})</small></span>
+        <small>${fmt(p.area_m2, 0)} m²</small>
+      </button>`;
+    })
+    .join("");
+}
+
 function solarUI(d, s, r) {
-  const map = roofMode === "map";
-  return `<div class="split"><article class="panel"><div class="line"><h2>Roof explorer</h2><div class="pills">${["map", "3d"].map((m, i) => `<button aria-pressed="${m === roofMode}" onclick="roofMode='${m}';render()">${i ? "3D preview" : "Satellite"}</button>`).join("")}</div></div>
-<p>${map ? "Pan to a building, then detect or click corners in order. Drag points to refine. Example locations are unverified. Measure horizontal area only." : "Drag or use arrow keys to rotate. Illustrative panel layout, not a construction design. " + (s.poly.length ? "Based on the traced outline." : "Example footprint scaled to the input area.")}</p>
-${map?visionBar():""}<div id="world" class="${map ? "geo" : "model"}" tabindex="0" aria-label="${map ? "Trace roof on map" : "Rotate 3D roof"}"></div>
-${map ? `<div id="trace"></div><div class="allowances"><label>Obstacles (m²)<input id="blocked" type="number" required min="0" step="any" value="${Number(s.blocked)||0}" oninput="outline()"></label><label>Access reserve (%)<input id="reserve" required type="number" min="0" max="99" step="any" value="${Number(s.reserve??30)}" oninput="outline()"></label><label>Known gross m² (optional)<input id="reference" type="number" min="0.01" step="any" placeholder="Check against plans" oninput="outline()"></label></div><small id="quality"></small><div class="controls"><button onclick="draft.pop();outline()">Undo</button><button onclick="draft=[];outline()">Clear draft</button><button onclick="targetRoof(mapInstance)">Center</button><button class="solid" id="applyRoof" disabled onclick="applyRoof()">Apply outline</button></div><small id="mapwarn">Usable area = (gross − obstacles) × remaining share. Reserve is an assumption. Verify dimensions on site. Your draft is discarded on navigation. Use manual area if the roof is unclear.</small>` : field("height")}
-</article><article class="panel"><h2>Solar potential</h2><p id="areaNote">${s.poly.length ? "Traced footprint · " + fmt(footprint(s.poly), 0) + " m² gross · " + (Number(s.blocked)||0)+" m² excluded · "+Number(s.reserve??30)+"% reserve" : "Manual area · verify on site"} · Editing area replaces a traced roof.</p>
-${field("roof")}${slide("pr", "Performance ratio", 95, 50)}${slide("shade", "Extra shading loss", 100)}
-<div id="solarTotals">${solarTotals(r)}</div>${go("plan", "Model grid savings")}</article></div>
-${resourceCompare()}${table(
-    "Solar resource · NASA POWER",
-    [
-      "Month",
-      "Mean daily GHI (kWh/m²)",
-      "PV generation (kWh)",
-      "Direct use (kWh)",
-      "Uncredited (kWh)",
-    ],
-    r.rows.map((x, i) => [
-      months[i],
-      fmt(d.ghi[i], 3),
-      fmt(x.pv),
-      fmt(x.used),
-      fmt(x.excess),
-    ]),
-  )}`;
+  const isMap = roofMode === "map";
+  const countTxt = roofRefPack
+    ? `${roofRefPack.counts[active.toUpperCase()]} ${d.title} roofs (114 total OSM references)`
+    : "114 OSM references (14 VKU · 58 JNU · 42 KMUTNB)";
+
+  return `
+    <div class="solar-toolbar">
+      <div class="bldg-search-wrap">
+        <span class="search-ico">${I("scan-line")}</span>
+        <input id="bldgSearch" type="search" aria-label="Search 114 OSM campus buildings by name or way ID" placeholder="Search ${countTxt} by name or way ID…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
+        <div id="bldgResults" class="bldg-results" hidden></div>
+      </div>
+      <div class="controls">
+        ${
+          isMap
+            ? `
+            <button type="button" class="solid" id="detect" onclick="scanRoof()">Detect roof</button>
+            <span id="choices"></span>
+            <button type="button" aria-pressed="${roofLabOpen}" onclick="roofLabOpen=!roofLabOpen;const d=$('#roofLabDetails');if(d)d.open=roofLabOpen;this.setAttribute('aria-pressed',roofLabOpen)">Compare outlines</button>
+            <button type="button" aria-pressed="${showEdgeLabels}" onclick="showEdgeLabels=!showEdgeLabels;this.setAttribute('aria-pressed',showEdgeLabels);outline()">Edge lengths</button>
+            <button type="button" onclick="fitSelectedBuilding()">Fit selection</button>
+            `
+            : ""
+        }
+        <div class="pills" role="group" aria-label="Map view mode">
+          <button type="button" aria-pressed="${isMap}" onclick="roofMode='map';render()">Satellite</button>
+          <button type="button" aria-pressed="${!isMap}" onclick="roofMode='3d';render()">3D preview</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="solar-workspace" onclick="if(!event.target.closest('.bldg-search-wrap')&&$('#bldgResults'))$('#bldgResults').hidden=true">
+      <article class="panel map-card">
+        <div class="line" style="margin-bottom:6px">
+          <small id="scaninfo" role="status">${
+            isMap
+              ? "Select a building or pan to center a roof in the dashed square, then click Detect roof or trace corners."
+              : "Illustrative 3D extrusion & 400 W panel array (drag or use arrow keys to rotate)."
+          }</small>
+        </div>
+
+        <div id="world" class="${isMap ? "geo" : "model"}" tabindex="0" aria-label="${isMap ? "Satellite roof map and polygon editor" : "3D roof preview"}"></div>
+
+        ${
+          isMap
+            ? `
+            <div class="map-legend">
+              <div class="controls">
+                <span class="layer-key"><i class="swatch swatch-osm"></i> OSM footprint</span>
+                <span class="layer-key"><i class="swatch swatch-raw"></i> Raw CV prediction</span>
+                <span class="layer-key"><i class="swatch swatch-edit"></i> Edited outline</span>
+                <span class="layer-key"><i class="swatch swatch-split"></i> Split / survey</span>
+              </div>
+              <small id="trace">0 corners · Select a building or trace corners</small>
+            </div>
+            <div class="controls map-actions-mobile" style="margin-top:10px">
+              <button type="button" onclick="draft.pop();getLabRecord().editedPoints=draft.slice();outline()">Undo corner</button>
+              <button type="button" onclick="draft=[];getLabRecord().editedPoints=[];outline()">Clear draft</button>
+              <button type="button" onclick="targetRoof(mapInstance)">Default target</button>
+              <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm &amp; apply usable area</button>
+            </div>
+            <small id="mapwarn" style="display:block;margin-top:6px">Outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>). Reference inventory does not provide 114 independent energy meters.</small>
+            `
+            : `<div style="margin-top:10px">${field("height")}</div>`
+        }
+      </article>
+
+      <div class="inspector-stack">
+        <article class="panel">
+          <h2>Selected reference building</h2>
+          <div id="bldgMetaBox" style="margin-top:8px"><p>Loading 114 OSM reference outlines…</p></div>
+        </article>
+
+        ${
+          isMap
+            ? `
+            <article class="panel">
+              <details id="roofLabDetails" ${roofLabOpen ? "open" : ""} ontoggle="roofLabOpen=this.open">
+                <summary style="padding:0;font-size:14px">Compare outlines · Roof Validation Lab</summary>
+                <p style="margin-top:6px">Independent WGS84 metric evaluation on unshifted polygons. Reference assistance never counts as a CV detection.</p>
+                <div class="layer-toggles">
+                  <label><input type="checkbox" ${layerVis.osm ? "checked" : ""} onchange="toggleRoofLayer('osm',this.checked)"/> OSM footprint</label>
+                  <label><input type="checkbox" ${layerVis.raw ? "checked" : ""} onchange="toggleRoofLayer('raw',this.checked)"/> Raw CV prediction</label>
+                  <label><input type="checkbox" ${layerVis.edited ? "checked" : ""} onchange="toggleRoofLayer('edited',this.checked)"/> Edited outline</label>
+                  <label><input type="checkbox" ${layerVis.alt ? "checked" : ""} onchange="toggleRoofLayer('alt',this.checked)"/> Split / verified survey</label>
+                </div>
+                <label style="margin-top:6px">Reference comparison type
+                  <select onchange="setRefMode(this.value)">
+                    <option value="osm" ${refModeByCampus[active] === "osm" ? "selected" : ""}>OSM comparison (proxy only)</option>
+                    ${active === "vku" ? `<option value="north_wing" ${refModeByCampus[active] === "north_wing" ? "selected" : ""}>Analyst-defined split (VKU North Wing · 1,971.3 m²)</option>` : ""}
+                    <option value="scalar" ${refModeByCampus[active] === "scalar" ? "selected" : ""}>User-provided reference (scalar m² only — no IoU)</option>
+                  </select>
+                </label>
+                <div id="roofLabBody" style="margin-top:8px"></div>
+              </details>
+            </article>
+            `
+            : ""
+        }
+
+        <article class="panel">
+          <div class="line">
+            <h2>Gross → Usable PV area</h2>
+            <span class="tag ${s.poly.length ? "tag-map" : "tag-assumption"}">${s.poly.length ? "Map estimate" : "Manual area"}</span>
+          </div>
+          <p id="areaNote">${
+            s.poly.length
+              ? `${escapeHtml(s.roofSource || "Traced footprint")}${s.roofWay ? ` (Way #${s.roofWay})` : ""} · ${fmt(s.roofGrossM2 || footprint(s.poly), 1)} m² gross − ${Number(s.blocked) || 0} m² obstacles − ${Number(s.reserve ?? 30)}% access reserve.`
+              : "Manual usable area assumption · verify roof structure and setbacks on site."
+          }</p>
+          ${
+            isMap
+              ? `<div class="allowances">
+                  <label>Obstacles (m²)<input id="blocked" type="number" required min="0" step="any" value="${Number(s.blocked) || 0}" oninput="outline()"/></label>
+                  <label>Access reserve (%)<input id="reserve" type="number" required min="0" max="99" step="any" value="${Number(s.reserve ?? 30)}" oninput="outline()"/></label>
+                </div>
+                <label>Known gross plan m² (scalar check · no IoU)<input id="reference" type="number" min="0.01" step="any" placeholder="Optional architectural drawing m²" oninput="outline()"/></label>
+                <small id="quality" style="display:block;margin-top:6px"></small>`
+              : ""
+          }
+          <div style="margin-top:8px">${field("roof")}</div>
+          ${slide("pr", "PV performance ratio", 95, 50)}
+          ${slide("shade", "Shading loss", 100, 0)}
+          <div id="solarTotals">${solarTotals(r)}</div>
+          ${go("plan", "Compare energy scenarios", "arrow-right", true)}
+        </article>
+      </div>
+    </div>
+
+    <details class="appendix">
+      <summary>NASA POWER monthly irradiance &amp; cross-campus equal-kWp solar yield</summary>
+      <div style="margin-top:10px">${resourceCompare()}</div>
+      <div id="solarResourceTable" style="margin-top:12px">
+        ${grid(
+          ["Month", "Mean daily GHI (kWh/m²)", "PV generated (kWh)", "Direct on-site use (kWh)", "Uncredited surplus (kWh)"],
+          r.rows.map((x, i) => [months[i], fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)])
+        )}
+      </div>
+    </details>
+  `;
 }
+
 function resourceCompare() {
   const seq = Object.values(network).map((x) => ({
     name: x.title,
     yield:
-      sum(
+      _sum(
         x.ghi.map(
-          (v, i) => v * [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i],
-        ),
+          (v, i) => v * [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i]
+        )
       ) * 0.8,
   }));
-  return `<article class="panel compare"><h2>Solar yield under equal conditions</h2><p>One kWp at each campus · 365 days · 80% performance · no extra shading. Independent of the selected roof and reporting period.</p>${seq.map((x) => `<div class="yield"><b>${x.name}</b><div><i style="width:${x.yield / 20}%"></i></div><span>${fmt(x.yield, 0)} kWh</span></div>`).join("")}</article>`;
+  return `
+    <div>
+      <h3>Standardized 1 kWp annual solar yield (365 days · 80% PR · 0% shade)</h3>
+      <div class="enduse-bars">
+        ${seq
+          .map(
+            (x) => `
+          <div class="enduse-row">
+            <strong>${x.name}</strong>
+            <div class="bar-track"><div class="bar-fill-teal" style="width:${Math.min(100, x.yield / 18).toFixed(1)}%"></div></div>
+            <span class="num">${fmt(x.yield, 0)} kWh/kWp</span>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
 }
+
 function solarTotals(r) {
-  return `<div class="mint"><b>${fmt(r.kw, 1)} kWp · ${fmt(r.panels, 0)} modules</b><p>${mwh(r.pv)} MWh modeled over ${r.rows.length} months. ${mwh(r.used)} MWh used on site at ${state().use}% assumed direct use, capped by demand.</p></div>`;
+  return `<div class="mint"><b>${fmt(r.kw, 1)} kWp · ${fmt(r.panels, 0)} × 400 W modules</b><p>${mwh(r.pv)} MWh generated over ${r.rows.length} months · ${mwh(r.used)} MWh self-consumed on site (capped at ${state().use}% and remaining demand) · ${mwh(r.excess)} MWh uncredited surplus.</p></div>`;
 }
-function pathways(d, s) {
-  return grid(
-    ["Pathway", "Grid MWh", "Reduction", "Cost avoided", "t CO₂"],
-    [
-      ["Baseline", 0, 0],
-      ["Efficiency", 0, s.cut],
-      ["Solar only", Math.floor(s.roof / 2), 0],
-      ["Combined", Math.floor(s.roof / 2), s.cut],
-    ].map(([l, p, c]) => {
-      let x = balance(d, s, p, c);
-      return [
-        l,
-        mwh(x.grid),
-        fmt(x.pct, 1) + "%",
-        money(x.value),
-        x.co2 === null ? "—" : fmt(x.co2),
-      ];
-    }),
-  );
-}
-function planResults(d, s, r) {
-  let { need, best } = solve(d, s);
-  return `<article class="panel"><h2>Combined impact · ${period(d)}</h2>${impact(r)}${pathways(d, s)}
-<div class="mint"><b>${s.goal}% target · ${r.pct + 1e-8 >= s.goal ? "Within reach" : "Below target"}</b><p>${need === null ? "No solution within the search limit (500,000 panels). Check direct use and shade." : need === 0 ? "The selected efficiency assumption alone meets the target." : `${fmt(need, 0)} modules · ${fmt(need * 0.4, 1)} kWp · ${fmt(need * 2, 0)} m² usable area required. ${need > r.panels ? fmt(need * 2 - s.roof, 0) + " m² more than available." : "Fits the available area."}`}</p></div>
-<p>${mwh(r.saved)} MWh avoided through efficiency + ${mwh(r.used)} MWh solar used on site. ${mwh(r.excess)} MWh uncredited. Missing factors appear as dashes.</p></article>
-<article class="panel"><h2>Investment options · ${currency()}</h2>
-<p>Full scenario cost <b>${money(r.capex)}</b> · Simple payback <b>${r.payback === null ? "Unavailable" : fmt(r.payback, 1) + " years"}</b>. Payback requires twelve months, a positive tariff, savings and investment costs.</p>
-<div class="mint"><b>${best ? (best.pct + 1e-8 >= s.goal ? "Lowest cost meeting target" : "Best reduction within budget") : "Budget optimization"}</b><p>${best ? `${best.cut}% efficiency · ${best.panels} panels · ${fmt(best.kw, 1)} kWp · ${money(best.capex)} investment · ${fmt(best.pct, 1)}% reduction. This alternative is separate from the full-roof scenario.` : "Enter a budget, solar cost and efficiency cost to compare whole-panel installations with or without the efficiency package."}</p></div>${page === "plan" ? go("report", "Review audit report") : ""}</article>`;
-}
-function planUI(d, s, r) {
-  return `<div class="split inv"><article class="panel"><h2>Planning assumptions</h2><p>Adjustable examples · ${currency()}</p>${field("roof")}${slide("cut", "Demand reduction", 60)}${slide("use", "Direct solar use", 100)}${slide("goal", "Grid reduction target", 100, 1)}
-${field("ef")}${field("rate")}${field("cost")}${field("project")}${field("budget")}<small>Use a verified local grid factor and campus quotes. Solar performance and shading are in Solar map.</small></article><div id="results" aria-live="polite">${planResults(d, s, r)}</div></div>`;
-}
-function updatePlan() {
-  let d = campusData(),
-    s = state(),
-    r = balance(d, s);
-  if (page === "solar") {
-    $("#solarTotals").innerHTML = solarTotals(r);
-    $("#page .table tbody").innerHTML = r.rows
-      .map(
-        (x, i) =>
-          "<tr>" +
-          [months[i], fmt(d.ghi[i], 3), fmt(x.pv), fmt(x.used), fmt(x.excess)]
-            .map((v) => "<td>" + v + "</td>")
-            .join("") +
-          "</tr>",
-      )
-      .join("");
-  } else $("#results").innerHTML = planResults(d, s, r);
-}
-function reportUI(d, s, r, f) {
-  return `<article class="panel"><div class="line"><h2>${d.title} · ${d.name}</h2><button class="solid" onclick="window.print()">Print / Save PDF</button></div>
-<p>${d.scope}</p><p>${s.hours} hours/week · HVAC: ${s.hvac} · Lighting: ${s.lighting} · ${s.area ? fmt(r.base / s.area) + " kWh/m² over reporting period" : "Floor area unconfirmed"}</p>
-<h3>Recommended checks</h3>${recommendations(d, s, r, f)}
-<p>${f.pred ? "Retrospective WAPE · Temperature model " + fmt(f.weather, 1) + "%, daily mean " + fmt(f.simple, 1) + "%." : "No matching temperature model."} ${s.lighting !== "LED" ? "Confirm fixture types and test an LED retrofit on one circuit." : ""} ${s.hvac !== "Unknown" ? "Check " + s.hvac + " operating hours against bookings." : ""}</p></article>
-${planResults(d, s, r)}
-<article class="panel"><h2>Energy ledger · kWh</h2>${monthly(d, r)}
-<p>${s.roof} m² usable (${s.poly.length ? "map estimate · "+fmt(footprint(s.poly),0)+" m² gross · "+(Number(s.blocked)||0)+" m² obstacles · "+Number(s.reserve??30)+"% reserve" : "manual"}) · ${r.panels} × 400 W · performance ${s.pr}% · shading loss ${s.shade}% · direct use ${s.use}% · efficiency ${s.cut}%.</p>
-<p>Grid factor ${s.ef === "" ? "unset" : s.ef + " kg CO₂/kWh"} · Tariff ${s.rate === "" ? "unset" : s.rate + " " + currency() + "/kWh"} · Solar / kWp ${money(s.cost === "" ? null : s.cost)} · Efficiency ${money(s.project === "" ? null : s.project)} · Budget ${money(s.budget === "" ? null : s.budget)}.</p>
-<h3>Verification plan</h3><p>Confirm the meter boundary, collect interval load, inspect the roof and request supplier quotes. Compare matched operating days before and after changes. Track solar output and grid imports separately.</p></article>
-<article class="panel copilot"><h2>Ask about this plan</h2><a href="#agent">Open Gemini agent →</a><p>Local, rule-based answers about the current scenario. No bills are sent to a language model.</p>
-<div class="controls">${["How much solar?", "Why this month?", "What is the payback?", "Can we meet the target?"].map((t) => `<button onclick="ask(this.textContent)">${t}</button>`).join("")}</div>
-<form class="controls" onsubmit="event.preventDefault();ask($('#query').value)"><input id="query" aria-label="Question" placeholder="Ask about grid imports, solar, carbon or cost"><button class="solid">Ask</button></form>
-<p id="answer" aria-live="polite"></p><button onclick="speakAnswer()">Read answer aloud</button></article>`;
-}
-function ask(q) {
-  let d = campusData(),
+
+// --- Screen 4: Decision Report (#report) — Printable 1-Page Executive Summary + M&V Later-Bill Check ---
+function exportDecisionSummaryCsv() {
+  const d = campusData(),
     s = state(),
     r = balance(d, s),
-    f = auditFit(d);
-  $("#answer").textContent = /payback|cost|money|invest|budget/i.test(q)
-    ? $("#page .panel:nth-of-type(3)").innerText
-    : /target|meet|how many/i.test(q)
-      ? advice(d, s, r, f)[2][1]
-      : /month|why|peak|anomal/i.test(q)
-        ? advice(d, s, r, f)[0].join(". ")
-        : /carbon|co2|emission/i.test(q)
-          ? r.co2 === null
-            ? "Add your campus grid factor to the scenario planner."
-            : fmt(r.co2) + " tonnes of CO₂ potentially avoided."
-          : /solar|roof|pv|panel/i.test(q)
-            ? `${r.panels} modules produce an estimated ${mwh(r.pv)} MWh. ${mwh(r.used)} MWh is used on site.`
-            : /grid|usage|energy|sav/i.test(q)
-              ? `Grid imports fall from ${mwh(r.base)} to ${mwh(r.grid)} MWh in this scenario.`
-              : "Try asking about solar output, carbon, grid use, payback, the peak month or the target.";
+    fc = forecastNextMonth(d),
+    act = evaluateOperationalAction(d, s),
+    efMeta = activeEfMeta(d, s),
+    em = computeEmissions({ baselineKwh: r.base, gridKwh: r.grid, ef: s.ef, targetPct: s.goal, gasBasis: efMeta.gas }),
+    circ = computeCircularInventory({
+      originalCount: s.origFixtures,
+      retainedInService: s.keptCount,
+      reusedElsewhere: s.reusedCount,
+      sentForRecycling: s.recycleCount,
+      disposed: s.disposedCount,
+      unknown: s.unknownCount,
+      newUnits: s.newUnitsCount,
+      massKgPerUnit: s.unitMassKg,
+      destinationBasis: s.destBasis,
+    });
+  downloadRows(`Synergy-${active}-executive-decision-summary`, [
+    ["field", "value", "units_or_status", "provenance_or_note"],
+    ["campus", d.name, d.title, d.area],
+    ["evidence_period", period(d), `${d.load.length} months`, d.kind],
+    ["baseline_electricity", r.base.toFixed(1), "kWh", d.scope],
+    ["next_month_forecast", fc.forecastKwh.toFixed(1), `kWh (${fc.nextMonthLabel})`, `${fc.winnerLabel} (${fc.isHistoricalReplay ? "Historical replay" : "Live"})`],
+    ["operational_action", act.savedKwh.toFixed(1), "kWh saved", act.formula],
+    ["rooftop_pv_direct_used", r.used.toFixed(1), `kWh (${r.panels} modules · ${s.roof} m²)`, s.roofSource || "manual"],
+    ["rooftop_pv_uncredited_surplus", r.excess.toFixed(1), "kWh", "Excluded from grid savings"],
+    ["projected_grid_imports", r.grid.toFixed(1), `kWh (-${r.pct.toFixed(2)}%)`, `Target ${s.goal}%`],
+    ["grid_emission_factor", isMissingFactor(s.ef) ? "unavailable" : s.ef, efMeta.gas + " kg/kWh", efMeta.label],
+    ["baseline_emissions", em.available ? em.baselineTonnes.toFixed(3) : "unavailable", `tonnes ${efMeta.gas}`, "Scope 2 operational electricity"],
+    ["avoided_emissions", em.available ? em.avoidedTonnes.toFixed(3) : "unavailable", `tonnes ${efMeta.gas}`, "Modeled scenario, not verified offset"],
+    ["remaining_emissions", em.available ? em.projectedTonnes.toFixed(3) : "unavailable", `tonnes ${efMeta.gas}`, em.available ? `Gap to target: ${em.gapToTargetTonnes.toFixed(3)} t` : ""],
+    ["circular_fixture_balance", circ.valid ? `${circ.retainedInService} kept / ${circ.reusedElsewhere} reused / ${circ.sentForRecycling} sent for recycling / ${circ.disposed} disposed` : "invalid", `${s.origFixtures} original / ${s.newUnitsCount} new`, s.destBasis],
+    ["hotter_month_delta_C", s.heatDeltaC, "°C", s.heatDeltaC > 0 ? "Stress test active" : "0 °C baseline"],
+    ["verification_plan", "Sub-meter pilot circuit 14 matched occupied days pre/post action; enter subsequent monthly bill for observational comparison", "M&V protocol", d.sampleAction?.role || "Facility Manager"],
+  ]);
 }
+
+function reportUI(d, s, r, fit, fc) {
+  const act = evaluateOperationalAction(d, s);
+  const efMeta = activeEfMeta(d, s);
+  const em = computeEmissions({ baselineKwh: r.base, gridKwh: r.grid, ef: s.ef, targetPct: s.goal, gasBasis: efMeta.gas });
+  const sensInfo = effectiveCoolingSensitivity(s, fit);
+  const totalDays = _sum(d.days.slice(0, d.load.length));
+  const heat = computeHeatStress({
+    baselineKwh: r.base,
+    days: totalDays,
+    deltaTempC: s.heatDeltaC,
+    coolingSensKwhPerDayC: sensInfo.value,
+    ef: s.ef,
+    gasBasis: efMeta.gas,
+    mitigationKw: s.heatSchedKw,
+    mitigationHours: s.heatSchedHoursMonth * d.load.length,
+    comfortChecked: s.heatComfortChecked,
+  });
+  const circ = computeCircularInventory({
+    originalCount: s.origFixtures,
+    retainedInService: s.keptCount,
+    reusedElsewhere: s.reusedCount,
+    sentForRecycling: s.recycleCount,
+    disposed: s.disposedCount,
+    unknown: s.unknownCount,
+    newUnits: s.newUnitsCount,
+    massKgPerUnit: s.unitMassKg,
+    destinationBasis: s.destBasis,
+  });
+
+  // Expected monthly grid kWh for next month to compare against a later entered bill
+  const nm = evaluateNextMonthScenario(d, s);
+  const expectedNextGrid = nm.pathways.combined.gridImportsKwh;
+  const laterCmp = compareLaterBill({
+    baselineKwh: fc.forecastKwh,
+    expectedGridKwh: expectedNextGrid,
+    actualBillKwh: s.laterBillKwh,
+    label: s.laterBillLabel || fc.nextMonthLabel,
+  });
+
+  const pBase = balance(d, s, 0, 0),
+    pEff = balance(d, s, 0),
+    pSol = balance(d, s, Math.floor(s.roof / 2), 0);
+
+  return `
+    <article class="panel exec-report">
+      <div class="line">
+        <div>
+          <h1>Executive Decision Summary · ${escapeHtml(d.title)} (${escapeHtml(d.name)})</h1>
+          <p>${escapeHtml(d.area)} · Evidence window: <b>${period(d)}</b> · Status: <b>${escapeHtml(d.kind)}</b> · Boundary: Scope-2 purchased electricity</p>
+        </div>
+        <div class="controls no-print">
+          <button type="button" onclick="exportDecisionSummaryCsv()">${I("download")} Decision CSV</button>
+          <button type="button" class="solid" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="decision-ledger">
+          <h3>Recommended action &amp; expected impact (${period(d)})</h3>
+          <div class="ledger-row"><span>Primary action</span><strong>${escapeHtml(act.mode === "lighting" ? `Lighting (${s.lightOption})` : act.mode === "schedule" ? "HVAC/Schedule trim" : `${s.cut}% efficiency`)}</strong></div>
+          <div class="ledger-row"><span>Reproducible formula</span><strong>${escapeHtml(act.formula)}</strong></div>
+          <div class="ledger-row"><span>Baseline grid imports</span><strong>${fmt(r.base, 0)} kWh</strong></div>
+          <div class="ledger-row"><span>Operational savings</span><strong>−${fmt(r.saved, 0)} kWh</strong></div>
+          <div class="ledger-row"><span>Direct PV self-consumption (${r.panels} panels)</span><strong>−${fmt(r.used, 0)} kWh (${fmt(r.excess, 0)} kWh surplus)</strong></div>
+          <div class="ledger-row highlight"><span>Projected grid imports</span><strong>${fmt(r.grid, 0)} kWh (−${fmt(r.pct, 1)}%)</strong></div>
+          <div class="ledger-row highlight"><span>Avoided / Remaining emissions</span><strong>${em.available ? `−${fmt(em.avoidedTonnes, 2)} t / ${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}` : "Unavailable (EF unset)"}</strong></div>
+          <div class="ledger-row"><span>Tariff cost avoided (separate)</span><strong>${money(r.value)}</strong></div>
+        </div>
+
+        <div class="decision-ledger">
+          <h3>Forecast, climate stress, circularity &amp; governance</h3>
+          <div class="ledger-row"><span>Next-month forecast (${fc.nextMonthLabel})</span><strong>${fmt(fc.forecastKwh, 0)} kWh (${fc.baselineWon ? "Baseline won" : "Daily-mean won"})</strong></div>
+          <div class="ledger-row"><span>Climate stress (+${s.heatDeltaC} °C)</span><strong>${s.heatDeltaC > 0 && heat.valid ? `+${fmt(heat.addedKwh, 0)} kWh (${fmt(sensInfo.value, 1)} kWh/d/°C)` : "0 °C (Unchanged)"}</strong></div>
+          <div class="ledger-row"><span>Equipment retention / reuse</span><strong>${circ.valid ? `${circ.retainedInService} kept + ${circ.reusedElsewhere} reused / ${circ.originalCount}` : "Unbalanced inventory!"}</strong></div>
+          <div class="ledger-row"><span>Sent for recycling / New units</span><strong>${circ.valid ? `${circ.sentForRecycling} recycling${circ.massAvailable ? ` (${fmt(circ.massesKg.sentForRecyclingShipmentKg, 1)} kg)` : ""} · ${circ.newUnitsProcured} new` : "Check counts"}</strong></div>
+          <div class="ledger-row"><span>Rooftop provenance</span><strong>${s.poly.length ? `${escapeHtml(s.roofSource)}${s.roofWay ? ` (#${s.roofWay})` : ""} · ${fmt(s.roof, 0)} m²` : `${fmt(s.roof, 0)} m² manual assumption`}</strong></div>
+          <div class="ledger-row"><span>Responsible role</span><strong>${escapeHtml(d.sampleAction?.role || "Campus Facility Manager")}</strong></div>
+          <div class="ledger-row"><span>Key trade-off</span><strong>${s.lightOption === "replace" ? "Max kWh savings vs higher new fixture procurement" : s.lightOption === "repair" ? "Zero new hardware vs modest kWh savings" : "Balanced kWh cut with 40%+ hardware retention"}</strong></div>
+        </div>
+      </div>
+
+      ${grid(
+        ["Pathway (" + period(d) + ")", "Grid imports (kWh)", "Grid reduction", `Avoided (${efMeta.gas})`, `Remaining (${efMeta.gas})`, `Avoided cost (${currency()})`],
+        [
+          ["Baseline", pBase],
+          ["Efficiency / operations only", pEff],
+          ["Rooftop solar only", pSol],
+          ["Combined plan", r],
+        ].map(([name, x]) => [
+          `<b>${name}</b>`,
+          fmt(x.grid, 0),
+          `${fmt(x.pct, 1)}%`,
+          x.co2 == null ? "—" : `${fmt(x.co2, 2)} t`,
+          x.gridCo2 == null ? "—" : `${fmt(x.gridCo2, 2)} t`,
+          money(x.value),
+        ])
+      )}
+
+      <div class="callout" style="margin-top:10px">
+        <strong>After-action Measurement &amp; Verification (M&amp;V) protocol:</strong>
+        1) Confirm meter-to-building boundary (${escapeHtml(d.boundaryNote)}).
+        2) Log 14 matched occupied teaching days on a pilot circuit before and after scheduling/lighting changes.
+        3) Record PV inverter generation and grid import registers separately. Modeled figures are planning estimates, not verified carbon credits.
+      </div>
+    </article>
+
+    <article class="panel no-print" style="margin-top:16px">
+      <div class="line">
+        <h2>Post-action later-bill comparison (non-causal check)</h2>
+        <span class="tag tag-assumption">Observational M&amp;V</span>
+      </div>
+      <p>Enter a subsequent monthly electricity bill to compare actual billed kWh against the expected next-month combined scenario (<b>${fmt(expectedNextGrid, 0)} kWh</b> for ${fc.nextMonthLabel}, baseline forecast ${fmt(fc.forecastKwh, 0)} kWh).</p>
+      <div class="grid-2" style="margin-top:8px">
+        <label>Later billing month label
+          <input id="later-label" type="text" value="${escapeHtml(s.laterBillLabel || fc.nextMonthLabel)}" onchange="state().laterBillLabel=this.value;persist();render()" />
+        </label>
+        <label>Actual billed electricity (kWh)
+          <input id="later-kwh" type="number" min="0" step="1" value="${s.laterBillKwh}" placeholder="Enter actual bill kWh" onchange="state().laterBillKwh=this.value===''?'':+this.value;persist();render()" />
+        </label>
+      </div>
+      ${
+        laterCmp.available
+          ? `<div class="callout ${laterCmp.diffFromExpectedKwh <= 0 ? "" : "warn-box"}">
+              <strong>${escapeHtml(laterCmp.label)} actual bill: ${fmt(laterCmp.actualBillKwh, 0)} kWh</strong> · Difference vs expected plan (${fmt(laterCmp.expectedGridKwh, 0)} kWh): <b>${laterCmp.diffFromExpectedKwh >= 0 ? "+" : ""}${fmt(laterCmp.diffFromExpectedKwh, 0)} kWh (${laterCmp.diffFromExpectedPct >= 0 ? "+" : ""}${fmt(laterCmp.diffFromExpectedPct, 1)}%)</b> · Difference vs unmitigated forecast (${fmt(laterCmp.baselineKwh, 0)} kWh): <b>${laterCmp.diffFromBaselineKwh >= 0 ? "+" : ""}${fmt(laterCmp.diffFromBaselineKwh, 0)} kWh</b>.
+              <br/><small>${escapeHtml(laterCmp.caveat)}</small>
+            </div>`
+          : ""
+      }
+    </article>
+
+    <details class="appendix">
+      <summary>Technical Appendix A · Monthly energy &amp; solar balance ledger (kWh)</summary>
+      <div style="margin-top:8px">
+        ${grid(
+          ["Month", "Baseline (kWh)", "Op. saved (kWh)", "PV generated (kWh)", "PV direct used (kWh)", "PV surplus (kWh)", "Remaining grid (kWh)"],
+          r.rows.map((x, i) => [
+            `${months[i]} ${d.year}`,
+            ...[x.base, x.saved, x.pv, x.used, x.excess, x.grid].map((v) => fmt(v, 1)),
+          ])
+        )}
+      </div>
+    </details>
+
+    <article class="panel copilot no-print" style="margin-top:16px">
+      <div class="line">
+        <h2>Ask deterministic scenario copilot</h2>
+        <a href="#agent">Open full Gemini advisor →</a>
+      </div>
+      <p>Instant audited answers from local scenario calculations. Zero bills or documents are transmitted.</p>
+      <div class="controls">
+        ${["How much solar?", "Why this month?", "What is the payback?", "Can we meet the target?"].map((t) => `<button type="button" onclick="ask(this.textContent)">${t}</button>`).join("")}
+      </div>
+      <form class="controls" style="margin-top:8px" onsubmit="event.preventDefault();ask($('#query').value)">
+        <input id="query" aria-label="Question" placeholder="Ask about grid imports, solar modules, carbon, heat stress, circular fixtures or payback" style="flex:1;min-width:200px" />
+        <button class="solid" type="submit">Ask</button>
+        <button type="button" onclick="speakAnswer()">Read aloud</button>
+      </form>
+      <p id="answer" aria-live="polite" style="margin-top:8px;color:var(--ink);font-weight:550"></p>
+    </article>
+  `;
+}
+
+function ask(q) {
+  const d = campusData(),
+    s = state(),
+    r = balance(d, s),
+    f = auditFit(d),
+    fc = forecastNextMonth(d),
+    efMeta = activeEfMeta(d, s);
+  const { need } = solve(d, s);
+  $("#answer").textContent = /payback|cost|money|invest|budget/i.test(q)
+    ? `Full scenario investment: ${money(r.capex)} · Simple payback: ${r.payback == null ? "unavailable (requires 12 months, positive tariff & costs)" : fmt(r.payback, 1) + " years"} · Tariff cost avoided: ${money(r.value)}.`
+    : /target|meet|how many/i.test(q)
+      ? need === null
+        ? `Current self-use (${s.use}%) and shading (${s.shade}%) cannot reach the ${s.goal}% target within limit.`
+        : need === 0
+          ? `Active operational intervention reaches the ${s.goal}% target with 0 solar modules.`
+          : `${fmt(need, 0)} modules (${fmt(need * 2, 0)} m² usable roof) are needed to reach the ${s.goal}% target (${r.panels} modules currently configured).`
+      : /month|why|peak|forecast/i.test(q)
+        ? `${months[f.peak]} ${d.year} had the highest daily consumption (${fmt(f.daily[f.peak], 0)} kWh/day). Next-month forecast for ${fc.nextMonthLabel} is ${fmt(fc.forecastKwh, 0)} kWh (${fc.winnerLabel}).`
+        : /circular|fixture|recycl|reuse/i.test(q)
+          ? `${s.keptCount} fixtures retained + ${s.reusedCount} reused + ${s.recycleCount} sent for recycling + ${s.disposedCount} disposed (${s.origFixtures} original; ${s.newUnitsCount} new procured).`
+          : /hot|heat|temp|climate/i.test(q)
+            ? `Hotter-month setting is +${s.heatDeltaC} °C (${s.heatDeltaC === 0 ? "0 kWh added" : "active stress test"}). Adjust +Δ°C in Overview or Scenario Planner.`
+            : /carbon|co2|emission/i.test(q)
+              ? r.co2 === null
+                ? `Grid emission factor is unset for ${d.title}. Select a sourced national factor or enter a manual factor.`
+                : `${fmt(r.co2, 2)} tonnes ${efMeta.gas} avoided (${fmt(r.gridCo2, 2)} tonnes remaining) over ${period(d)} using ${efMeta.short}.`
+              : /solar|roof|pv|panel|module/i.test(q)
+                ? `${r.panels} modules (${fmt(r.kw, 1)} kWp on ${fmt(s.roof, 0)} m²) generate ${mwh(r.pv)} MWh; ${mwh(r.used)} MWh is self-consumed on site.`
+                : `Grid imports change from ${mwh(r.base)} to ${mwh(r.grid)} MWh (−${fmt(r.pct, 1)}%) over ${period(d)} using ${r.panels} solar modules and active operational measures.`;
+}
+
 function speakAnswer() {
-  if (!window.speechSynthesis)
-    return toast("Speech unavailable in this browser");
-  if (!$("#answer").textContent) return toast("Ask a question first");
+  if (!window.speechSynthesis) return toast("Speech synthesis unavailable in this browser");
+  if (!$("#answer")?.textContent) return toast("Ask a question first");
   speechSynthesis.cancel();
-  let u = new SpeechSynthesisUtterance($("#answer").textContent);
+  const u = new SpeechSynthesisUtterance($("#answer").textContent);
   u.lang = "en-US";
   speechSynthesis.speak(u);
 }

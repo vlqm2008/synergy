@@ -1,30 +1,26 @@
-# Synergy 2.0 • Team 06
+# Synergy 2.0 · Campus Energy & Carbon Decision Support (Team 06)
 
-[Open the campus planner](https://vlqm2008.github.io/synergy/). A client-side prototype for Global Co-Lab Net-Zero Hackathon 2026. The original forecast, alert review and meter import tools remain in Reference lab and Data.
+Live platform: **[https://vlqm2008.github.io/synergy/](https://vlqm2008.github.io/synergy/)**
 
-## Three-minute walkthrough
+Client-side energy monitoring, chronological forecasting, carbon disclosure, climate sensitivity, circular equipment planning, and geospatial roof validation for academic campuses in **Vietnam (VKU)**, **South Korea (JNU)**, and **Thailand (KMUTNB)** — built for the **Global Net-Zero AI Co-Lab & Hackathon 2026**.
 
-1. Review the VKU monthly series. In Energy audit compare the temperature fit against a daily mean using held-out months. Add bills accepts CSV (download the template), PDF or image. Verify periods, units and separators before confirmation. Browser OCR is English and scans page one when a PDF lacks readable kWh text.
-2. In Solar map zoom to the target roof and click its corners in order. Apply the outline and rotate the illustrative 3D building. Check module count and monthly solar output. Set extra shading loss if appropriate.
-3. Set the target, tariff, grid factor, quotes and budget in Scenario planner. Compare the whole roof to the alternative using the fewest whole modules for each of two efficiency choices. Choose the least expensive qualifying option or the greatest achievable reduction within budget.
-4. Review the report and use Print / PDF. Switch to JNU and KMUTNB to see how scope and evidence differ.
+## Primary Three-Minute Facility Manager Flow
 
-## Evidence boundary
+1. **Overview (`#home`)** — Select a campus (`VKU` default, `JNU`, or `KMUTNB`) and inspect its actual reporting window and provenance (`Reported`, `Reported · Partial (8 mo)`, or `Simulated`). Review observed monthly electricity (`kWh`), daily-average intensity (`kWh/day`), the chronological next-month operational forecast vs. last-month baseline, an inline **Hotter month (`+Δ°C`)** stress control, and the top ranked operational recommendation with quantified kWh and Scope-2 carbon impact.
+2. **Energy Audit (`#audit`)** — Inspect monthly electricity shifts, matched-boundary EUI (`kWh/m²` only when floor area matches meter scope), end-use breakdowns (only when measured, explicitly simulated as in KMUTNB `B001–B003`, or explicitly user-supplied), expanding-window next-month forecast backtests (past inputs only, reporting honestly when the last-month baseline wins), separate retrospective weather diagnostics, and sourced Scope-2 grid emission factors (`CO₂` vs `CO₂e`).
+3. **Scenario Planner (`#plan`)** — Configure reproducible operational interventions (**Lighting & Circular Economy equipment ledger** `fixtures × ΔW × hours ÷ 1,000` or **HVAC/Schedule curtailment** `kW × hours avoided`, with zero blanket-percentage double counting), compare **Keep/Repair vs. Partial Retrofit vs. Full Replacement** with strict fixture inventory balance (`retained + reused + sent for recycling + disposed + unknown = original`), run the whole-module solar & budget solver, and compare campuses side-by-side with explicit scope and data-status badges.
+4. **Decision Report (`#report`)** — Print or save a one-page **Executive Decision Summary** (`Print / Save PDF`) with optional technical appendices, export audited CSV ledgers, and enter a subsequent monthly bill for non-causal post-action M&V comparison.
+5. **Solar Map & Roof Validation Lab (`#solar`)** — Search 114 campus building footprints (`14 VKU`, `58 JNU`, `42 KMUTNB`), run multi-scale browser CV segmentation (`ONNX Runtime Web` + connected color/edge fallback), open **Compare outlines** to evaluate Raw CV vs. Edited outlines against OSM proxies or the analyst-defined `VKU-north-wing.geojson` split (`IoU`, signed/absolute area difference, centroid offset in metres, extent/displacement flags), and confirm gross-to-usable PV allowances.
+6. **Deterministic & Gemini Advisor (`#agent`)** — Run allowlisted deterministic calculation tools 100% offline, or explicitly opt in with a personal session API key to generate natural-language explanations of verified aggregate outputs (live outbound JSON payload preview included; zero raw bills, polygons, or private documents transmitted).
 
-VKU 2024 institution totals, JNU Ara Lot 1 January–August 2026 (verify the address changes) and a synthetic KMUTNB team scenario of three buildings in 2024. Monthly temperature series accompany the originals. Only aggregates are included. The Bangkok CU-BEMS and SeoulTech series are separate reference datasets. The sources view includes references and assumptions. Regional solar inputs use NASA POWER SYN1deg climatology for 2001–2025. A horizontal irradiation estimate cannot resolve roof obstructions, safety constraints, or actual coincident generation and consumption. Compare identical solar assumptions across campuses on Solar map. Avoid ranking different load periods.
+## Evidence Boundaries & Attribution
 
-Planning estimates only. No authenticated shared workspace or building controls. Documents and imported readings are processed in memory. Scenario settings and outlines persist in localStorage, as do reference action notes. Reset assumptions per campus and refresh to discard session readings. Do not enter confidential data on shared devices. Satellite tiles load from Esri on demand. The report assistant answers a fixed set of intents locally.
+- **VKU (Da Nang, Vietnam):** 12 reported institutional monthly electricity totals for 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) paired with Da Nang ERA5 monthly mean temperature.
+- **JNU (Jeju, South Korea):** 8 reported monthly totals (`Jan–Aug 2026`, Ara Lot 1; two road addresses appear under one lot ID — verify meter boundary; `Sep–Dec 2026` remain explicit gaps and are never silently annualized).
+- **KMUTNB (Bangkok, Thailand):** Team 06 synthetic 3-building scenario (`B001` Academic `12,000 m²`, `B002` Lab `8,500 m²`, `B003` Office `6,500 m²`, 2024). Separate CU-BEMS Bangkok and SeoulTech Mirae Hall hourly benchmarks remain isolated in **Reference Lab**.
+- **114 Reference Roof Outlines (`data/`):** Derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Screening proxies only — OSM edit timestamps are not survey dates, rotated bounding boxes are not surveyed wall dimensions, and outlines do not represent 114 independent energy meters.
+- **Solar Climatology:** [NASA POWER SYN1deg](https://power.larc.nasa.gov/) (2001–2025 monthly horizontal irradiance).
 
-## Run
+## Run Locally
 
-Serve this directory over HTTP (for example python -m http.server 8080) or publish from the main branch root on Pages. The core planner runs without a build or server. Gemini API mode requires a personal key. Use HTTPS or localhost for PDF workers. Leaflet, Three.js, PDF.js, Tesseract.js and Tesseract.js-core are distributed with licenses in vendor. English OCR data comes from @tesseract.js-data/eng (MIT), based on the Tesseract project. Inter and Lucide notices are in the root.
-
-The workflow takes inspiration from [Architec](https://devpost.com/software/audit-kc5eiw) and [Watt’s Up](https://devpost.com/software/watt-s-up). Campus calculations, interaction design and the budget solver were implemented for Synergy.
-
-## Roof detection and Gemini
-
-Center a whole roof inside the square on Solar map, then use Detect roofs. Satellite tiles are processed in the browser. The first scan loads ONNX Runtime Web 1.22 (MIT, vendor) and fetches a pinned [Geobase model](https://huggingface.co/geobase/building-footprint-segmentation) from Hugging Face. Color-based region segmentation runs even when model loading fails. The model is not redistributed here. Review imagery and model terms before wider use.
-
-Compare alternative outlines, adjust the corners and check a known plan area before applying. WGS84 local east/north distances give projected horizontal area. Set excluded area and access reserve independently. The perimeter-based one-metre sensitivity is illustrative, not a confidence bound. Shadows, tree cover, courtyards, image age and perspective can all distort results. Targets illustrate the workflow, with no verified ownership or relationship to meters.
-
-Gemini agent starts in local calculator mode. Chrome Gemini Nano depends on device and browser support. Optional cloud mode sends a question to Google, selects a constrained calculation and sends its aggregate results for interpretation. The personal API key remains in the page input until cleared or navigation. Avoid entering confidential information. Use a dedicated restricted key and check quotas. Never ship a shared key to Pages. Use an authenticated server for any centrally funded deployment. AI responses are advisory only.
+Serve this directory over HTTP (e.g., `python -m http.server 8080`) or publish directly from the `main` branch root on GitHub Pages (`/synergy/`). Bundled third-party browser libraries (`Leaflet`, `Three.js`, `ONNX Runtime Web`, `PDF.js`, `Tesseract.js`) carry licenses in `vendor/`, with `Inter` and `Lucide` notices in the root.

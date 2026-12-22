@@ -1,0 +1,4 @@
+campus,way,synergy_m2,osm_m2,difference_pct,iou,centroid_distance_m,status
+VKU,1044449889,1948.2,5958.8,,,,exclude - different extent
+JNU,286085051,2163.6,2201.5,-1.72,0.7061,2.98,proxy only
+KMUTNB,158474996,2804.6,2946.3,-4.81,0.4073,18.04,proxy only
