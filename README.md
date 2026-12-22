@@ -1,26 +1,22 @@
-# Synergy • Campus Energy Copilot
+# Synergy 2.0 • Team 06
 
-A static English-language prototype by Team 06 for the Global Co-Lab Net-Zero Hackathon 2026. Open index.html directly in Chrome or Edge. Keep the files together. No API, external script, installation or build is required.
-
-## GitHub Pages
-
-1. Confirm the team has permission to redistribute the included derived data and meter sample. Retain attribution and font and icon licenses.
-2. Put the contents of this folder at the root of a GitHub repository on main. Check that index.html sits directly at the root.
-3. Under Settings → Pages choose Deploy from a branch, main and / (root). Save and wait for the Pages deployment to finish.
-4. Open the URL shown by GitHub. Hard refresh after updates. All assets use relative paths. The hash routes support project subdirectories.
+[Open the campus planner](https://vlqm2008.github.io/synergy/). A client-side prototype for Global Co-Lab Net-Zero Hackathon 2026. The original forecast, alert review and meter import tools remain in Reference lab and Data.
 
 ## Three-minute walkthrough
 
-- Select VKU in Overview. May 2024 peaked at 140,420 kWh. Monthly bills cannot identify an empty classroom.
-- Return to Chulalongkorn University, December 9, Zone 1. Review the 20:00 reading, enter a follow-up and save. In Action center, filter Reviewed and export the log. A flagged hour is a question for staff.
-- Open Forecasts and compare SeoulTech with Bangkok. The day-ahead evaluation is separate from the one-hour spotlight.
-- In Simulator switch B11 from 30 to 60 minutes, keeping 10% and 10 days. The estimates change from 80.68 to 161.35 kWh. Use a verified location-specific grid factor for carbon estimates.
-- For an optional test, choose Import data and load sample.csv. This local model needs UTC+7 timestamps. The final week has high error and triggers a warning.
+1. Review the VKU monthly series. In Energy audit compare the temperature fit against a daily mean using held-out months. Add bills accepts CSV (download the template), PDF or image. Verify periods, units and separators before confirmation. Browser OCR is English and scans page one when a PDF lacks readable kWh text.
+2. In Solar map zoom to the target roof and click its corners in order. Apply the outline and rotate the illustrative 3D building. Check module count and monthly solar output. Set extra shading loss if appropriate.
+3. Set the target, tariff, grid factor, quotes and budget in Scenario planner. Compare the whole roof to the alternative using the fewest whole modules for each of two efficiency choices. Choose the least expensive qualifying option or the greatest achievable reduction within budget.
+4. Review the report and use Print / PDF. Switch to JNU and KMUTNB to see how scope and evidence differ.
 
-## Implementation and data
+## Evidence boundary
 
-The Data sources view contains attribution and limitations. data.js packages selected team CSV results from Synergy_Technical. No private chats or reports are included. meter.js is reused from 03_Vietnam/Integration. Its regression and baseline selection run in the browser. The other forecast comparisons use precomputed results. Only complete days are offered for the hourly charts. Missing zone-days can still have valid review events.
+VKU 2024 institution totals, JNU Ara Lot 1 January–August 2026 (verify the address changes) and a synthetic KMUTNB team scenario of three buildings in 2024. Monthly temperature series accompany the originals. Only aggregates are included. The Bangkok CU-BEMS and SeoulTech series are separate reference datasets. The sources view includes references and assumptions. Regional solar inputs use NASA POWER SYN1deg climatology for 2001–2025. A horizontal irradiation estimate cannot resolve roof obstructions, safety constraints, or actual coincident generation and consumption. Compare identical solar assumptions across campuses on Solar map. Avoid ranking different load periods.
 
-Review notes use localStorage, scoped to the browser origin. File URLs and the deployed site have separate storage. Avoid personal information and export the log before moving devices. No shared accounts or live meters are connected.
+Local estimates only. No authenticated shared workspace or building controls. Documents and imported readings are processed in memory. Scenario settings and outlines persist in localStorage, as do reference action notes. Reset assumptions per campus and refresh to discard session readings. Do not enter confidential data on shared devices. Satellite tiles load from Esri on demand. The report assistant answers a fixed set of intents locally.
 
-Inter and Lucide are bundled with their license files. campus.js generates a conceptual illustration unrelated to actual floor plans.
+## Run
+
+Serve this directory over HTTP (for example python -m http.server 8080) or publish from the main branch root on Pages. No build, API keys or server-side processing required. Use HTTPS or localhost for PDF workers. Leaflet, Three.js, PDF.js, Tesseract.js and Tesseract.js-core are distributed with licenses in vendor. English OCR data comes from @tesseract.js-data/eng (MIT), based on the Tesseract project. Inter and Lucide notices are in the root.
+
+The workflow takes inspiration from [Architec](https://devpost.com/software/audit-kc5eiw) and [Watt’s Up](https://devpost.com/software/watt-s-up). Campus calculations, interaction design and the budget solver were implemented for Synergy.
