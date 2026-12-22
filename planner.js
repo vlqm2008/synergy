@@ -1,5 +1,5 @@
 const isPlanner = () =>
-  ["home", "audit", "solar", "plan", "report"].includes(page);
+  ["home", "audit", "solar", "plan", "report","agent"].includes(page);
 const currency = () => ({ vku: "VND", jnu: "KRW", kmutnb: "THB" })[active];
 const period = (d) =>
   months[0] +
@@ -33,7 +33,7 @@ function showPlanner() {
       )
       .join("")}</div></div>
 ${overrides[active] ? '<div class="session line">Session readings · Refreshing clears your inputs.<button onclick="delete overrides[active];render()">Restore source</button></div>' : ""}
-${{ home: homeUI, audit: auditUI, solar: solarUI, plan: planUI, report: reportUI }[page](d, s, r, fit)}
+${{ home: homeUI, audit: auditUI, solar: solarUI, plan: planUI, report: reportUI,agent: agentUI }[page](d, s, r, fit)}
 <div class="line under clear"><small>Planning scenario · Inputs saved on this device</small><button onclick="resetScenario()">Reset ${d.title} assumptions</button></div>
 <details class="method" ${page === "report" ? "open" : ""}><summary>${d.title} · Data sources & calculation notes</summary>${notes(d)}</details>`;
   if (page === "solar")
@@ -270,10 +270,10 @@ function slide(k, l, max, min = 0) {
 function solarUI(d, s, r) {
   const map = roofMode === "map";
   return `<div class="split"><article class="panel"><div class="line"><h2>Roof explorer</h2><div class="pills">${["map", "3d"].map((m, i) => `<button aria-pressed="${m === roofMode}" onclick="roofMode='${m}';render()">${i ? "3D preview" : "Satellite"}</button>`).join("")}</div></div>
-<p>${map ? "Zoom in, then select roof corners in order. Applying the outline reserves 30% for access and setbacks." : "Drag or use arrow keys to rotate. Illustrative panel layout, not a construction design. " + (s.poly.length ? "Based on the traced outline." : "Example footprint scaled to the input area.")}</p>
-<div id="world" class="${map ? "geo" : "model"}" tabindex="0" aria-label="${map ? "Trace roof on map" : "Rotate 3D roof"}"></div>
-${map ? `<div id="trace"></div><div class="controls"><button onclick="draft.pop();outline()">Undo</button><button onclick="draft=[];outline()">Clear draft</button><button onclick="mapInstance.setView(campusData().center,17)">Center</button><button class="solid" id="applyRoof" disabled onclick="applyRoof()">Apply outline</button></div><small id="mapwarn">Online imagery · Your draft is discarded on navigation. Use manual area if the roof is unclear.</small>` : field("height")}
-</article><article class="panel"><h2>Solar potential</h2><p id="areaNote">${s.poly.length ? "Traced footprint · " + fmt(footprint(s.poly), 0) + " m² gross" : "Manual area · verify on site"} · Editing area replaces a traced roof.</p>
+<p>${map ? "Pan to a building, then detect or click corners in order. Drag points to refine. Example locations are unverified. Measure horizontal area only." : "Drag or use arrow keys to rotate. Illustrative panel layout, not a construction design. " + (s.poly.length ? "Based on the traced outline." : "Example footprint scaled to the input area.")}</p>
+${map?visionBar():""}<div id="world" class="${map ? "geo" : "model"}" tabindex="0" aria-label="${map ? "Trace roof on map" : "Rotate 3D roof"}"></div>
+${map ? `<div id="trace"></div><div class="allowances"><label>Obstacles (m²)<input id="blocked" type="number" required min="0" step="any" value="${Number(s.blocked)||0}" oninput="outline()"></label><label>Access reserve (%)<input id="reserve" required type="number" min="0" max="99" step="any" value="${Number(s.reserve??30)}" oninput="outline()"></label><label>Known gross m² (optional)<input id="reference" type="number" min="0.01" step="any" placeholder="Check against plans" oninput="outline()"></label></div><small id="quality"></small><div class="controls"><button onclick="draft.pop();outline()">Undo</button><button onclick="draft=[];outline()">Clear draft</button><button onclick="targetRoof(mapInstance)">Center</button><button class="solid" id="applyRoof" disabled onclick="applyRoof()">Apply outline</button></div><small id="mapwarn">Usable area = (gross − obstacles) × remaining share. Reserve is an assumption. Verify dimensions on site. Your draft is discarded on navigation. Use manual area if the roof is unclear.</small>` : field("height")}
+</article><article class="panel"><h2>Solar potential</h2><p id="areaNote">${s.poly.length ? "Traced footprint · " + fmt(footprint(s.poly), 0) + " m² gross · " + (Number(s.blocked)||0)+" m² excluded · "+Number(s.reserve??30)+"% reserve" : "Manual area · verify on site"} · Editing area replaces a traced roof.</p>
 ${field("roof")}${slide("pr", "Performance ratio", 95, 50)}${slide("shade", "Extra shading loss", 100)}
 <div id="solarTotals">${solarTotals(r)}</div>${go("plan", "Model grid savings")}</article></div>
 ${resourceCompare()}${table(
@@ -367,10 +367,10 @@ function reportUI(d, s, r, f) {
 <p>${f.pred ? "Retrospective WAPE · Temperature model " + fmt(f.weather, 1) + "%, daily mean " + fmt(f.simple, 1) + "%." : "No matching temperature model."} ${s.lighting !== "LED" ? "Confirm fixture types and test an LED retrofit on one circuit." : ""} ${s.hvac !== "Unknown" ? "Check " + s.hvac + " operating hours against bookings." : ""}</p></article>
 ${planResults(d, s, r)}
 <article class="panel"><h2>Energy ledger · kWh</h2>${monthly(d, r)}
-<p>${s.roof} m² usable (${s.poly.length ? "traced" : "manual"}) · ${r.panels} × 400 W · performance ${s.pr}% · shading loss ${s.shade}% · direct use ${s.use}% · efficiency ${s.cut}%.</p>
+<p>${s.roof} m² usable (${s.poly.length ? "map estimate · "+fmt(footprint(s.poly),0)+" m² gross · "+(Number(s.blocked)||0)+" m² obstacles · "+Number(s.reserve??30)+"% reserve" : "manual"}) · ${r.panels} × 400 W · performance ${s.pr}% · shading loss ${s.shade}% · direct use ${s.use}% · efficiency ${s.cut}%.</p>
 <p>Grid factor ${s.ef === "" ? "unset" : s.ef + " kg CO₂/kWh"} · Tariff ${s.rate === "" ? "unset" : s.rate + " " + currency() + "/kWh"} · Solar / kWp ${money(s.cost === "" ? null : s.cost)} · Efficiency ${money(s.project === "" ? null : s.project)} · Budget ${money(s.budget === "" ? null : s.budget)}.</p>
 <h3>Verification plan</h3><p>Confirm the meter boundary, collect interval load, inspect the roof and request supplier quotes. Compare matched operating days before and after changes. Track solar output and grid imports separately.</p></article>
-<article class="panel copilot"><h2>Ask about this plan</h2><p>Local, rule-based answers about the current scenario. No bills are sent to a language model.</p>
+<article class="panel copilot"><h2>Ask about this plan</h2><a href="#agent">Open Gemini agent →</a><p>Local, rule-based answers about the current scenario. No bills are sent to a language model.</p>
 <div class="controls">${["How much solar?", "Why this month?", "What is the payback?", "Can we meet the target?"].map((t) => `<button onclick="ask(this.textContent)">${t}</button>`).join("")}</div>
 <form class="controls" onsubmit="event.preventDefault();ask($('#query').value)"><input id="query" aria-label="Question" placeholder="Ask about grid imports, solar, carbon or cost"><button class="solid">Ask</button></form>
 <p id="answer" aria-live="polite"></p><button onclick="speakAnswer()">Read answer aloud</button></article>`;

@@ -23,7 +23,7 @@ const nav = [
   ["audit", "Energy audit", "file-chart-column"],
   ["solar", "Solar map", "sun"],
   ["plan", "Scenario planner", "sliders-horizontal"],
-  ["report", "Audit report", "clipboard-check"],
+  ["report", "Audit report", "clipboard-check"],["agent","Gemini agent","zap"],
   ["overview", "Meter history", "history"],
   ["forecasts", "Forecasts", "chart-no-axes-combined"],
   ["actions", "Action center", "inbox"],
@@ -70,7 +70,7 @@ function render() {
   leavePlanner();
   document.title = nav.find((n) => n[0] === page)[1] + " · Synergy";
   $("#side").innerHTML =
-    `<a class="logo" href="#home"><img src="logo.svg" alt="">Synergy <sup>2.0</sup></a><div class="navlabel">Workspace</div>${nav.map(([id, n, ic], k) => `${k === 5 ? '<div class="navlabel">Reference lab</div>' : k === 9 ? '<div class="navlabel">Data</div>' : ""}<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${db.events.filter((_, j) => !log[j]).length}</b>` : ""}</a>`).join("")}<div class="bottom"><a class="link" href="#sources">${I("circle-help")}About Synergy</a><div class="team"><strong>06</strong><div>Team Synergy<small>Global Co-Lab 2026</small></div></div></div>`;
+    `<a class="logo" href="#home"><img src="logo.svg" alt="">Synergy <sup>2.0</sup></a><div class="navlabel">Workspace</div>${nav.map(([id, n, ic], k) => `${k === 6 ? '<div class="navlabel">Reference lab</div>' : k === 10 ? '<div class="navlabel">Data</div>' : ""}<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${db.events.filter((_, j) => !log[j]).length}</b>` : ""}</a>`).join("")}<div class="bottom"><a class="link" href="#sources">${I("circle-help")}About Synergy</a><div class="team"><strong>06</strong><div>Team Synergy<small>Global Co-Lab 2026</small></div></div></div>`;
   $("#bar").innerHTML =
     `<button class="mobile" aria-label="Menu" onclick="toggleMenu()">${I("menu")}</button><div class="crumb">${I("panels-top-left")} Campus workspace ${I("chevron-right")} <b>${nav.find((n) => n[0] === page)[1]}</b></div><div class="right"><span class="badge">Historical data</span><button onclick="exportPage()">${I("download")} ${page === "actions" ? "Export log" : "Export CSV"}</button></div>`;
   if (isPlanner()) return showPlanner();

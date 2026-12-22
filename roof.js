@@ -29,10 +29,13 @@ function leavePlanner() {
 }
 function flat(poly) {
   const [lat, lon] = poly[0];
-  return poly.map(([y, x]) => [
-    (x - lon) * 111195 * Math.cos((lat * Math.PI) / 180),
-    (y - lat) * 111195,
-  ]);
+  // Local tangent plane on WGS84, using meridional and prime vertical radii.
+  const rad = Math.PI / 180,
+    e2 = 0.00669437999014,
+    w = Math.sqrt(1 - e2 * Math.sin(lat * rad) ** 2);
+  const east = (rad * 6378137 * Math.cos(lat * rad)) / w,
+    north = (rad * 6378137 * (1 - e2)) / w ** 3;
+  return poly.map(([y, x]) => [(x - lon) * east, (y - lat) * north]);
 }
 function footprint(poly) {
   if (poly.length < 3) return 0;
@@ -56,6 +59,22 @@ function footprint(poly) {
   }
   return Math.abs(area / 2);
 }
+function targetRoof(map) {
+  // Example targets picked on the imagery, not verified campus asset boundaries.
+  const offset = { vku: [-201, 76], jnu: [-32, 12], kmutnb: [68, 34] }[active];
+  const ll = map.unproject(
+    map.project(campusData().center, 17).add(offset),
+    17,
+  );
+  map.setView(ll, 18, { animate: false });
+}
+function netArea(m) {
+  return Math.floor(
+    (Math.max(0, m - Number($("#blocked").value)) *
+      (100 - Number($("#reserve").value))) /
+      100,
+  );
+}
 function outline() {
   shapeLayer.clearLayers();
   if (draft.length > 1)
@@ -65,32 +84,89 @@ function outline() {
       weight: 3,
       interactive: false,
     }).addTo(shapeLayer);
-  draft.forEach((pt) =>
-    L.circleMarker(pt, {
-      radius: 5,
-      color: "#fff",
-      fillColor: "#007667",
-      fillOpacity: 1,
-      interactive: false,
-    }).addTo(shapeLayer),
+  draft.forEach((pt, i) =>
+    L.marker(pt, {
+      draggable: true,
+      icon: L.divIcon({ className: "dragpoint", iconSize: [13, 13] }),
+      title: "Move corner",
+    })
+      .on("dragend", (e) => {
+        const ll = e.target.getLatLng();
+        draft[i] = [ll.lat, ll.lng];
+        outline();
+      })
+      .addTo(shapeLayer),
   );
   let m = footprint(draft);
+  const pts = flatSafe(),
+    lengths = pts.map(([x, y], i) => {
+      let [u, v] = pts[(i + 1) % pts.length];
+      return Math.hypot(x - u, y - v);
+    });
+  function flatSafe() {
+    return draft.length ? flat(draft) : [];
+  }
+  const perimeter = sum(lengths);
+  if (m && draft.length <= 12)
+    draft.forEach((p, i) => {
+      let q = draft[(i + 1) % draft.length];
+      if (
+        mapInstance
+          .latLngToLayerPoint(p)
+          .distanceTo(mapInstance.latLngToLayerPoint(q)) > 58
+      )
+        L.marker([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], {
+          interactive: false,
+          keyboard: false,
+          icon: L.divIcon({
+            className: "edgeLength",
+            html: fmt(lengths[i], 1) + " m",
+            iconSize: [64, 20],
+          }),
+        }).addTo(shapeLayer);
+    });
+  const ref = Number($("#reference").value);
+  $("#quality").textContent = m
+    ? fmt(perimeter, 1) +
+      " m perimeter · A 1 m boundary shift could change gross area by roughly " +
+      fmt(perimeter, 0) +
+      " m² (first-order sensitivity)." +
+      (ref > 0
+        ? " Difference from reference: " +
+          fmt(m - ref, 1) +
+          " m² (" +
+          fmt(((m - ref) / ref) * 100, 1) +
+          "%)."
+        : "")
+    : "";
+  const invalid =
+    ["#reserve", "#blocked", "#reference"].some((k) => !$(k).validity.valid) ||
+    netArea(m) < 1;
+
   $("#trace").textContent =
     draft.length +
     " points · " +
     (m
-      ? fmt(m, 0) + " m² gross · " + fmt(Math.floor(m * 0.7), 0) + " m² usable"
+      ? fmt(m, 0) +
+        " m² gross · " +
+        (invalid ? "Invalid allowances" : fmt(netArea(m), 0)) +
+        " m² usable"
       : draft.length < 3
         ? "Select at least 3 corners"
         : "Check for crossed edges");
-  $("#applyRoof").disabled = m < 3 || m > 142857;
+  $("#applyRoof").disabled = invalid || m < 3 || m > 142857;
   if (m > 142857)
     $("#trace").textContent = "Select a single roof under 142,857 m².";
 }
 function applyRoof() {
   const m = footprint(draft);
   if (m < 3 || m > 142857) return;
-  Object.assign(state(), { poly: draft.slice(), roof: Math.floor(m * 0.7) });
+  Object.assign(state(), {
+    poly: draft.slice(),
+    roof: netArea(m),
+    reserve: +$("#reserve").value,
+    blocked: +$("#blocked").value,
+  });
   persist();
   roofMode = "3d";
   render();
@@ -112,6 +188,7 @@ async function mountMap() {
   let layer = L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     {
+      crossOrigin: "anonymous",
       maxNativeZoom: 19,
       maxZoom: 21,
       attribution: "Esri, Maxar, Earthstar Geographics & GIS User Community",
@@ -124,7 +201,18 @@ async function mountMap() {
   });
   shapeLayer = L.layerGroup().addTo(map);
   if (draft.length) map.fitBounds(draft, { padding: [30, 30] });
+  else targetRoof(map);
+  L.control.scale({ imperial: false }).addTo(map);
   map.doubleClickZoom.disable();
+  function sizeFrame() {
+    host.style.setProperty(
+      "--scan",
+      Math.min(320, host.clientWidth - 12, host.clientHeight - 12) + "px",
+    );
+  }
+  sizeFrame();
+  map.on("resize", sizeFrame);
+  map.on("zoomend", outline);
   map.on("click", (e) => {
     if (draft.length >= 60) return;
     draft.push([e.latlng.lat, e.latlng.lng]);
