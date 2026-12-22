@@ -74,8 +74,28 @@ function toggleMenu() {
   document.body.classList.toggle("open");
 }
 
+let workspaceDetail = false;
+
 function navigate() {
-  const rawHash = location.hash.slice(1).split("?")[0];
+  const [rawHash, query] = location.hash.slice(1).split("?");
+  const view = rawHash || "landing";
+  const publicView = Object.hasOwn(publicPages, view);
+  document.body.classList.remove("open");
+  document.body.dataset.surface = publicView ? "public" : "workspace";
+  document.getElementById("public-site").hidden = !publicView;
+  if (publicView) {
+    leavePlanner();
+    renderPublic(view);
+    window.scrollTo(0, 0);
+    return;
+  }
+  const options = new URLSearchParams(query);
+  workspaceDetail = rawHash === "home" && options.get("view") === "detail";
+  const campus = options.get("campus");
+  if (rawHash === "home" && ["vku", "jnu", "kmutnb"].includes(campus)) {
+    active = campus;
+    persist();
+  }
   page = nav.find((r) => r[0] === rawHash)?.[0] || "home";
   document.body.classList.remove("open");
   render();
@@ -91,28 +111,22 @@ function render() {
   const primaryLinks = nav.slice(0, 4);
   const toolLinks = nav.slice(4, 6);
   const refLinks = nav.slice(6);
-  const isRefActive = refLinks.some(([id]) => id === page);
+  const tools = [...toolLinks, ...refLinks];
+  const isToolActive = tools.some(([id]) => id === page);
   const unreviewedCount = db.events.filter((_, j) => !log[j]).length;
 
   $("#side").innerHTML = `
-    <a class="logo" href="#home"><img src="logo.svg" alt="" />Synergy <sup>2.0</sup></a>
-    <div class="navlabel">Decision Flow</div>
+    <a class="logo" href="#landing"><img src="logo.svg" alt="" />Synergy <sup>2.0</sup></a>
+    <div class="navlabel">Workspace</div>
     ${primaryLinks
       .map(
-        ([id, n, ic, step]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')"><span class="step-num">${step}</span>${I(ic)}${n}</a>`
-      )
-      .join("")}
-    <div class="navlabel">Spatial &amp; AI Tools</div>
-    ${toolLinks
-      .map(
         ([id, n, ic]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
+          `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${I(ic)}${n}</a>`
       )
       .join("")}
-    <details class="nav-secondary" ${isRefActive || window.innerWidth >= 1080 ? "open" : ""}>
-      <summary>Reference Lab &amp; Data ${I("chevron-down")}</summary>
-      ${refLinks
+    <details class="nav-secondary" ${isToolActive ? "open" : ""}>
+      <summary>Tools &amp; data ${I("chevron-down")}</summary>
+      ${tools
         .map(
           ([id, n, ic]) =>
             `<a class="link ${id === page ? "on" : ""}" href="#${id}" onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`

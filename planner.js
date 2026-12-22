@@ -253,6 +253,11 @@ function showPlanner() {
     fc = forecastNextMonth(d);
 
   $("#page").classList.add("v2");
+  if (page === "home" && !workspaceDetail) {
+    $("#bar .right").innerHTML = '<a class="btn" href="#choose">Change campus</a>';
+    $("#page").innerHTML = renderWorkspaceStart(d, r, fit, fc, s);
+    return;
+  }
   $("#bar .right").innerHTML = `
     <button type="button" onclick="exportPlan()">${I("download")} Export CSV</button>
     ${
@@ -287,6 +292,38 @@ function showPlanner() {
       }
     });
   }
+}
+
+function renderWorkspaceStart(d, r, fit, fc, s) {
+  const peak = months[fit.peak];
+  return `
+    <header class="ws-heading">
+      <div class="ws-context">${statusBadgeHtml(d)} <span>${period(d)}</span></div>
+      <h1>${d.title} energy overview</h1>
+      <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
+    </header>
+    <div class="ws-grid">
+      <section class="ws-card" aria-labelledby="ws-chart">
+        <h2 id="ws-chart">Electricity use</h2>
+        <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
+        <p>Total for the reporting period</p>
+        ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+      </section>
+      <section class="ws-card ws-next" aria-labelledby="ws-next">
+        <h2 id="ws-next">Review the peak month</h2>
+        <p><strong>${peak}</strong> had the highest daily average in this period (${fmt(fit.daily[fit.peak], 0)} kWh/day).</p>
+        <a class="btn solid" href="#audit">Open energy audit ${I("arrow-right")}</a>
+      </section>
+    </div>
+    <details class="ws-more">
+      <summary>Data &amp; settings</summary>
+      <div class="controls">
+        <button type="button" onclick="billDialog()">Add bills</button>
+        <button type="button" onclick="openEvidenceDrawer()">Evidence &amp; assumptions</button>
+        <a class="btn" href="#home?view=detail">Forecast &amp; scenario overview</a>
+      </div>
+    </details>
+  `;
 }
 
 function resetScenario() {
