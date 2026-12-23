@@ -51,19 +51,17 @@ function selectHeroScene(key) {
   img.src = scene.asset;
   img.alt = scene.alt;
   credit.href = scene.source;
-  credit.textContent = scene.kind === "photo"
-    ? `${scene.name} · ${scene.credit} · ${scene.license}`
-    : `${scene.name} · Sentinel-2 · ${scene.date}`;
+  credit.textContent = [scene.name, scene.credit, scene.license].filter(Boolean).join(" · ");
   $$("[data-hero-scene]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.heroScene===key)));
   if (!reduced.matches && globalThis.gsap) gsap.fromTo(img,{opacity:.55},{opacity:1,duration:.36,overwrite:"auto"});
 }
 function showCampusPhotos() {
   $("#field-places").innerHTML = Object.entries(campusVisuals).map(([key,photo])=>`
     <article class="field-place">
-      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720">${photo.kind === "satellite" ? '<span class="field-photo-center" aria-hidden="true"></span>' : ""}
-        <figcaption>${photo.kind === "photo" ? photo.credit : "Sentinel-2"} · <time datetime="${photo.date}">${photo.date}</time></figcaption></figure>
+      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720">
+        <figcaption>${photo.credit}${photo.date ? ` · <time datetime="${photo.date}">${photo.date}</time>` : ""}</figcaption></figure>
       <div class="field-place-body"><p class="eyebrow">${photo.location}</p><h3>${photo.name}</h3><p>${photo.status}</p>
-      <div class="field-place-links"><a class="button button-paper" data-lab-campus="${key}" href="#lab">Try this campus</a><a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a><a href="${photo.licenseUrl}">${photo.license}</a></div></div>
+      <div class="field-place-links"><a class="button button-paper" data-lab-campus="${key}" href="#lab">Try this campus</a><a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a>${photo.licenseUrl ? `<a href="${photo.licenseUrl}">${photo.license}</a>` : ""}</div></div>
     </article>`).join("");
   $$("[data-lab-campus]").forEach(link=>link.addEventListener("click",()=>setCampus(link.dataset.labCampus)));
 }

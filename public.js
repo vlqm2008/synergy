@@ -12,7 +12,7 @@ function campusMedia(id, extraClass = "") {
  const image = campusVisuals[id];
  return `<span class="suite-campus-picture ${extraClass}">
    <img src="${image.asset}" alt="${image.alt}" loading="lazy" width="1080" height="720">
-   <span class="suite-photo-label">${image.kind === "photo" ? image.credit : "Sentinel-2"} · <time datetime="${image.date}">${image.date}</time></span>
+   <span class="suite-photo-label">${image.credit}${image.date ? ` · <time datetime="${image.date}">${image.date}</time>` : ""}</span>
  </span>`;
 }
 function campusPicker() {
