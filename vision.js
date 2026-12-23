@@ -287,7 +287,7 @@ function surfaceConnected(rgb, gradInfo) {
         }
       }
 
-      const rings = roofRings(m, 0.5, 1).filter((r) =>
+      const rings = roofRings(m, 0.5, 4).filter((r) =>
         L.bounds(r.points).pad(0.08).contains(L.point(128, 128))
       );
       if (rings.length) out.push(rings[0]);
@@ -301,7 +301,6 @@ function surfaceConnected(rgb, gradInfo) {
 function scoreIntrinsicCandidate(cand, gradInfo, neuralProb) {
   const pts = cand.pxPoints;
   const center = L.point(128, 128);
-  const containsCenter = pointInPixelPoly(center, pts);
   const centerDist = L.bounds(pts).getCenter().distanceTo(center);
 
   // Sample edge gradient contrast along polygon perimeter
@@ -349,12 +348,11 @@ function scoreIntrinsicCandidate(cand, gradInfo, neuralProb) {
   else if (areaM2 > 5200) scalePrior = 0.72;
 
   const methodBonus = cand.method === "ONNX" ? 1.18 : 1.0;
-  const centerBonus = containsCenter ? 1.35 : Math.max(0.4, 1.0 - centerDist / 140);
-  const clipPenalty = cand.clipped ? 0.82 : 1.0;
+  const centerBonus = Math.max(0.55, 1.0 - centerDist / 150);
   const neuralFactor = neuralProb ? (0.45 + 0.9 * meanNeural) : 1.0;
   const edgeFactor = 0.55 + Math.min(1.1, meanEdgeGrad * 1.4);
 
-  return scalePrior * methodBonus * centerBonus * clipPenalty * neuralFactor * edgeFactor;
+  return scalePrior * methodBonus * centerBonus * neuralFactor * edgeFactor;
 }
 
 function captureScaleCrop(map, host, cropPx) {
@@ -405,6 +403,7 @@ async function scanRoof() {
   const myToken = ++roofScanToken;
   const myCampus = active;
   const myWay = selectedWayByCampus[active] || null;
+  const startingTrace = JSON.stringify(draft);
   const host = map.getContainer();
   if (choices) choices.replaceChildren();
   btn.disabled = true;
@@ -419,13 +418,12 @@ async function scanRoof() {
   let failure = "Wait for satellite imagery to finish loading and retry, or trace corners manually.";
   try {
     // Multi-scale crops: standard 320px detail window + 512px wide-building window (eliminates clipping on 75-120m buildings!)
-    const baseCrop = captureScaleCrop(map, host, 320);
+    const baseCrop = captureScaleCrop(map, host, host.clientWidth < 380 ? 224 : 320);
     if (!baseCrop) throw Error("tile");
     const wideCrop = captureScaleCrop(map, host, 512);
-    const crops = wideCrop && wideCrop.size >= baseCrop.size + 80 ? [baseCrop, wideCrop] : [baseCrop];
+    const crops = wideCrop && wideCrop.size >= baseCrop.size + 48 ? [baseCrop, wideCrop] : [baseCrop];
 
-    host.style.setProperty("--scan", baseCrop.size + "px");
-    info.textContent = "Running roof segmentation…";
+    info.textContent = "Detecting the roof around the center cross…";
     failure = "Vision model unavailable. Falling back to local color segmentation or manual tracing.";
 
     let session = null;
@@ -488,8 +486,9 @@ async function scanRoof() {
       }
     }
 
+    const center = L.point(128, 128);
     const candidates = rawCandidates
-      .filter(({ pxPoints }) => L.bounds(pxPoints).pad(0.1).contains(L.point(128, 128)))
+      .filter(({ pxPoints, clipped }) => !clipped && pointInPixelPoly(center, pxPoints))
       .map((c) => {
         const points = c.pxPoints.map((pt) => {
           const ll = map.containerPointToLatLng([
@@ -528,7 +527,7 @@ async function scanRoof() {
       rec.rawTimestamp = new Date().toISOString();
       outline();
       info.textContent =
-        "No complete roof found around crosshair. Center the building, adjust zoom (17–19) or trace corners manually.";
+        "No complete roof found at the center cross. Reposition the cross on the roof, adjust zoom (17–19), or trace the roof manually.";
       return;
     }
 
@@ -539,7 +538,8 @@ async function scanRoof() {
         : " · Single candidate.";
 
     let index = 0;
-    function choose(i) {
+    function choose(i, applyToDraft = false) {
+      if (moved || myToken !== roofScanToken || mapInstance !== map || active !== myCampus) return;
       index = i % unique.length;
       const picked = unique[index];
       rawPrediction = {
@@ -554,12 +554,15 @@ async function scanRoof() {
       rec.rawPoints = picked.points.map((p) => p.slice());
       rec.rawMethod = picked.method;
       rec.rawTimestamp = new Date().toISOString();
-      rec.editedPoints = picked.points.map((p) => p.slice());
-      draftProvenance = `CV · ${picked.method}`;
-      rec.draftProvenance = draftProvenance;
-      draft = picked.points.map((p) => p.slice());
+      if (applyToDraft) {
+        rec.editedPoints = picked.points.map((p) => p.slice());
+        draftProvenance = `CV · ${picked.method}`;
+        rec.draftProvenance = draftProvenance;
+        draft = picked.points.map((p) => p.slice());
+      }
       outline();
-      info.textContent = `${offline ? "ONNX offline (fallback) · " : ""}${picked.label} · Candidate ${index + 1}/${unique.length} (${fmt(picked.areaM2, 0)} m²)${spread} Compare outlines or drag corners to refine.`;
+      info.textContent = `${offline ? "ONNX offline (fallback) · " : ""}${picked.label} · Candidate ${index + 1}/${unique.length} (${fmt(picked.areaM2, 0)} m²)${spread} Screening estimate. Review against imagery and edit or trace manually.`;
+      if (!applyToDraft && draft.length) info.textContent += " Existing draft kept. Use candidate to replace it.";
     }
 
     if (unique.length > 1 && choices) {
@@ -569,7 +572,14 @@ async function scanRoof() {
       next.onclick = () => choose(index + 1);
       choices.append(next);
     }
-    choose(0);
+    if (choices) {
+      const use = document.createElement("button");
+      use.type = "button";
+      use.textContent = "Use candidate";
+      use.onclick = () => choose(index, true);
+      choices.append(use);
+    }
+    choose(0, !draft.length && JSON.stringify(draft) === startingTrace);
   } catch {
     if (info.isConnected) info.textContent = failure;
   } finally {

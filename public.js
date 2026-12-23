@@ -12,7 +12,7 @@ function campusMedia(id, extraClass = "") {
  const image = campusVisuals[id];
  return `<span class="suite-campus-picture ${extraClass}">
    <img src="${image.asset}" alt="${image.alt}" loading="lazy" width="1080" height="720">
-   <span class="suite-photo-label">Sentinel-2 · <time datetime="${image.date}">${image.date}</time></span>
+   <span class="suite-photo-label">${image.kind === "photo" ? image.credit : "Sentinel-2"} · <time datetime="${image.date}">${image.date}</time></span>
  </span>`;
 }
 function campusPicker() {
@@ -46,7 +46,7 @@ function campusCaseStudy() {
  <div class="suite-form-end"><a class="sp-primary" href="#plan?campus=vku">Compare actions at VKU</a><a href="index.html#projects">See documented projects</a></div>
  </div></article>`;
 }
-function renderPublic(view) {
+function renderPublic(view, invalidCampus = false) {
  const content = {tools:catalogMarkup,case:campusCaseStudy,choose:campusPicker}[view]();
  const shell = document.getElementById("public-site");
  shell.innerHTML = `<header class="suite-top"><div class="suite-top-inner">
@@ -57,7 +57,7 @@ function renderPublic(view) {
  </nav><details class="suite-public-menu"><summary>Menu</summary><nav aria-label="Mobile site menu">
   <a href="index.html#lab">Field Lab</a><a href="#tools">Explore tools</a><a href="index.html#projects">Campus projects</a><a href="#choose">Open workspace</a>
  </nav></details></div></header>
- <div class="suite-content" role="main" tabindex="-1">${content}</div>
+ <div class="suite-content" role="main" tabindex="-1">${invalidCampus ? '<p role="status" class="callout warn-box">This link has an invalid campus. Select a campus to open its workspace.</p>' : ''}${content}</div>
  <footer class="suite-footer"><div><strong>Synergy · Team 06</strong><a href="#sources">Data sources</a><a href="field/credits.html">Image credits</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></div></footer>`;
  if (view === "tools") bindCatalog(shell);
  document.title = publicPages[view] + " · Synergy";

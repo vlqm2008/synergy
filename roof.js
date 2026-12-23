@@ -396,7 +396,44 @@ function activeReferenceSpec() {
   };
 }
 
+function changeRoofCorner(latlng, index = null) {
+  const point = [latlng.lat, latlng.lng];
+  if (index === null) {
+    if (draft.length >= 60) return;
+    draft.push(point);
+  } else if (Number.isInteger(index) && index >= 0 && index < draft.length) {
+    draft[index] = point;
+  } else {
+    return;
+  }
+  const record = getLabRecord();
+  draftProvenance = record.rawPoints.length ? "Manual edit after CV" : "Manual trace";
+  record.editedPoints = draft.map((corner) => corner.slice());
+  record.draftProvenance = draftProvenance;
+  outline();
+}
+
+function editRoofAtCenter(move = false) {
+  if (!mapInstance) return;
+  const index = move ? $("#roofCornerIndex")?.selectedIndex : null;
+  if (move && !Number.isInteger(index)) return;
+  changeRoofCorner(mapInstance.getCenter(), index);
+}
+
+function updateRoofCornerControls() {
+  const add = $("#appendRoofCorner"), pick = $("#roofCornerIndex"), replace = $("#replaceRoofCorner");
+  if (!add || !pick || !replace) return;
+  const previous = pick.selectedIndex;
+  if (pick.options.length !== draft.length) {
+    pick.replaceChildren(...draft.map((_, i) => new Option("Corner " + (i + 1), i)));
+    if (draft.length) pick.selectedIndex = Math.max(0, Math.min(previous, draft.length - 1));
+  }
+  add.disabled = draft.length >= 60;
+  pick.disabled = replace.disabled = draft.length === 0;
+}
+
 function outline() {
+  updateRoofCornerControls();
   if (!shapeLayer || !mapInstance) return;
   shapeLayer.clearLayers();
   const rec = getLabRecord();
@@ -858,26 +895,11 @@ async function mountMap() {
   L.control.scale({ imperial: false }).addTo(map);
   map.doubleClickZoom.disable();
 
-  function sizeFrame() {
-    host.style.setProperty(
-      "--scan",
-      Math.min(320, host.clientWidth - 12, host.clientHeight - 12) + "px"
-    );
-  }
-  sizeFrame();
-  map.on("resize", sizeFrame);
   map.on("zoomend", outline);
   map.on("movestart", () => {
     roofScanToken++; // Ignore any late in-flight scan after map movement
   });
-  map.on("click", (e) => {
-    if (draft.length >= 60) return;
-    draft.push([e.latlng.lat, e.latlng.lng]);
-    draftProvenance = rec.rawPoints.length ? "Manual edit after CV" : "Manual trace";
-    rec.editedPoints = draft.map((p) => p.slice());
-    rec.draftProvenance = draftProvenance;
-    outline();
-  });
+  map.on("click", (event) => changeRoofCorner(event.latlng));
 
   renderOsmLayer();
   renderInspectorMeta();

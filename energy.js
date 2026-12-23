@@ -699,8 +699,8 @@ function forecastNextMonth(d) {
   const nextMonthLabel = `${MONTH_NAMES[nextMonthIdx]} ${nextYear}`;
   const nextMonthIso = `${nextYear}-${String(nextMonthIdx + 1).padStart(2, "0")}`;
   const lastRecordedLabel = `${MONTH_NAMES[(n - 1) % 12]} ${d.year}`;
-  // Distinguish historical replay from live current forecast (reference today Dec 2026)
-  const isHistoricalReplay = nextYear < 2026 || (nextYear === 2026 && nextMonthIdx < 11);
+  const today = new Date();
+  const isHistoricalReplay = nextYear * 12 + nextMonthIdx < today.getFullYear() * 12 + today.getMonth();
 
   if (n === 0) {
     return {
@@ -714,13 +714,15 @@ function forecastNextMonth(d) {
   const baselineNextKwh = d.load[n - 1];
   const candidateNextKwh = (_sum(d.load) / _sum(d.days.slice(0, n))) * nextMonthDays;
 
-  // Expanding-window backtest on t = 2 .. n-1 (identical test dates, past inputs 0..t-1 only)
+  // All methods use identical origins. The calendar-adjusted repeat is an audit-only benchmark.
+  // t = 2 .. n-1; only the target month's calendar length is known at each origin.
   const backtestRows = [];
   for (let t = 2; t < n; t++) {
     const pastLoad = d.load.slice(0, t);
     const pastDays = d.days.slice(0, t);
     const candPred = (_sum(pastLoad) / _sum(pastDays)) * d.days[t];
     const basePred = d.load[t - 1];
+    const calendarPred = daily[t - 1] * d.days[t];
     const actual = d.load[t];
     backtestRows.push({
       monthIndex: t,
@@ -730,6 +732,8 @@ function forecastNextMonth(d) {
       actualKwh: actual,
       candidateKwh: candPred,
       baselineKwh: basePred,
+      calendarKwh: calendarPred,
+      calendarAbsErr: Math.abs(actual - calendarPred),
       candidateAbsErr: Math.abs(actual - candPred),
       baselineAbsErr: Math.abs(actual - basePred),
     });
@@ -774,6 +778,9 @@ function forecastNextMonth(d) {
   const candidateWapePct = testActualSum > 0 ? (100 * _sum(backtestRows.map((r) => r.candidateAbsErr))) / testActualSum : null;
   const baselineWapePct = testActualSum > 0 ? (100 * _sum(backtestRows.map((r) => r.baselineAbsErr))) / testActualSum : null;
 
+  const calendarError = _sum(backtestRows.map((row) => row.calendarAbsErr));
+  const calendarMaeKwh = calendarError / sampleCount;
+  const calendarWapePct = testActualSum > 0 ? (100 * calendarError) / testActualSum : null;
   const candidateWins = candidateMaeKwh < baselineMaeKwh - 1e-6;
   const winner = candidateWins ? "candidate" : "baseline";
   const forecastKwh = candidateWins ? candidateNextKwh : baselineNextKwh;
@@ -806,6 +813,9 @@ function forecastNextMonth(d) {
     baselineMaeKwh,
     candidateWapePct,
     baselineWapePct,
+    calendarMaeKwh,
+    calendarWapePct,
+    selectedWapePct: candidateWins ? candidateWapePct : baselineWapePct,
     daily,
     backtestRows,
   };

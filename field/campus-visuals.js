@@ -7,26 +7,40 @@ const campusVisuals = Object.freeze({
     "date": "2026-04-03",
     "asset": "./field/assets/campus-vku.webp",
     "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_49PBT_20260403_0_L2A",
-    "id": "S2A_49PBT_20260403_0_L2A"
+    "id": "S2A_49PBT_20260403_0_L2A",
+    "kind": "satellite",
+    "credit": "Copernicus Sentinel-2",
+    "license": "Copernicus open data",
+    "licenseUrl": "https://dataspace.copernicus.eu/terms-and-conditions",
+    "changes": "Cropped and resampled"
   },
   "jnu": {
     "name": "JNU Ara",
     "location": "Jeju, South Korea",
-    "alt": "Satellite view of Jeju National University's Ara Campus. The running track is west of the central campus buildings.",
+    "alt": "Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them.",
     "status": "Jan–Aug 2026 · Partial meter record",
-    "date": "2026-10-28",
-    "asset": "./field/assets/campus-jnu.webp",
-    "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_52SBC_20261028_0_L2A",
-    "id": "S2B_52SBC_20261028_0_L2A"
+    "date": "2011-09-24",
+    "asset": "./field/assets/jnu-ara-photo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Jnuimage.jpg",
+    "credit": "imagejeju",
+    "kind": "photo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Resized, converted to WebP and displayed with a responsive crop",
+    "mobileAsset": "./field/assets/jnu-ara-hero-mobile.webp"
   },
   "kmutnb": {
     "name": "KMUTNB",
     "location": "Bangkok, Thailand",
-    "alt": "Satellite view of KMUTNB beside the Chao Phraya River in Bangkok.",
+    "alt": "KMUTNB university buildings on the bank of the Chao Phraya River in Bangkok, viewed from across the water.",
     "status": "2024 · Simulated electricity use",
-    "date": "2026-01-12",
-    "asset": "./field/assets/campus-kmutnb.webp",
-    "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_47PPR_20260112_0_L2A",
-    "id": "S2A_47PPR_20260112_0_L2A"
+    "date": "2019-07-25",
+    "asset": "./field/assets/kmutnb-river-photo.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:King_Mongkut%27s_University_of_Technology_North_Bangkok_%28view_from_Chao_Phraya_River%29.jpg",
+    "credit": "Sry85",
+    "kind": "photo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Resized, converted to WebP and displayed with a responsive crop"
   }
 });

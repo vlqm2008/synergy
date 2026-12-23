@@ -92,12 +92,24 @@ function navigate() {
     location.replace(new URL("./index.html", location.href));
     return;
   }
-  const view = rawHash || "choose";
+  let view = rawHash || "choose";
   const options = new URLSearchParams(query);
-  const campus = options.get("campus");
-  if (campus && Object.hasOwn(network,campus)) {
+  const search = new URLSearchParams(location.search);
+  const values = (options.has("campus") ? options : search).getAll("campus");
+  const campus = values[0];
+  const invalidCampus = values.length > 1 || (values.length === 1 && !Object.hasOwn(network, campus));
+  if (invalidCampus) {
+    view = "choose";
+  } else if (campus) {
     active = campus;
     persist();
+    if (search.has("campus")) {
+      const canonical = new URL(location.href);
+      canonical.searchParams.delete("campus");
+      options.set("campus", campus);
+      canonical.hash = view + "?" + options;
+      history.replaceState(null, "", canonical);
+    }
   }
   const publicView = Object.hasOwn(publicPages, view);
   document.body.classList.remove("open");
@@ -106,7 +118,7 @@ function navigate() {
   shell.hidden = !publicView;
   if (publicView) {
     leavePlanner();
-    renderPublic(view);
+    renderPublic(view, invalidCampus);
     window.scrollTo(0, 0);
     return;
   }

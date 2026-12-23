@@ -38,21 +38,27 @@ function decisionContext(d, title, intro, step) {
   </nav><h1>${title}</h1><p>${intro}</p>
  </header>`;
 }
+function forecastEvidence(d, fc) {
+ const pct = value => value == null ? "unavailable" : fmt(value,1) + "%";
+ const source = d.isSynthetic ? " Simulated readings only." : "";
+ if (fc.scoresSuppressed) return `${escapeHtml(fc.limitedReason)}${source}`;
+ return `<strong>${pct(fc.selectedWapePct)} WAPE</strong> across ${fc.sampleCount} chronological test months.${source}
+   ${escapeHtml(fc.limitedReason)} Model selection used the same backtest months, so the score is indicative.`;
+}
 function decisionAudit(d, s, r, fit, fc) {
  const chart = renderConsumptionForecastChart(d,s,fc,fit,{active:false});
  const peakMonth = months[fit.peak];
- return `${decisionContext(d,"Understand electricity use","Review the reporting period and identify a practical efficiency action.","audit")}
+ return `${decisionContext(d,"Understand electricity use","Inspect monthly readings and forecast error, then choose an efficiency action to test.","audit")}
  <div class="dc-main-grid">
   <section class="ws-card">
-   <h2>Electricity by month</h2><p class="ws-total">${fmt(r.base,0)} <small>kWh</small></p>
-   <p>Electricity in the reporting period</p>${chart}
+   <h2>Electricity by month</h2>${chart}<p class="dc-forecast-evidence">${forecastEvidence(d,fc)}</p>
    <details class="ws-more"><summary>View monthly readings</summary>
     <table class="dc-table"><thead><tr><th scope="col">Month</th><th scope="col">Electricity (kWh)</th></tr></thead><tbody>
     ${d.load.map((amount,i)=>`<tr><th scope="row">${months[i]} ${d.year}</th><td>${fmt(amount,0)}</td></tr>`).join("")}
     </tbody></table></details>
   </section>
   <section class="ws-card ws-next">
-   <h2>Start with an operating check</h2>
+   <h2>Peak month to investigate</h2>
    <p><b>${peakMonth}</b> had the highest daily average, ${fmt(fit.daily[fit.peak],0)} kWh/day. Review lighting and equipment schedules with facilities staff.</p>
    <p>${escapeHtml(d.scope)}</p>
    <a class="btn solid" href="#plan">Compare actions ${I("arrow-right")}</a>
@@ -60,7 +66,7 @@ function decisionAudit(d, s, r, fit, fc) {
  </div>
  <details class="dc-detail"><summary>Forecast and backtest</summary>
   <p>${fmt(fc.forecastKwh,0)} kWh for ${fc.nextMonthLabel} · ${fc.isHistoricalReplay?"Historical replay":"Next period estimate"}</p>
-  <p>${escapeHtml(fc.winnerLabel)}. ${fc.scoresSuppressed?escapeHtml(fc.limitedReason):`MAE compared over ${fc.sampleCount} test months. Last-month baseline ${fmt(fc.baselineMaeKwh,0)} kWh, expanding daily mean ${fmt(fc.candidateMaeKwh,0)} kWh.`}</p>
+  <p>${escapeHtml(fc.winnerLabel)}. ${fc.scoresSuppressed?escapeHtml(fc.limitedReason):`WAPE = total absolute error ÷ total observed kWh. Last-month baseline: ${fc.baselineWapePct==null?"unavailable":fmt(fc.baselineWapePct,1)+"%"}. Expanding daily mean: ${fc.candidateWapePct==null?"unavailable":fmt(fc.candidateWapePct,1)+"%"}. Calendar-adjusted repeat, tested for comparison: ${fc.calendarWapePct==null?"unavailable":fmt(fc.calendarWapePct,1)+"%"}.`}</p>
  </details>
  ${decisionCampusTable()}
  <p class="dc-secondary"><a href="#audit?view=detail">Advanced audit and data settings</a></p>`;

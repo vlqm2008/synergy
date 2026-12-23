@@ -1,4 +1,5 @@
 import * as THREE from "./assets/three.module.min.js";
+import { modelProfiles } from "./model-profiles.js";
 
 export function createModel(stage, controls) {
   const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
@@ -25,30 +26,20 @@ export function createModel(stage, controls) {
   const mat = (color,extra={}) => new THREE.MeshStandardMaterial({color,roughness:.8,...extra});
   const concrete = mat(0xb8c5aa);
   const edge = mat(0x3e5952);
-  const wall = mat(0x294d48);
-  const mullion = mat(0x557169);
-  const timber = mat(0xbd9564);
   const baseMat = mat(0x637d60);
   const paving = mat(0x78927b);
   const plantMat = [mat(0x456b4f),mat(0x688d50),mat(0x9db977)];
   const trunk = mat(0x665748);
-  const roofMat = mat(0x719076);
-  const panel = mat(0x163d49,{roughness:.44,metalness:.24});
-  const cell = mat(0x547b82);
   const glassWarm = new THREE.Color(0xfbe790);
   const glassLime = new THREE.Color(0xc9f47e);
   const glassHeat = new THREE.Color(0xfb9c60);
   const glassRest = new THREE.Color(0xa1d3c1);
-  const roofNormal = new THREE.Color(0x719076);
+  const models = new Map();
+  let activeModel;
   const roofHeat = new THREE.Color(0xf39259);
   const box = new THREE.BoxGeometry(1,1,1);
   const icosa = new THREE.IcosahedronGeometry(1,0);
   const treeStem = new THREE.CylinderGeometry(.045,.071,1,6);
-  const floors = [];
-  const windows = [];
-  const heightStep = .82;
-  const building = new THREE.Group();
-  scene.add(building);
   const ground = new THREE.Group();
   scene.add(ground);
 
@@ -64,7 +55,7 @@ export function createModel(stage, controls) {
 
   block(ground,baseMat,0,-.18,0,11.8,.36,7.3);
   block(ground,paving,.1,.015,.4,9.8,.06,4.35);
-  block(ground,wall,.1,-.18,3.68,11.81,.04,.034,false);
+  block(ground,edge,.1,-.18,3.68,11.81,.04,.034,false);
   for(let i=0;i<5;i++) block(ground,concrete,4.6,.055,1.25+i*.34,1.12,.068,.19,false);
   block(ground,paving,-.22,.048,2.8,6.2,.055,.55,false);
 
@@ -90,67 +81,81 @@ export function createModel(stage, controls) {
     [2.8,-2.93,1.11],[-3.14,3.06,.83],[-1.98,3.08,1.11]
   ].forEach(([x,z,scale],i)=>tree(x,z,scale,i));
 
-  function windowPane(group,x,y,z,rotate,floor,index) {
-    const exterior = new THREE.Group();
-    exterior.position.set(x,y,z);
-    exterior.rotation.y=rotate;
-    group.add(exterior);
-    const glass=mat(glassWarm,{emissive:glassWarm,emissiveIntensity:.18,roughness:.48});
-    block(exterior,glass,0,0,0,.68,.49,.042,false);
-    block(exterior,edge,0,-.255,.025,.72,.04,.065,false);
-    block(exterior,mullion,0,.004,.033,.025,.49,.04,false);
-    if(index%3===0) block(exterior,timber,.29,0,.056,.105,.53,.05,false);
-    windows.push({glass,floor,index});
-  }
+  function buildCampus(profile) {
+    const building = new THREE.Group();
+    const floors = [];
+    const windows = [];
+    const heightStep = profile.floors > 4 ? .61 : .85;
+    const wall = mat(profile.wall);
+    const trim = mat(profile.trim);
+    const roofNormal = new THREE.Color(profile.roof);
+    const roofMat = mat(profile.roof);
+    const clockFace = mat(0xf5efda);
 
-  for(let i=0;i<4;i++) {
-    const floor = new THREE.Group();
-    floor.position.y = .29+i*heightStep;
-    building.add(floor);
-    floors.push(floor);
-    block(floor,concrete,0,.055,0,7.82,.11,3.72);
-    block(floor,edge,0,.141,0,7.53,.07,3.51);
-    block(floor,wall,0,.45,0,7.43,.63,3.37);
-    block(floor,concrete,0,.746,0,7.74,.135,3.65);
-    block(floor,timber,-3.335,.42,1.71,.78,.55,.13,false);
-    for(let n=0;n<8;n++) {
-      const xpos=-2.68+n*.835;
-      windowPane(floor,xpos,.448,1.708,0,i,n);
-      block(floor,concrete,xpos-.408,.405,1.76,.08,.57,.2,false);
+    function pane(floor, x, z, width, height, index, glass) {
+      block(floor,glass,x,heightStep*.49,z,width,height,.044,false);
+      if (index===0) windows.push({glass, floor: floors.length-1, index});
     }
-    for(let n=0;n<4;n++){
-      windowPane(floor,3.735,.448,1.232-n*.79,Math.PI/2,i,n+8);
-      windowPane(floor,-3.735,.448,-1.23+n*.79,-Math.PI/2,i,n+12);
+
+    for (let level=0; level<profile.floors; level++) {
+      const floor = new THREE.Group();
+      floors.push(floor);
+      building.add(floor);
+      for (const [x,z,w,d,levels=profile.floors] of profile.wings) {
+        if (level>=levels) continue;
+        const glazed = profile.accent==="glass";
+        block(floor,wall,x,heightStep*.46,z,w,heightStep*.85,d);
+        block(floor,trim,x,heightStep*.93,z,w+.12,heightStep*.12,d+.13);
+        if (level===levels-1) {
+          block(floor,roofMat,x,heightStep+.015,z,w+.16,.09,d+.16);
+        }
+        const bays=Math.max(2,Math.round(w/(glazed?.43:.81)));
+        const row = Array.from({length:4},(_,index)=>{
+          const glass=mat(glassWarm,{roughness:.48});
+          if(index) windows.push({glass,floor:level,index:index*6});
+          return glass;
+        });
+        for (let i=0;i<bays;i++) {
+          const slot=w/bays;
+          const xp=x-w/2+slot*(i+.5);
+          const width=slot*(glazed?.88:.74);
+          const height=heightStep*(glazed?.76:.49);
+          pane(floor,xp,z+d/2+.022,width,height,i,row[i%4]);
+          pane(floor,xp,z-d/2-.022,width,height,i,row[i%4]);
+        }
+        for (const side of [-1,1]) {
+          const sideWall = block(floor,row[2],x+side*(w/2+.02),heightStep*.48,z,.045,heightStep*.5,d*(glazed?.83:.69),false);
+          sideWall.receiveShadow=false;
+        }
+      }
+      if (profile.accent==="entry") {
+        block(floor,trim,0,heightStep*.49,1.86,1.65,heightStep*.91,.28);
+        pane(floor,0,2.02,1.25,heightStep*.74,0,mat(glassWarm));
+        if (level===0) block(floor,trim,0,heightStep*.83,2.23,2.37,.09,.78);
+      }
+      if (profile.accent==="clock" && level===profile.floors-1) {
+        block(floor,trim,2.95,.38,1.87,1.06,.7,.16);
+        const clock=new THREE.Mesh(new THREE.CircleGeometry(.2,24),clockFace);
+        clock.position.set(2.95,.44,1.956);
+        floor.add(clock);
+        block(floor,edge,2.95,.5,1.96,.025,.133,.015,false);
+        block(floor,edge,3,.44,1.96,.116,.024,.015,false);
+      }
     }
-    for(let n=0;n<8;n++) windowPane(floor,2.68-n*.835,.448,-1.708,Math.PI,i,n+16);
-    block(floor,timber,2.93,.52,1.82,1.55,.08,.28,false);
-  }
-  const roof=new THREE.Group();
-  building.add(roof);
-  block(roof,concrete,0,.03,0,7.97,.18,3.84);
-  block(roof,roofMat,0,.13,0,7.48,.08,3.3);
-  for(const z of [-1.81,1.81]) block(roof,concrete,0,.218,z,7.86,.18,.12);
-  for(const x of [-3.85,3.85]) block(roof,concrete,x,.218,0,.13,.18,3.63);
-  block(roof,wall,-2.76,.29,-.62,1.14,.26,.88);
-  block(roof,concrete,-2.76,.44,-.62,1.24,.09,1);
-  for(let row=0;row<2;row++){
-    for(let n=0;n<6;n++){
-      const plane=new THREE.Group();
-      plane.position.set(-1.68+n*.84,.235,-.81+row*.95);
-      plane.rotation.x=-.14;
-      roof.add(plane);
-      block(plane,panel,0,0,0,.72,.073,.73,false);
-      for(let c=-1;c<=1;c++) block(plane,cell,c*.17,.039,0,.014,.012,.697,false);
-      block(plane,cell,0,.04,0,.69,.012,.012,false);
+
+    const heatMarkers=[];
+    const heatAnchor = new THREE.Group();
+    building.add(heatAnchor);
+    const [x,z]=profile.wings[0];
+    for(let n=0;n<3;n++) {
+      const halo=new THREE.Mesh(new THREE.RingGeometry(.53+n*.27,.57+n*.27,48),new THREE.MeshBasicMaterial({color:0xffad6c,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
+      halo.rotation.x=-Math.PI/2;
+      halo.position.set(x,.12+n*.21,z);
+      heatAnchor.add(halo);
+      heatMarkers.push(halo);
     }
-  }
-  const heatMarkers=[];
-  for(let n=0;n<3;n++){
-    const halo = new THREE.Mesh(new THREE.RingGeometry(.53+n*.27,.57+n*.27,48),new THREE.MeshBasicMaterial({color:0xffad6c,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));
-    halo.rotation.x = -Math.PI/2;
-    halo.position.set(1.55,.25+n*.21,.6);
-    roof.add(halo);
-    heatMarkers.push(halo);
+    scene.add(building);
+    return {building,floors,windows,heightStep,roofMat,roofNormal,heatAnchor,heatMarkers};
   }
   const crates = new THREE.Group();
   ground.add(crates);
@@ -181,9 +186,10 @@ export function createModel(stage, controls) {
 
   function paint() {
     needsPaint=false;
-    if (lost || !width || !height) return;
+    if (lost || !width || !height || !activeModel) return;
+    const {floors,windows,heightStep,heatAnchor,heatMarkers,roofMat,roofNormal}=activeModel;
     floors.forEach((floor,i)=>{floor.position.y=.29+i*(heightStep+view.spread);});
-    roof.position.y=.38+4*heightStep+3*view.spread;
+    heatAnchor.position.y=.38+floors.length*heightStep+(floors.length-1)*view.spread;
     roofMat.color.copy(roofNormal).lerp(roofHeat,view.heat*.85);
     windows.forEach(({glass,floor,index})=>{
       const lime=index+floor*2 < 3+view.light*22;
@@ -208,7 +214,7 @@ export function createModel(stage, controls) {
     });
     const radius=14;
     camera.position.set(Math.sin(view.angle)*radius,8.7,Math.cos(view.angle)*radius);
-    camera.lookAt(0,1.52+view.spread*1.2,0);
+    camera.lookAt(0,1.52+view.spread*(floors.length-1)*.43,0);
     renderer.render(scene,camera);
     stage.dataset.ready="true";
   }
@@ -248,7 +254,7 @@ export function createModel(stage, controls) {
     controls.floors.setAttribute("aria-pressed",String(split));
     controls.floors.textContent=split?"Join floors":"Separate floors";
     spreadAnimation?.kill();
-    spreadAnimation=easeTo({spread:split?.45:0},.62);
+    spreadAnimation=easeTo({spread:split?.34:0},.62);
   });
   gl.addEventListener("pointerdown",event=>{
     if(event.pointerType==="touch"||event.button!==0) return;
@@ -280,6 +286,15 @@ export function createModel(stage, controls) {
   controls.spin.parentElement.hidden=false;
   resize();
   return {
+    setCampus(id) {
+      const profile=modelProfiles[id];
+      if (!profile) return;
+      if (activeModel) activeModel.building.visible=false;
+      if (!models.has(id)) models.set(id,buildCampus(profile));
+      activeModel=models.get(id);
+      activeModel.building.visible=true;
+      queue();
+    },
     update(cues) {
       if (!cues) return;
       mode=cues.mode;

@@ -104,15 +104,23 @@ button.chart-slot:hover .bar,button.chart-slot:focus-visible .bar,button.chart-s
 .campus-jump span:first-child{padding:.28rem .5rem;border:1px solid var(--dark-line);border-radius:5px;color:var(--light);font-weight:800}
 .lab-grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(305px,1fr);gap:14px;align-items:stretch}
 .model,.experiment{border:1px solid var(--dark-line);border-radius:var(--radius);overflow:hidden;min-width:0}
-.model{display:grid;grid-template-rows:auto 1fr auto;min-height:515px;background:radial-gradient(ellipse at 50% 48%,#375640 0%,#223b2c 48%,#16271f 100%)}
+.model{display:grid;grid-template-rows:auto minmax(230px,1fr) auto auto;min-height:515px;background:radial-gradient(ellipse at 50% 48%,#375640 0%,#223b2c 48%,#16271f 100%)}
 .model-head,.model-foot{padding:13px 16px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;gap:8px;flex-wrap:wrap}
 .model-head{color:var(--light);font-weight:800}
-.model-head span:last-child{color:var(--acid);font-size:.875rem}
+.model-head #model-layer{color:var(--acid);font-size:.875rem}
 .model-stage{min-height:0;position:relative}
 .model-stage canvas,.model-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:pan-y}
 .model-stage canvas{display:block;cursor:grab}
 .model-stage canvas:active{cursor:grabbing}
 .model-stage[data-ready] .model-poster{visibility:hidden}
+.model-evidence{border-top:1px solid var(--dark-line);padding:13px 16px;color:var(--light-muted);font-size:.85rem}
+.model-evidence p{margin:0 0 6px}
+#model-sources{display:flex;flex-wrap:wrap;gap:4px 14px}
+#model-sources a{color:var(--light);text-decoration:underline;text-underline-offset:3px}
+.lab-campus-picker{display:flex;align-items:center;gap:8px;color:var(--light);font-size:.875rem;font-weight:800}
+.lab-campus-picker select{min-height:44px;padding:6px 10px;background:#213b2c;color:var(--light);border:1px solid var(--dark-line);border-radius:7px}
+.campus-url-status{margin:16px}
+#campus-evidence[hidden],#campus-experiment[hidden],.model-controls[hidden],.model-stage [hidden]{display:none}
 .model-foot{border-top:1px solid var(--dark-line);min-height:66px}
 .model-foot p{margin:0;color:var(--light-muted);font-size:.85rem}
 .model-controls{display:flex;flex-wrap:wrap;gap:6px}
@@ -248,3 +256,11 @@ button.chart-slot:hover .bar,button.chart-slot:focus-visible .bar,button.chart-s
  .hero-views button{padding:3px 9px}
  .field-places,.field-project-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.head-workspace-link{color:var(--light-muted);font-size:.91rem;font-weight:800;text-underline-offset:.24em}
+.head-workspace-link:hover{color:var(--acid)}
+.hero-secondary{display:inline-flex;min-height:46px;align-items:center;padding:6px 9px;font-weight:800;font-size:.94rem;text-underline-offset:.24em;color:var(--light)}
+.hero-secondary:hover{color:var(--acid)}
+.hero-actions .button-lime{min-height:52px;padding-inline:20px;font-size:.95rem}
+.hero-media-control a{display:inline-flex;min-height:32px;align-items:center;text-underline-offset:3px}
+@media(max-width:760px){.hero-visual::after{background:linear-gradient(180deg,#101e19 0%,#101e19b2 25%,transparent 57%,#101e19 100%)}}

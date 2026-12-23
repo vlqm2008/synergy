@@ -1,4 +1,5 @@
 import { campusRecords } from "./campus-data.js";
+import { modelProfiles } from "./model-profiles.js";
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -44,22 +45,25 @@ const publishedWorkspace = "https://vlqm2008.github.io/synergy/workspace.html#ho
 function selectHeroScene(key) {
   const img = $("#hero-image");
   const mobile = $(".hero-visual source");
-  const caption = $("#hero-caption");
+  const credit = $("#hero-credit");
   const scene = campusVisuals[key];
-  img.src = scene?.asset ?? "./field/assets/field-campus.webp";
-  mobile.srcset = scene?.asset ?? "./field/assets/field-campus-mobile.webp";
-  img.alt = scene?.alt ?? "Illustrative university teaching wing with illuminated rooms and rooftop solar at dusk";
-  caption.textContent = scene ? `${scene.name} · Sentinel-2 · ${scene.date}` : "Illustrative campus scene";
+  mobile.srcset = scene.mobileAsset || scene.asset;
+  img.src = scene.asset;
+  img.alt = scene.alt;
+  credit.href = scene.source;
+  credit.textContent = scene.kind === "photo"
+    ? `${scene.name} · ${scene.credit} · ${scene.license}`
+    : `${scene.name} · Sentinel-2 · ${scene.date}`;
   $$("[data-hero-scene]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.heroScene===key)));
   if (!reduced.matches && globalThis.gsap) gsap.fromTo(img,{opacity:.55},{opacity:1,duration:.36,overwrite:"auto"});
 }
 function showCampusPhotos() {
   $("#field-places").innerHTML = Object.entries(campusVisuals).map(([key,photo])=>`
     <article class="field-place">
-      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720"><span class="field-photo-center" aria-hidden="true"></span>
-        <figcaption>Sentinel-2 · <time datetime="${photo.date}">${photo.date}</time></figcaption></figure>
+      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720">${photo.kind === "satellite" ? '<span class="field-photo-center" aria-hidden="true"></span>' : ""}
+        <figcaption>${photo.kind === "photo" ? photo.credit : "Sentinel-2"} · <time datetime="${photo.date}">${photo.date}</time></figcaption></figure>
       <div class="field-place-body"><p class="eyebrow">${photo.location}</p><h3>${photo.name}</h3><p>${photo.status}</p>
-      <div class="field-place-links"><a class="button button-paper" data-lab-campus="${key}" href="#lab">Try this campus</a><a href="${photo.source}">Image source</a></div></div>
+      <div class="field-place-links"><a class="button button-paper" data-lab-campus="${key}" href="#lab">Try this campus</a><a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a><a href="${photo.licenseUrl}">${photo.license}</a></div></div>
     </article>`).join("");
   $$("[data-lab-campus]").forEach(link=>link.addEventListener("click",()=>setCampus(link.dataset.labCampus)));
 }
@@ -78,11 +82,35 @@ function updateMonth(index) {
 }
 
 function setCampus(id) {
-  campus = campusRecords.find(record => record.id === id) ?? campusRecords[0];
+  const match = campusRecords.find(record => record.id === id);
+  if (!match) return;
+  campus = match;
+  $("#campus-url-status").hidden = true;
+  $("#campus-evidence").hidden = false;
+  $("#campus-experiment").hidden = false;
+  $("#model-campus").value = id;
+  $("#model-stage").dataset.modelCampus = id;
+  const profile = modelProfiles[id];
+  $("#model-name").textContent = profile.name;
+  $("#model-reference").textContent = profile.detail + " Scenario layers use campus-level data.";
+  $("#model-sources").replaceChildren(...profile.sources.map(([label, url]) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = label;
+    return link;
+  }));
+  const poster = $(".model-poster");
+  poster.src = "./field/assets/model-" + id + ".webp";
+  poster.hidden = false;
+  model?.setCampus(id);
+  const url = new URL(location.href);
+  if (url.searchParams.has("campus") && (url.searchParams.getAll("campus").length !== 1 || url.searchParams.get("campus") !== id)) {
+    url.searchParams.set("campus", id);
+    history.replaceState(null, "", url);
+  }
   const metadata = notes[campus.id];
   $$("[data-campus]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.campus === campus.id)));
   $$("[data-workspace]").forEach(link => { link.href = workspaceUrl + campus.id; });
-  $("#lab-campus").textContent = campus.title;
   $("#data-badge").textContent = metadata.badge;
   $("#data-badge").dataset.kind = campus.id === "kmutnb" ? "simulated" : "reported";
   $("#campus-title").textContent = campus.title + " electricity use";
@@ -244,13 +272,16 @@ function installMotion() {
 
 async function loadModel() {
   try {
-    const {createModel}=await import("./campus-model.js");
+    const {createModel}=await import("./campus-model.js?v=2");
     model=createModel($("#model-stage"), {
       spin:$("#model-turn"),
       floors:$("#model-floors"),
       motion:reduced
     });
-    model.update(summary.cues);
+    if (!$("#campus-experiment").hidden) {
+      model.setCampus(campus.id);
+      model.update(summary.cues);
+    }
   } catch {
     $("#model-stage").removeAttribute("data-ready");
   }
@@ -265,7 +296,19 @@ menu.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{menu
 menu.addEventListener("keydown", event=>{
   if(event.key==="Escape") { menu.open=false; menu.querySelector("summary").focus(); }
 });
-setCampus(campus.id);
+$("#model-campus").addEventListener("change", event => setCampus(event.currentTarget.value));
+const requestedCampuses = new URLSearchParams(location.search).getAll("campus");
+const requestedCampus = requestedCampuses[0];
+if (requestedCampuses.length > 1 || (requestedCampuses.length && !campusRecords.some(record => record.id === requestedCampus))) {
+  const status = $("#campus-url-status");
+  status.hidden = false;
+  status.textContent = "This link has an invalid campus. Choose VKU, JNU Ara or KMUTNB to load its data.";
+  $("#campus-evidence").hidden = true;
+  $("#campus-experiment").hidden = true;
+  $("#model-campus").value = "";
+  $$("[data-campus]").forEach(button => button.setAttribute("aria-pressed", "false"));
+  $$("[data-workspace]").forEach(link => { link.href = "./workspace.html#choose"; });
+} else setCampus(requestedCampus ?? campus.id);
 installMotion();
 if("IntersectionObserver" in window) {
   const observer=new IntersectionObserver(entries=>{

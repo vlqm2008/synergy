@@ -6,9 +6,10 @@ Client-side energy monitoring, chronological forecasting, carbon disclosure, cli
 
 ## Website entry points
 
-- The GitHub Pages root opens **Synergy Field Lab**, with a Three.js teaching model, interactive campus evidence, a scenario lab and public project references.
+- The GitHub Pages root opens **Synergy Field Lab**, with approximate Three.js models of campus administration buildings, interactive campus evidence, a scenario lab and public project references.
 - **Explore tools**, campus selection, the VKU case study and the application use workspace.html. Bookmarks to the original root URL with a workspace hash automatically open the corresponding workspace view. Existing scenarios stay on the same GitHub Pages origin.
-- Real campus satellite crops are attributed in [image credits](field/credits.html). Public project references are explicitly separate from Synergy's modeled interventions. The design's tool discovery and concise top navigation were informed by [SpringWave](https://www.springwave.io.vn/explore.html).
+- The model identifies the VKU Administrative Building, JNU Ara building 101 and the KMUTNB Bangkok Office of the President (Building 22). It links to university photos or renderings and marks the geometry as approximate. Scenario calculations remain tied to their original campus data.
+- Campus imagery is attributed in [image credits](field/credits.html). Public project references are explicitly separate from Synergy's modeled interventions. The design's tool discovery and concise top navigation were informed by [SpringWave](https://www.springwave.io.vn/explore.html).
 
 ## Primary Three-Minute Facility Manager Flow
 
@@ -26,6 +27,22 @@ Client-side energy monitoring, chronological forecasting, carbon disclosure, cli
 - **KMUTNB (Bangkok, Thailand):** Team 06 synthetic 3-building scenario (`B001` Academic `12,000 m²`, `B002` Lab `8,500 m²`, `B003` Office `6,500 m²`, 2024). Separate CU-BEMS Bangkok and SeoulTech Mirae Hall hourly benchmarks remain isolated in **Reference Lab**.
 - **114 Reference Roof Outlines (`data/`):** Derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Screening proxies only — OSM edit timestamps are not survey dates, rotated bounding boxes are not surveyed wall dimensions, and outlines do not represent 114 independent energy meters.
 - **Solar Climatology:** [NASA POWER SYN1deg](https://power.larc.nasa.gov/) (2001–2025 monthly horizontal irradiance).
+
+## Forecast backtest
+
+Each forecast is one month ahead. After the first two recorded months, each method uses only earlier load measurements and the next month's calendar length. The Audit displays WAPE (total absolute error divided by total observed kWh), shared test count, and data limits beside the forecast.
+
+| Dataset | Test months | Last-month repeat | Expanding daily mean | Calendar-adjusted repeat (benchmark) | Used in the app |
+| --- | ---: | ---: | ---: | ---: | --- |
+| VKU 2024 | 10 | 15.23% | 18.26% | 15.41% | Last-month repeat |
+| JNU Ara Lot 1 Jan–Aug 2026 | 6 | 9.67% | 8.69% | 7.84% | Expanding daily mean |
+| KMUTNB 2024 (simulated) | 10 | 19.32% | 23.35% | 21.47% | Last-month repeat |
+
+The app selects between its two established methods by MAE on these same short backtests. The calendar-adjusted challenger ran on the same origins and remains a benchmark until longer records support another selection. These scores are indicative. No multi-year or independent holdout is available and the KMUTNB scores apply to the simulation only.
+
+## Authentication
+
+This static checkout has no configured identity provider or protected API. Browser-local workspace data has no cross-device account. To add account access for Team 06, a project owner can connect Supabase Auth and a GitHub OAuth app, allowlist the exact production and local callback routes, and keep the OAuth client secret inside the provider. Publish only the Supabase project URL and publishable key in the frontend. Any future synced workspace or private records require access policies enforced by the backend. The GitHub Pages files themselves remain public. Validate sign-in, sign-out, expiry and a denied cross-user read before releasing private features.
 
 ## Run Locally
 

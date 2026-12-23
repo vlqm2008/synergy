@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="synergy-release" content="field-suite-1">
+  <meta name="synergy-release" content="field-suite-2">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101e19">
@@ -11,14 +11,14 @@
   <link rel="canonical" href="https://vlqm2008.github.io/synergy/">
   <meta property="og:title" content="Synergy Field Lab · Campus Energy, Tested">
   <meta property="og:description" content="Explore three campus energy records and test an intervention in a live 3D scenario lab.">
-  <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/field-campus.webp">
+  <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/jnu-ara-photo.webp">
   <link rel="icon" href="./field/assets/synergy.svg">
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field/site.css?v=2">
+  <link rel="stylesheet" href="./field/site.css?v=5">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
-  <script defer src="./field/campus-visuals.js?v=1"></script>
-  <script type="module" src="./field/site.js?v=3"></script>
+  <script defer src="./field/campus-visuals.js?v=2"></script>
+  <script type="module" src="./field/site.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -26,7 +26,7 @@
     <div class="frame head-inner">
       <a class="wordmark" href="#" aria-label="Synergy Field Lab home"><img src="./field/assets/synergy.svg" alt="" width="29" height="29"><strong>Synergy</strong><span>Field Lab</span></a>
       <nav aria-label="Sections"><a href="#evidence">Evidence</a><a href="#lab">Scenario lab</a><a href="#projects">Projects</a><a href="./workspace.html#tools">Explore tools</a></nav>
-      <a class="button button-outline head-workspace" href="./workspace.html#choose">Open workspace</a>
+      <a class="head-workspace head-workspace-link" href="./workspace.html#choose">Open workspace</a>
       <details class="field-menu"><summary>Menu</summary><nav aria-label="Mobile site menu">
         <a href="#evidence">Campus evidence</a><a href="#lab">Scenario lab</a><a href="#projects">Campus projects</a>
         <a href="./workspace.html#tools">Explore tools</a><a href="./workspace.html#choose">Open workspace</a>
@@ -34,27 +34,27 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section id="landing" class="hero" aria-labelledby="hero-title">
       <div class="hero-visual">
         <picture>
-          <source media="(max-width: 760px)" srcset="./field/assets/field-campus-mobile.webp">
-          <img id="hero-image" src="./field/assets/field-campus.webp" alt="Illustrative university teaching wing with illuminated rooms and rooftop solar at dusk" fetchpriority="high" width="1672" height="941">
+          <source media="(max-width: 760px)" srcset="./field/assets/jnu-ara-hero-mobile.webp">
+          <img id="hero-image" src="./field/assets/jnu-ara-photo.webp" alt="Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." fetchpriority="high" width="1024" height="683">
         </picture>
       </div>
       <div class="frame hero-inner">
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i> Team 06 &nbsp; / &nbsp; Global Net-Zero Co-Lab 2026</p>
           <h1 id="hero-title">Campus energy,<br><em>tested.</em></h1>
-          <p class="hero-lede">Explore electricity records from three universities. Change an assumption, see its impact, and leave with a decision you can verify.</p>
-          <div class="hero-actions"><a class="button button-lime" href="#lab">Try the scenario lab</a><a class="button button-outline" href="./workspace.html#choose">Open workspace</a></div>
+          <p class="hero-lede">Explore electricity data and scenarios for three universities. Change an assumption, see its impact, and leave with a decision you can verify.</p>
+          <div class="hero-actions"><a class="button button-lime" href="#lab">Try the scenario lab</a><a class="hero-secondary" href="./workspace.html#choose">Open workspace</a></div>
         </div>
         <div class="hero-media-control">
-          <p id="hero-caption" aria-live="polite">Illustrative campus scene</p>
+          <p id="hero-caption" aria-live="polite"><a id="hero-credit" href="https://commons.wikimedia.org/wiki/File:Jnuimage.jpg">JNU Ara · imagejeju · CC BY-SA 4.0</a></p>
           <div class="hero-views" role="group" aria-label="Hero image">
-            <button type="button" aria-pressed="true" data-hero-scene="studio">Field Lab</button>
+            <button type="button" aria-pressed="true" data-hero-scene="jnu">Jeju</button>
             <button type="button" aria-pressed="false" data-hero-scene="vku">VKU</button>
-            <button type="button" aria-pressed="false" data-hero-scene="jnu">Jeju</button>
+            <button type="button" aria-pressed="false" data-hero-scene="kmutnb">KMUTNB</button>
           </div>
         </div>
       </div>
@@ -73,12 +73,13 @@
           <p>Switch campuses to see what each dataset can support. Compare the reporting period and meter boundary before interpreting the numbers.</p>
         </header>
         <div class="evidence-panel">
+          <p id="campus-url-status" class="data-note campus-url-status" role="status" hidden></p>
           <div class="campus-switch" role="group" aria-label="Campus data">
             <button type="button" data-campus="vku" aria-pressed="true"><strong>VKU</strong><span>Vietnam</span></button>
             <button type="button" data-campus="jnu" aria-pressed="false"><strong>JNU</strong><span>South Korea</span></button>
             <button type="button" data-campus="kmutnb" aria-pressed="false"><strong>KMUTNB</strong><span>Thailand</span></button>
           </div>
-          <div class="evidence-grid">
+          <div class="evidence-grid" id="campus-evidence">
             <div class="evidence-stat" aria-live="polite">
               <p id="data-badge" class="data-badge">Reported</p>
               <h3 id="campus-title">VKU electricity use</h3>
@@ -102,16 +103,16 @@
       <div class="frame">
         <header class="section-title" data-reveal>
           <div><p class="eyebrow">Campus imagery</p><h2 id="views-title">See where the<br>numbers come from.</h2></div>
-          <p>Explore the real settings for Synergy’s three campus scopes. Satellite imagery gives geographic context. Meter records and the 3D teaching block have separate boundaries.</p>
+          <p>Explore the real settings for Synergy’s three campus scopes. Campus photography and satellite imagery show each location. Refer to the meter records for the energy data boundaries.</p>
         </header>
         <div id="field-places" class="field-places"></div>
       </div>
     </section>
-    <section id="lab" class="lab section-pad" aria-labelledby="lab-title">
+    <section id="lab" class="lab section-pad" tabindex="-1" aria-labelledby="lab-title">
       <div class="frame">
         <header class="section-title" data-reveal>
           <div><p class="eyebrow">Interactive model</p><h2 id="lab-title">Try one change.</h2></div>
-          <p>Explore an illustrative teaching block. Compare interventions against your selected campus data using visible, editable assumptions.</p>
+          <p>Explore approximate models of the campus administration buildings. Scenario calculations use the selected campus dataset and the assumptions you enter.</p>
         </header>
         <div class="lab-bar">
           <div class="lab-modes" role="group" aria-label="Scenario">
@@ -119,21 +120,24 @@
             <button type="button" data-mode="heat" aria-pressed="false">Hotter month</button>
             <button type="button" data-mode="reuse" aria-pressed="false">Equipment reuse</button>
           </div>
-          <a class="campus-jump" href="#evidence"><span id="lab-campus">VKU</span><span>Change campus</span></a>
+          <label class="lab-campus-picker">Model campus
+            <select id="model-campus"><option value="" disabled>Choose a campus</option><option value="vku">VKU</option><option value="jnu">JNU Ara</option><option value="kmutnb">KMUTNB</option></select>
+          </label>
         </div>
-        <div class="lab-grid">
+        <div class="lab-grid" id="campus-experiment">
           <div id="model" class="model">
-            <div class="model-head"><span>Teaching block</span><span id="model-layer">Lighting circuit</span></div>
+            <div class="model-head"><span id="model-name" aria-live="polite">VKU Administrative Building</span><span id="model-layer">Lighting circuit</span></div>
             <div id="model-stage" class="model-stage" aria-hidden="true">
-              <img src="./field/assets/model-poster.webp" class="model-poster" alt="" width="1190" height="627" loading="lazy">
+              <img class="model-poster" alt="" width="960" height="536" decoding="async" hidden>
             </div>
             <div class="model-foot">
-              <p>Illustrative geometry</p>
+              <p>Approximate model</p>
               <div class="model-controls" hidden>
                 <button type="button" id="model-turn" aria-label="Rotate campus model">Rotate</button>
                 <button type="button" id="model-floors" aria-pressed="false">Separate floors</button>
               </div>
             </div>
+            <div class="model-evidence"><p id="model-reference"></p><div id="model-sources"></div></div>
           </div>
           <div id="experiment" class="experiment"></div>
         </div>
@@ -179,7 +183,7 @@
         <div class="source-list">
           <details><summary>Data boundaries and methods</summary>
             <p><strong>VKU.</strong> Reported campus-wide totals for 2024. <strong>JNU.</strong> Reported Ara Lot 1 readings for January–August 2026. The address and meter boundary need confirmation. <strong>KMUTNB.</strong> Simulated three-building scenario in 2024.</p>
-            <p>Campus imagery uses open Copernicus Sentinel-2 data. The 3D teaching block is illustrative. Energy and temperature effects use assumptions you can edit. Reuse counts describe planned destinations. The full app also offers a roof validation lab with 114 OpenStreetMap reference outlines.</p>
+            <p>Campus images include credited photographs of JNU Ara and KMUTNB, plus a Copernicus Sentinel-2 view of VKU. The 3D administration buildings are approximate, with references beside each model. Energy and temperature effects use assumptions you can edit. Reuse counts describe planned destinations. The full app also offers a roof validation lab with 114 OpenStreetMap reference outlines.</p>
             <a href="./workspace.html#sources">View Synergy data sources</a> · <a href="./field/credits.html">Image and motion credits</a>
           </details>
         </div>

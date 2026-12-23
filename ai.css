@@ -10,25 +10,6 @@
   line-height: 1.45;
 }
 
-.geo::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: var(--scan, min(320px, calc(100% - 12px)));
-  height: auto;
-  aspect-ratio: 1;
-  max-height: calc(100% - 12px);
-  outline: 1.5px dashed rgba(255, 255, 255, 0.82);
-  z-index: 401;
-}
-
-.geo.scanning::after,
-.geo.scanning::before {
-  display: none;
-}
-
 .geo::before {
   content: "+";
   position: absolute;
@@ -36,8 +17,14 @@
   left: 50%;
   transform: translate(-50%, -50%);
   color: #ffffff;
-  text-shadow: 0 0 3px #000000;
-  font-size: 20px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: #101e19d9;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  font: 700 18px/1 system-ui, sans-serif;
   pointer-events: none;
   z-index: 403;
 }

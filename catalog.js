@@ -14,22 +14,28 @@ function catalogHref(route,campus) {
 }
 function catalogMarkup() {
  return `<section class="suite-section">
- <div class="suite-catalog-hero">
-  <div class="suite-intro"><p class="sp-label">Tool library</p><h1>Find the right energy tool.</h1><p class="sp-intro">Analyze the data, compare an intervention, or inspect the evidence behind a result.</p></div>
-  <div class="suite-library-context">
-   <label for="catalog-campus">Choose a campus for tools</label>
-   <select id="catalog-campus">${campusCards.map(([id,country,name])=>`<option value="${id}" ${active===id?"selected":""}>${name} · ${country}</option>`).join("")}</select>
-   <p id="catalog-campus-status"></p>
-  </div>
+ <div class="suite-intro suite-tool-intro">
+  <p class="sp-label">Tool library</p><h1>Find the right energy tool.</h1>
+  <p class="sp-intro">Search by tool name or browse by category. Choose which campus to open with a tool.</p>
  </div>
- <div class="suite-catalog-controls">
-  <div class="suite-search-line"><label for="catalog-search">Search tools</label>
-   <div><input id="catalog-search" type="search" placeholder="Try solar, audit, or forecast"><button type="button" id="catalog-reset">Reset filters</button></div>
+ <form role="search" id="catalog-filters" class="suite-discovery" aria-label="Find a Synergy tool">
+  <div class="suite-discovery-fields">
+   <div><label for="catalog-search">Search tools</label><div class="suite-query">
+    <input id="catalog-search" type="search" placeholder="e.g. solar or forecast" aria-controls="catalog-results" />
+    <button type="submit">Search</button>
+   </div></div>
+   <div><label for="catalog-campus">Campus for tools</label>
+    <select id="catalog-campus" aria-describedby="catalog-campus-status">${campusCards.map(([id,country,name])=>`<option value="${id}" ${active===id?"selected":""}>${name} · ${country}</option>`).join("")}</select>
+    <p id="catalog-campus-status"></p>
+   </div>
   </div>
-  <div role="group" aria-label="Tool category" class="suite-filters">${catalogGroups.map((group,i)=>`<button type="button" data-category="${group}" aria-pressed="${i===0}">${group}</button>`).join("")}</div>
- </div>
+  <div class="suite-discovery-row">
+   <fieldset><legend>Category</legend><div class="suite-filters">${catalogGroups.map((group,i)=>`<button type="button" data-category="${group}" aria-controls="catalog-results" aria-pressed="${i===0}">${group}</button>`).join("")}</div></fieldset>
+   <button type="button" id="catalog-reset">Reset filters</button>
+  </div>
+ </form>
  <p role="status" id="catalog-count" class="catalog-count"></p>
- <div class="sp-grid catalog-grid suite-tool-grid">${campusTools.map(([group,label,description,route,icon])=>`
+ <div class="sp-grid catalog-grid suite-tool-grid" id="catalog-results">${campusTools.map(([group,label,description,route,icon])=>`
    <article data-group="${group}"><span class="catalog-icon" aria-hidden="true">${I(icon) || I("database")}</span><p class="sp-label">${group}</p><h2>${label}</h2><p>${description}</p><a data-tool-route="${route}" href="${catalogHref(route,active)}">Open ${label.toLowerCase()}</a></article>
   `).join("")}</div>
  <section class="suite-reference-links" aria-labelledby="reference-links-title"><h2 id="reference-links-title">Reference lab shortcuts</h2><div><a href="#forecasts">Hourly forecasts</a><a href="#actions">Action center</a><a href="#simulator">Lighting lab</a><a href="#import">Import meter CSV</a></div></section>
@@ -37,15 +43,18 @@ function catalogMarkup() {
 }
 function bindCatalog(shell) {
  let group = catalogGroups[0];
+ const form = shell.querySelector("#catalog-filters");
  const search = shell.querySelector("#catalog-search");
  const chooser = shell.querySelector("#catalog-campus");
  const buttons = [...shell.querySelectorAll("[data-category]")];
  const cards = [...shell.querySelectorAll(".catalog-grid article")];
  function filter() {
-  const query = search.value.trim().toLowerCase();
+  const query = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let visible = 0;
   for (const card of cards) {
-   card.hidden = !(group === catalogGroups[0] || card.dataset.group === group) || !card.textContent.toLowerCase().includes(query);
+   const matchesCategory = group === catalogGroups[0] || card.dataset.group === group;
+   const text = card.textContent.toLowerCase();
+   card.hidden = !matchesCategory || !query.every(term => text.includes(term));
    if (!card.hidden) visible++;
   }
   shell.querySelector("#catalog-count").textContent = visible ? `${visible} ${visible===1?"tool":"tools"}` : "No tools match. Try another search or category.";
@@ -62,6 +71,10 @@ function bindCatalog(shell) {
  }
  buttons.forEach(button=>button.addEventListener("click",()=>category(button.dataset.category)));
  chooser.addEventListener("change",updateCampus);
+ form.addEventListener("submit", event => {
+  event.preventDefault();
+  filter();
+ });
  search.addEventListener("input", filter);
  shell.querySelector("#catalog-reset").addEventListener("click",()=>{
   search.value="";

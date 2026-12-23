@@ -255,7 +255,7 @@ function showPlanner() {
   $("#page").classList.add("v2");
   if (page === "home" && !workspaceDetail) {
     $("#bar .right").innerHTML = '<a class="btn" href="#choose">Change campus</a>';
-    $("#page").innerHTML = renderWorkspaceStart(d, r, fit, fc, s);
+    $("#page").innerHTML = renderWorkspaceStart(d, r);
     return;
   }
   const guidedView = {audit:decisionAudit, plan:decisionPlan, report:decisionReport}[page];
@@ -301,8 +301,7 @@ function showPlanner() {
   }
 }
 
-function renderWorkspaceStart(d, r, fit, fc, s) {
-  const peak = months[fit.peak];
+function renderWorkspaceStart(d, r) {
   return `
     <header class="ws-heading suite-ws-head"><div>
       <div class="ws-context">${statusBadgeHtml(d)} <span>${period(d)}</span></div>
@@ -311,15 +310,15 @@ function renderWorkspaceStart(d, r, fit, fc, s) {
       </div>${campusMedia(active)}
     </header>
     <div class="ws-grid">
-      <section class="ws-card" aria-labelledby="ws-chart">
-        <h2 id="ws-chart">Electricity use</h2>
+      <section class="ws-card ws-period-card" aria-labelledby="ws-period-title">
+        <h2 id="ws-period-title">Reporting snapshot</h2>
         <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
-        <p>Total for the reporting period</p>
-        ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+        <p>${d.isSynthetic ? "Modeled electricity" : "Electricity recorded"} for ${period(d)}</p>
+        <p class="ws-coverage"><strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} available</p>
       </section>
       <section class="ws-card ws-next" aria-labelledby="ws-next">
-        <h2 id="ws-next">Review the peak month</h2>
-        <p><strong>${peak}</strong> had the highest daily average in this period (${fmt(fit.daily[fit.peak], 0)} kWh/day).</p>
+        <h2 id="ws-next">Review monthly use</h2>
+        <p>Find the peak month and check the forecast against its baseline in Energy Audit.</p>
         <a class="btn solid" href="#audit">Open energy audit ${I("arrow-right")}</a>
       </section>
     </div>
@@ -859,18 +858,20 @@ function auditUI(d, s, r, fit, fc) {
                     ? `Last month's total beat the expanding daily-mean by ${fmt(fc.candidateMaeKwh - fc.baselineMaeKwh, 0)} kWh MAE (${fmt(fc.baselineWapePct, 1)}% vs ${fmt(fc.candidateWapePct, 1)}% WAPE), so Synergy uses the baseline (${fmt(fc.baselineNextKwh, 0)} kWh) rather than forcing a higher-error model.`
                     : `Expanding daily-mean × calendar days beat last-month repeat by ${fmt(fc.baselineMaeKwh - fc.candidateMaeKwh, 0)} kWh MAE (${fmt(fc.candidateWapePct, 1)}% vs ${fmt(fc.baselineWapePct, 1)}% WAPE).`
                 }
-                <br/><small>${escapeHtml(fc.limitedReason)}</small>
+                <br/><small>${forecastEvidence(d,fc)}</small>
+                <p>Calendar-adjusted repeat (audit benchmark): ${fmt(fc.calendarMaeKwh, 0)} kWh MAE · ${fc.calendarWapePct == null ? "WAPE unavailable" : fmt(fc.calendarWapePct, 1) + "% WAPE"}.</p>
               </div>
               <details style="margin-top:8px">
                 <summary>Inspect ${fc.sampleCount} chronological backtest steps (kWh)</summary>
                 ${grid(
-                  ["Test month", "History used", "Actual kWh", "Daily-mean cand.", "Last-month base", "Cand. |err|", "Base |err|"],
+                  ["Test month", "History used", "Actual kWh", "Daily-mean cand.", "Last-month base", "Calendar repeat", "Cand. |err|", "Base |err|"],
                   fc.backtestRows.map((row) => [
                     row.monthLabel,
                     `1..${row.historyMonthsUsed} mo`,
                     fmt(row.actualKwh, 0),
                     fmt(row.candidateKwh, 0),
                     fmt(row.baselineKwh, 0),
+                    fmt(row.calendarKwh, 0),
                     fmt(row.candidateAbsErr, 0),
                     fmt(row.baselineAbsErr, 0),
                   ])
@@ -1514,12 +1515,12 @@ function solarUI(d, s, r) {
         <div class="line" style="margin-bottom:6px">
           <small id="scaninfo" role="status">${
             isMap
-              ? "Select a building or pan to center a roof in the dashed square, then click Detect roof or trace corners."
+              ? "Choose a building to center its outline. To scan a different roof, move the map until the center cross sits on that roof, then select Detect roof."
               : "Illustrative 3D extrusion & 400 W panel array (drag or use arrow keys to rotate)."
           }</small>
         </div>
 
-        <div id="world" class="${isMap ? "geo" : "model"}" tabindex="0" aria-label="${isMap ? "Satellite roof map and polygon editor" : "3D roof preview"}"></div>
+        <div id="world" class="${isMap ? "geo" : "model"}" tabindex="0" ${isMap ? 'aria-describedby="roof-map-keys"' : ""} aria-label="${isMap ? "Satellite roof map and polygon editor" : "3D roof preview"}"></div>
 
         ${
           isMap
@@ -1534,11 +1535,22 @@ function solarUI(d, s, r) {
               <small id="trace">0 corners · Select a building or trace corners</small>
             </div>
             <div class="controls map-actions-mobile" style="margin-top:10px">
+              <button type="button" onclick="editRoofAtCenter()" id="appendRoofCorner" disabled>Add corner at cross</button>
               <button type="button" onclick="draft.pop();getLabRecord().editedPoints=draft.slice();outline()">Undo corner</button>
               <button type="button" onclick="draft=[];getLabRecord().editedPoints=[];outline()">Clear draft</button>
               <button type="button" onclick="targetRoof(mapInstance)">Default target</button>
               <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm &amp; apply usable area</button>
             </div>
+            <p id="roof-map-keys" class="roof-map-keys">Focus the map and use the arrow keys to pan, or + and − to zoom. The center cross marks the target for detection and manual corners.</p>
+            <details class="roof-corner-tools">
+              <summary>Move a corner without dragging</summary>
+              <div class="controls">
+                <label for="roofCornerIndex">Corner</label>
+                <select id="roofCornerIndex" disabled></select>
+                <button type="button" id="replaceRoofCorner" onclick="editRoofAtCenter(true)" disabled>Move to cross</button>
+              </div>
+              <p>Place the cross at the new position, then choose which corner to move.</p>
+            </details>
             <small id="mapwarn" style="display:block;margin-top:6px">Outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>). Reference inventory does not provide 114 independent energy meters.</small>
             `
             : `<div style="margin-top:10px">${field("height")}</div>`
