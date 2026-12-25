@@ -1583,6 +1583,7 @@ function solarUI(d, s, r) {
               </div>
               <small id="trace">0 corners · Select a building or trace corners</small>
             </div>
+            <p class="small" style="margin:6px 0 0;color:var(--ink-secondary)">Note: Satellite imagery is shot at an angle, so tall buildings’ visible roof tops (green) often appear shifted from OpenStreetMap ground footprints (blue). Drag green corners to refine, or click <strong>Edit OSM proxy</strong>.</p>
             <div class="controls map-actions-mobile" style="margin-top:10px">
               <button type="button" onclick="editRoofAtCenter()" id="appendRoofCorner" disabled>Add corner at cross</button>
               <button type="button" onclick="draft.pop();draftProvenance='Manual corner undo';getLabRecord().editedPoints=draft.slice();getLabRecord().draftProvenance=draftProvenance;outline()">Undo corner</button>

@@ -40,7 +40,7 @@ function refine(path, area) {
       s = Math.sin((deg * Math.PI) / 180);
     const xs = path.map((p) => p.x * c + p.y * s).sort((a, b) => a - b);
     const ys = path.map((p) => p.y * c - p.x * s).sort((a, b) => a - b);
-    const k = Math.floor(path.length * 0.035);
+    const k = Math.floor(path.length * 0.015);
     const l = xs[k],
       r = xs.at(-1 - k),
       t = ys[k],
