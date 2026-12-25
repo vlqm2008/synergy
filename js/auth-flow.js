@@ -349,14 +349,16 @@
         el.setAttribute("aria-haspopup", "menu");
         el.classList.add("syn-account-pill");
       } else {
-        el.textContent = "Sign in";
-        el.setAttribute("aria-label", "Sign in");
+        const isVi = globalThis.SynergyI18n?.getLang?.() === "vi";
+        el.textContent = isVi ? "Đăng nhập" : "Sign in";
+        el.setAttribute("aria-label", isVi ? "Đăng nhập" : "Sign in");
         el.removeAttribute("aria-haspopup");
         el.classList.remove("syn-account-pill");
       }
     });
   }
 
+  window.addEventListener("syn-lang-change", syncAuthTriggers);
   window.SynergyAuth = { openAuth, getSession, getDraft, captureDraftFromLanding, syncAuthTriggers, toggleAccountMenu };
 
   // Global delegation for buttons with [data-open-auth] or [data-save-draft-auth]

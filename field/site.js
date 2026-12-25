@@ -178,9 +178,31 @@ function showCampusPhotos() {
   const visuals = getVisuals();
   const host = $("#field-places");
   if (!visuals || !host) return;
-  host.innerHTML = Object.entries(visuals)
+  const extraPhotos = [
+    {
+      key: "jnu",
+      asset: "./field/assets/jnu-sara-photo.webp",
+      alt: "Jeju National University Sara Campus buildings and landscaped grounds in Jeju, South Korea.",
+      location: "Jeju, South Korea · Sara Campus",
+      name: "JNU Sara",
+      status: "CC BY-SA 4.0 · Wikimedia Commons (Nt)"
+    },
+    {
+      key: "kmutnb",
+      asset: "./field/assets/kmutnb-bkk-photo.webp",
+      alt: "King Mongkut's University of Technology North Bangkok campus buildings and courtyard in Bangkok, Thailand.",
+      location: "Bangkok, Thailand · Main Campus",
+      name: "KMUTNB",
+      status: "CC BY-SA 4.0 · Wikimedia Commons (Poonpun2016)"
+    }
+  ];
+  const cards = [
+    ...Object.entries(visuals).map(([key, photo]) => ({ key, ...photo })),
+    ...extraPhotos
+  ];
+  host.innerHTML = cards
     .map(
-      ([key, photo]) => `
+      (photo) => `
     <article class="field-place">
       <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720"></figure>
       <div class="field-place-body">
@@ -188,7 +210,7 @@ function showCampusPhotos() {
         <h3>${photo.name}</h3>
         <p>${photo.status}</p>
         <div class="field-place-links">
-          <a class="button button-paper button-sm" data-lab-campus="${key}" href="#lab">Test ${photo.name}</a>
+          <a class="button button-paper button-sm" data-lab-campus="${photo.key}" href="#lab">Test ${photo.name}</a>
         </div>
       </div>
     </article>`
@@ -272,39 +294,76 @@ function setCampus(id) {
   const dailyAvg = Math.round(totalKwh / Math.max(1, totalDays));
   const maxVal = Math.max(...campus.load);
   const peakIdx = campus.load.indexOf(maxVal);
+  const isVi = globalThis.SynergyI18n?.getLang?.() === "vi";
+  const viNotes = {
+    vku: {
+      badge: "Tổng điện thực tế toàn trường",
+      shortBadge: "Thực tế 2024",
+      scope: "Điện năng tiêu thụ toàn khuôn viên VKU tại Đà Nẵng (12 tháng năm 2024), phục vụ so sánh theo tháng ở cấp toàn trường.",
+      limit: "Ranh giới công tơ phủ toàn trường. Tiết kiệm ở từng phòng/tòa cần đo kiểm riêng trên mạch thí điểm.",
+      fcMethod: "Lặp lại tháng gần nhất · Sai số 15.2% WAPE trên 10 tháng kiểm thử theo thời gian"
+    },
+    jnu: {
+      badge: "Dữ liệu thực tế (thiếu 4 tháng)",
+      shortBadge: "Thiếu kỳ · 8 tháng",
+      scope: "8 tháng thực tế (Tháng 1–8/2026) tại JNU Ara Lot 1, Jeju. Các tháng 9–12/2026 để trống minh bạch, không nội suy thành cả năm.",
+      limit: "Không nội suy 8 tháng thành 12 tháng. Hai địa chỉ khuôn viên dùng chung một mã lô đo Ara Lot 1.",
+      fcMethod: "Trung bình ngày mở rộng · Sai số 8.7% WAPE trên 6 tháng kiểm thử"
+    },
+    kmutnb: {
+      badge: "Kịch bản mô phỏng 3 tòa nhà",
+      shortBadge: "Mô phỏng 2024",
+      scope: "Kịch bản mô phỏng 3 tòa nhà (B001–B003, 27.000 m²) tại KMUTNB Bangkok dùng làm mẫu đối chiếu phương pháp.",
+      limit: "Đây là dữ liệu mô phỏng (không phải hóa đơn thực), dùng để kiểm chứng công thức so sánh kịch bản.",
+      fcMethod: "Lặp lại tháng gần nhất · Sai số 19.3% WAPE trên 10 tháng mô phỏng"
+    }
+  };
+  const vn = viNotes[campus.id];
+
   const avgMonthly = totalKwh / Math.max(1, campus.load.length);
   const peakPct = ((maxVal - avgMonthly) / Math.max(1, avgMonthly)) * 100;
   const campusLabel = (campus.short || campus.id || "").toUpperCase();
-  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = `Anomaly Check · ${campusLabel} ${campus.year}`;
+  if ($("#anomaly-badge")) {
+    $("#anomaly-badge").textContent = isVi
+      ? `Kiểm tra bất thường · ${campusLabel} ${campus.year}`
+      : `Anomaly Check · ${campusLabel} ${campus.year}`;
+  }
   if ($("#anomaly-flag")) {
-    $("#anomaly-flag").textContent = `${fullMonths[peakIdx]} ${campus.year} peak: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% vs avg)`;
+    $("#anomaly-flag").textContent = isVi
+      ? `Đỉnh ${monthNames[peakIdx]} ${campus.year}: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% so với TB)`
+      : `${fullMonths[peakIdx]} ${campus.year} peak: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% vs avg)`;
   }
   if ($("#anomaly-action")) {
-    $("#anomaly-action").innerHTML =
-      campus.id === "vku"
+    $("#anomaly-action").innerHTML = isVi
+      ? campus.id === "vku"
+        ? `Gợi ý kiểm tra: Rà soát lịch điều hòa, mức nhiệt cài đặt và tải giờ trưa trước khi duyệt đầu tư lớn. Phương pháp phát hiện bất thường theo giờ được trình diễn trên dữ liệu <strong>CU-BEMS (Thái Lan)</strong> trong Workspace.`
+        : `Gợi ý kiểm tra: Đối chiếu giờ vận hành, mật độ sử dụng và tải làm mát tháng ${monthNames[peakIdx]} với mức trung bình của ${campusLabel} (${number.format(Math.round(avgMonthly))} kWh/tháng). Phương pháp theo giờ trình diễn trên <strong>CU-BEMS (Thái Lan)</strong> trong Workspace.`
+      : campus.id === "vku"
         ? `Suggested inspection: Check peak cooling schedules, AC setpoints, and midday loads before approving capital upgrades. Hourly anomaly detection is also demonstrated on <strong>CU-BEMS (Thailand)</strong> benchmark data in Workspace.`
         : `Suggested inspection: Compare ${fullMonths[peakIdx]} operating hours, occupancy, and cooling loads against the ${campusLabel} monthly average (${number.format(Math.round(avgMonthly))} kWh/mo). Hourly interval anomaly method is demonstrated on <strong>CU-BEMS (Thailand)</strong> in Workspace.`;
   }
   const fcVal = metadata.computeForecast(campus);
 
-  $("#data-badge").textContent = metadata.badge;
+  $("#data-badge").textContent = isVi && vn ? vn.badge : metadata.badge;
   $("#data-badge").dataset.kind = metadata.kind;
   $("#wape-badge").textContent = metadata.wapeText;
-  $("#campus-title").textContent = `${campus.title} electricity use`;
+  $("#campus-title").textContent = isVi ? `Điện năng tiêu thụ ${campus.title}` : `${campus.title} electricity use`;
   $("#campus-total").textContent = intFmt.format(totalKwh);
-  $("#campus-period").textContent = `${period(campus)} · ${totalDays} days (${intFmt.format(dailyAvg)} kWh/day)`;
-  $("#campus-scope").textContent = metadata.scope;
-  $("#data-note").textContent = metadata.limit;
+  $("#campus-period").textContent = isVi
+    ? `${period(campus)} · ${totalDays} ngày (${intFmt.format(dailyAvg)} kWh/ngày)`
+    : `${period(campus)} · ${totalDays} days (${intFmt.format(dailyAvg)} kWh/day)`;
+  $("#campus-scope").textContent = isVi && vn ? vn.scope : metadata.scope;
+  $("#data-note").textContent = isVi && vn ? vn.limit : metadata.limit;
 
   $("#fc-month-label").textContent = metadata.fcNextLabel;
   $("#fc-kwh-value").textContent = `${intFmt.format(fcVal)} kWh`;
-  $("#fc-method-note").textContent = metadata.fcMethod;
+  $("#fc-method-note").textContent = isVi && vn ? vn.fcMethod : metadata.fcMethod;
 
   // Story Chapter 2 & HUD badges
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
-  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${metadata.shortBadge} · ~${metadata.wapeText}`;
-  if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${metadata.shortBadge}`;
+  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge} · ~${metadata.wapeText}`;
+  if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${isVi && vn ? vn.shortBadge : metadata.shortBadge}`;
 
   // Build 12-or-13-column chart with explicit forecast & unrecorded gap slots
   const chartMax = Math.ceil(Math.max(maxVal, fcVal) / 50000) * 50000;
@@ -725,25 +784,113 @@ function activateChapterUI(index) {
 
 function installStoryAndMotion() {
   const chapters = $$(".story-chapter");
+  let lockedChapter = -1;
+  let lockTimer = 0;
+  let activeChapter = 0;
 
-  // Fallback IntersectionObserver keeps active chapter state working even without GSAP or under reduced motion
-  if ("IntersectionObserver" in window) {
-    const chObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.dataset.chapter) || 0;
-            activateChapterUI(idx);
-            if (reduced.matches) {
-              model?.setStoryProgress(idx / Math.max(1, chapters.length - 1));
-            }
-          }
-        });
-      },
-      { rootMargin: "-30% 0px -45% 0px", threshold: 0.1 }
-    );
-    chapters.forEach((ch) => chObserver.observe(ch));
+  function applyChapter(idx, syncModel = true) {
+    const clamped = Math.max(0, Math.min(chapters.length - 1, idx));
+    activeChapter = clamped;
+    activateChapterUI(clamped);
+    if (syncModel) {
+      model?.setStoryProgress(clamped / Math.max(1, chapters.length - 1));
+    }
   }
+
+  // Click chapter dot -> lock exact chapter & scroll target cleanly without jumping to the next chapter
+  $$("[data-chapter-link]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const idx = Number(link.dataset.chapterLink);
+      if (Number.isNaN(idx) || !chapters[idx]) return;
+      e.preventDefault();
+      lockedChapter = idx;
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(() => { lockedChapter = -1; }, 850);
+      applyChapter(idx, true);
+      history.replaceState(null, "", `#chapter-${idx + 1}`);
+      chapters[idx].scrollIntoView({
+        behavior: reduced.matches ? "auto" : "smooth",
+        block: "start"
+      });
+    });
+  });
+
+  // Single source of truth for scroll -> active chapter (aligned with scroll-padding-top: 90px)
+  let scrollRaf = 0;
+  function syncChapterFromViewport() {
+    scrollRaf = 0;
+    if (lockedChapter >= 0 || !chapters.length) return;
+    const anchorY = 145;
+    let bestIdx = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      const rect = chapters[i].getBoundingClientRect();
+      if (rect.top <= anchorY) bestIdx = i;
+    }
+    if (bestIdx !== activeChapter) {
+      applyChapter(bestIdx, true);
+    }
+  }
+
+  // Active floating nav section highlight on scroll
+  const navSections = ["evidence", "lab", "story", "projects"]
+    .map((id) => ({ id, el: document.getElementById(id), link: $(`.site-head nav a[href="#${id}"]`) }))
+    .filter((x) => x.el && x.link);
+
+  function syncActiveNav() {
+    let current = "";
+    for (const s of navSections) {
+      if (s.el.getBoundingClientRect().top <= 160) current = s.id;
+    }
+    for (const s of navSections) {
+      const on = s.id === current;
+      s.link.classList.toggle("is-active", on);
+      if (on) s.link.setAttribute("aria-current", "location");
+      else s.link.removeAttribute("aria-current");
+    }
+  }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(() => {
+          syncChapterFromViewport();
+          syncActiveNav();
+        });
+      }
+    },
+    { passive: true }
+  );
+
+  // Hero Carousel (real verified campus photos: VKU, JNU Ara, KMUTNB)
+  const heroSlides = [
+    { id: "vku", src: "./field/assets/vku-facade.webp", mobile: "./field/assets/vku-facade-mobile.webp", label: "01 / 03 · VKU · Da Nang", alt: "Blue-glass VKU entrance with the university logo and multilingual name signage." },
+    { id: "jnu", src: "./field/assets/jnu-ara-photo.webp", mobile: "./field/assets/jnu-ara-hero-mobile.webp", label: "02 / 03 · JNU Ara · Jeju", alt: "Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." },
+    { id: "kmutnb", src: "./field/assets/kmutnb-river-photo.webp", mobile: "./field/assets/kmutnb-river-photo.webp", label: "03 / 03 · KMUTNB · Bangkok", alt: "KMUTNB university buildings on the bank of the Chao Phraya River in Bangkok, viewed from across the water." }
+  ];
+  let slideIdx = 0;
+  function setHeroSlide(idx) {
+    slideIdx = (idx + heroSlides.length) % heroSlides.length;
+    const s = heroSlides[slideIdx];
+    const img = $("#hero-image");
+    const source = img?.parentElement?.querySelector("source");
+    if (source) source.srcset = s.mobile;
+    if (img) {
+      img.src = s.src;
+      img.alt = s.alt;
+    }
+    if ($("#hero-slide-meta")) $("#hero-slide-meta").textContent = s.label;
+    $$("[data-hero-slide]").forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === slideIdx)));
+  }
+  $("#hero-prev")?.addEventListener("click", () => setHeroSlide(slideIdx - 1));
+  $("#hero-next")?.addEventListener("click", () => setHeroSlide(slideIdx + 1));
+  $$("[data-hero-slide]").forEach((dot) =>
+    dot.addEventListener("click", () => setHeroSlide(Number(dot.dataset.heroSlide) || 0))
+  );
+  setHeroSlide(0);
+
+  // Re-sync dynamic Evidence/Anomaly strings whenever VI/EN toggles
+  window.addEventListener("syn-lang-change", () => setCampus(campus.id));
 
   if (!globalThis.gsap || !globalThis.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
@@ -773,19 +920,6 @@ function installStoryAndMotion() {
       scaleX: 1,
       ease: "none",
       scrollTrigger: { start: 0, end: "max", scrub: true }
-    });
-
-    // Smooth reversible scroll scrub across the 5 narrative chapters (zero scroll hijacking!)
-    ScrollTrigger.create({
-      trigger: ".story-chapters",
-      start: "top 58%",
-      end: "bottom 55%",
-      scrub: 0.45,
-      onUpdate: (self) => {
-        model?.setStoryProgress(self.progress);
-        const idx = Math.min(chapters.length - 1, Math.floor(self.progress * chapters.length));
-        activateChapterUI(idx);
-      }
     });
 
     if (matchMedia("(min-width: 821px)").matches) {

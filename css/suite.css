@@ -1079,3 +1079,64 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 #side .nav-secondary .link:hover {
   border-left-color: #1ab385;
 }
+
+
+/* Workspace UX/Accessibility Polish: guaranteed nav reopen/close, keyboard search suggestions, larger secondary text */
+#side {
+  overscroll-behavior: contain;
+}
+.side-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.side-close-btn {
+  display: none;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(211, 248, 230, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ebfff5;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.side-close-btn:hover {
+  background: rgba(211, 248, 230, 0.18);
+}
+@media (max-width: 980px) {
+  .side-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+#bar button.mobile {
+  min-height: 44px;
+  padding: 6px 12px;
+  gap: 6px;
+  font-weight: 600;
+}
+.bldg-opt.is-active,
+.bldg-opt:focus-visible {
+  background: #e6f7ef;
+  color: #0b5a46;
+  outline: 2px solid #1ab385;
+  outline-offset: -2px;
+}
+.bldg-empty {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3b554c;
+}
+#side .navlabel,
+.small,
+small {
+  font-size: max(12.5px, 0.8rem);
+}
+dialog {
+  overscroll-behavior: contain;
+}

@@ -1494,30 +1494,80 @@ function updatePlan() {
   }
 }
 
-// --- Screen 5: Solar Map (#solar) — 2/3 Map + 1/3 Inspector + 114 OSM Roofs + Roof Validation Lab ---
+// --- Screen 5: Solar Map (#solar) — 2/3 Map + 1/3 Inspector + 107 OSM Roofs ---
+let bldgActiveIdx = -1;
+
 function onBuildingSearchInput(val) {
   const box = $("#bldgResults");
+  const input = $("#bldgSearch");
   if (!box) return;
+  bldgActiveIdx = -1;
   if (!roofRefPack) {
     box.hidden = false;
-    box.innerHTML = `<div style="padding:10px;font-size:12px">Reference buildings unavailable offline.</div>`;
+    input?.setAttribute("aria-expanded", "true");
+    box.innerHTML = `<div class="bldg-empty" role="status">Loading or offline: 107 OSM reference buildings are unavailable right now. You can still trace roof corners manually.</div>`;
     return;
   }
   const matches = searchCampusBuildings(val, active);
   box.hidden = false;
+  input?.setAttribute("aria-expanded", "true");
   if (!matches.length) {
-    box.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No matching building in the 107-roof reference pack. Try campus code, local/English name or OSM way ID.</div>`;
+    box.innerHTML = `<div class="bldg-empty" role="status">No matching building found in the 107-roof reference list. Try another campus or building name.</div>`;
     return;
   }
   box.innerHTML = matches
-    .map((f) => {
+    .map((f, idx) => {
       const p = f.properties;
-      return `<button type="button" class="bldg-opt" onclick="selectReferenceBuilding(${p.osm_way}, true)">
+      return `<button type="button" role="option" id="bldg-opt-${idx}" aria-selected="false" class="bldg-opt" data-way="${p.osm_way}" onclick="selectReferenceBuilding(${p.osm_way}, true)">
         <span><b>${p.site}</b> · ${escapeHtml(buildingDisplayName(p))}</span>
         <small>${fmt(p.area_m2, 0)} m²</small>
       </button>`;
     })
     .join("");
+}
+
+function onBuildingSearchKeydown(event) {
+  const box = $("#bldgResults");
+  const input = $("#bldgSearch");
+  if (!box || box.hidden) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      onBuildingSearchInput(input?.value || "");
+    }
+    return;
+  }
+  const opts = Array.from(box.querySelectorAll(".bldg-opt"));
+  if (event.key === "Escape") {
+    box.hidden = true;
+    input?.setAttribute("aria-expanded", "false");
+    bldgActiveIdx = -1;
+    return;
+  }
+  if (!opts.length) return;
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    bldgActiveIdx = (bldgActiveIdx + 1) % opts.length;
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    bldgActiveIdx = (bldgActiveIdx - 1 + opts.length) % opts.length;
+  } else if (event.key === "Enter" && bldgActiveIdx >= 0) {
+    event.preventDefault();
+    const way = Number(opts[bldgActiveIdx].dataset.way);
+    if (way) selectReferenceBuilding(way, true);
+    input?.setAttribute("aria-expanded", "false");
+    return;
+  } else {
+    return;
+  }
+  opts.forEach((o, i) => {
+    const activeOpt = i === bldgActiveIdx;
+    o.classList.toggle("is-active", activeOpt);
+    o.setAttribute("aria-selected", String(activeOpt));
+    if (activeOpt) {
+      o.scrollIntoView({ block: "nearest" });
+      input?.setAttribute("aria-activedescendant", o.id);
+    }
+  });
 }
 
 function solarUI(d, s, r) {
@@ -1530,8 +1580,8 @@ function solarUI(d, s, r) {
     <div class="solar-toolbar">
       <div class="bldg-search-wrap">
         <span class="search-ico">${I("scan-line")}</span>
-        <input id="bldgSearch" type="search" aria-label="Search 107 OSM campus buildings by name" placeholder="Search 107 OSM roofs by name…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
-        <div id="bldgResults" class="bldg-results" hidden></div>
+        <input id="bldgSearch" type="search" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="bldgResults" aria-label="Search 107 OSM campus buildings by name" placeholder="Search 107 OSM roofs by name…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" onkeydown="onBuildingSearchKeydown(event)" />
+        <div id="bldgResults" class="bldg-results" role="listbox" aria-label="Matching campus buildings" hidden></div>
       </div>
       <div class="controls">
         ${

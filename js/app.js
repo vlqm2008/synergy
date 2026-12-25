@@ -148,7 +148,10 @@ function render() {
   const unreviewedCount = db.events.filter((_, j) => !log[j]).length;
 
   $("#side").innerHTML = `
-    <a class="logo" href="./index.html"><img src="assets/logo.svg" alt="" />Synergy</a>
+    <div class="side-top-row">
+      <a class="logo" href="./index.html"><img src="assets/logo.svg" alt="" />Synergy</a>
+      <button type="button" class="side-close-btn" aria-label="Close navigation menu" onclick="toggleMenu(false)">×</button>
+    </div>
     <div class="workspace-context">
       <span>Active campus</span>
       <a href="#choose">${active.toUpperCase()} · ${escapeHtml(network[active]?.badge || "Switch")}</a>
@@ -188,7 +191,7 @@ function render() {
 
   $("#bar").innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;min-width:0">
-      <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")}</button>
+      <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")} <span>Menu</span></button>
       <div class="crumb">
         ${I("panels-top-left")}
         <span class="crumb-root">${isPlanner() ? "Living Campus Workspace" : "Reference Benchmark Lab"}</span>

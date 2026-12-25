@@ -332,7 +332,7 @@
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
       let mode = new URLSearchParams(location.search).get("mode") || "signin";
-      let lang = "en";
+      let lang = (function () { try { return localStorage.getItem("syn-lang-1") === "vi" ? "vi" : "en"; } catch { return "en"; } })();
 
       const i18n = {
         en: {
@@ -401,7 +401,11 @@
         $("#feedback").innerHTML = `<div class="${isErr ? "syn-auth-err" : "syn-auth-ok"}" role="${isErr ? "alert" : "status"}">${esc(text)}</div>`;
       }
 
-      $("#lang-btn").addEventListener("click", () => { lang = lang === "en" ? "vi" : "en"; render(); });
+      $("#lang-btn").addEventListener("click", () => {
+        lang = lang === "en" ? "vi" : "en";
+        try { localStorage.setItem("syn-lang-1", lang); } catch {}
+        render();
+      });
       $("#pass-toggle").addEventListener("click", () => {
         const inp = $("#f-pass");
         inp.type = inp.type === "password" ? "text" : "password";
