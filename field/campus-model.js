@@ -96,10 +96,10 @@ export function createModel(stage, controls = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
 
-  let maxDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  let maxDpr = Math.min(window.devicePixelRatio || 1, 1.25);
   renderer.setPixelRatio(maxDpr);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-7.2, 7.2, 4.2, -4.2, 0.1, 110);
@@ -108,7 +108,7 @@ export function createModel(stage, controls = {}) {
   const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.55);
   keyLight.position.set(5.4, 11.2, 7.4);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(512, 512);
   keyLight.shadow.camera.left = keyLight.shadow.camera.bottom = -11;
   keyLight.shadow.camera.right = keyLight.shadow.camera.top = 11;
   keyLight.shadow.bias = -0.0004;
@@ -559,9 +559,18 @@ export function createModel(stage, controls = {}) {
     return reelActive || view.flow > 0.22 || view.spread > 0.02 || view.heat > 0.05;
   }
 
+  // Throttle rendering while the page is being scrolled so fast scrollbar drags stay responsive.
+  let lastScrollAt = 0, lastRenderAt = 0;
+  window.addEventListener("scroll", () => { lastScrollAt = performance.now(); }, { passive: true });
+
   function paint(now = performance.now()) {
     needsPaint = false;
     if (disposed || lost || !width || !height || !activeModel) return;
+    if (now - lastScrollAt < 150 && now - lastRenderAt < 100) {
+      rafLoopId = requestAnimationFrame(paint);
+      return;
+    }
+    lastRenderAt = now;
 
     const dt = Math.min(0.1, (now - lastTick) / 1000);
     lastTick = now;

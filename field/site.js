@@ -772,7 +772,7 @@ function installStoryAndMotion() {
 async function loadModel() {
   if (model) return;
   try {
-    const { createModel } = await import("./campus-model.js?v=6");
+    const { createModel } = await import("./campus-model.js?v=7");
     model = createModel($("#model-stage"), {
       spin: $("#model-turn"),
       floors: $("#model-floors"),
