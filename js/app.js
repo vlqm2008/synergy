@@ -148,7 +148,7 @@ function render() {
   const unreviewedCount = db.events.filter((_, j) => !log[j]).length;
 
   $("#side").innerHTML = `
-    <a class="logo" href="./index.html"><img src="logo.svg" alt="" />Synergy</a>
+    <a class="logo" href="./index.html"><img src="assets/logo.svg" alt="" />Synergy</a>
     <div class="workspace-context">
       <span>Active campus</span>
       <a href="#choose">${active.toUpperCase()} · ${escapeHtml(network[active]?.badge || "Switch")}</a>

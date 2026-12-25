@@ -5,7 +5,7 @@ async function billText(file) {
   let text = "",
     canvas = document.createElement("canvas");
   if (/\.pdf$/i.test(file.name)) {
-    const pdf = await import("./vendor/pdf.min.mjs");
+    const pdf = await import("../vendor/pdf.min.mjs");
     pdf.GlobalWorkerOptions.workerSrc = new URL(
       "./vendor/pdf.worker.min.mjs",
       document.baseURI,

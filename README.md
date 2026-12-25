@@ -6,7 +6,7 @@
 
 <br />
 <div align="center">
-  <img src="logo.svg" alt="Synergy logo" width="96" height="96">
+  <img src="assets/logo.svg" alt="Synergy logo" width="96" height="96">
 
   <h3 align="center">Synergy 2.0</h3>
 
@@ -48,7 +48,7 @@
 
 ## About The Project
 
-![Synergy workspace: VKU energy overview](workspace-preview.webp)
+![Synergy workspace: VKU energy overview](assets/workspace-preview.webp)
 
 Client-side energy monitoring, chronological forecasting, carbon disclosure, climate sensitivity, circular equipment planning, and geospatial roof validation for academic campuses in **Vietnam (VKU)**, **South Korea (JNU)**, and **Thailand (KMUTNB)** — built for the **Global Net-Zero AI Co-Lab & Hackathon 2026**.
 
