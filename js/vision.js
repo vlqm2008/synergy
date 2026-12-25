@@ -160,7 +160,7 @@ function surfaceConnected(rgb, gradInfo) {
     const exG = 2 * g - r - b;
     const lum = gradInfo.lum[i];
     // Reject deep shadow trenches always; reject excess-green tree canopy ONLY when target roof is not green urethane
-    if (lum < 0.1 || (!seedIsGreenRoof && exG > 0.095 && g > r * 1.09 && g > b * 1.12)) {
+    if (lum < 0.065 || (!seedIsGreenRoof && exG > 0.095 && g > r * 1.09 && g > b * 1.12)) {
       isVegOrDeepShadow[i] = 1;
     }
   }

@@ -522,11 +522,15 @@
 #world {
   height: 510px;
   border-radius: var(--radius);
-  background: #dce5ec;
+  background: #1a2620;
   border: 1px solid var(--edge);
   position: relative;
   z-index: 0;
   isolation: isolate;
+}
+#world .leaflet-tile {
+  outline: 1px solid transparent;
+  filter: none;
 }
 .model {
   touch-action: none;
