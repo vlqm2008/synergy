@@ -4,7 +4,7 @@ const campusTools = [
   ["Analyze", "Energy audit", "Inspect monthly electricity chart, chronological WAPE backtest, and CSV readings.", "audit", "chart-no-axes-combined"],
   ["Plan", "Compare actions", "Model reproducible lighting retrofits or schedule trims with live formula feedback.", "plan", "sliders-horizontal"],
   ["Plan", "Decision report", "Print a one-page A4 executive summary with M&V protocol or export audited CSV.", "report", "clipboard-check"],
-  ["Explore", "Solar & roof validation", "Search 107 OSM roof outlines, run CV segmentation, edit corners, and check IoU.", "solar", "sun"],
+  ["Explore", "Solar & roof validation", "Search 107 verified OSM roof outlines, refine corners directly on the satellite map, and calculate solar potential.", "solar", "sun"],
   ["Explore", "Energy advisor (Local + Gemini)", "Run offline deterministic energy tools or opt in to Gemini with payload disclosure.", "agent", "zap"],
   ["Plan", "Advanced solar & budget solver", "Combine operational savings with whole-module PV sizing and circular hardware balance.", "plan?view=detail", "calculator"],
   ["Analyze", "Data sources & provenance", "Verify meter boundaries, grid emission factors, NASA POWER GHI, and ODbL credits.", "sources", "database"],

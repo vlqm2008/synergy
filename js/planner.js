@@ -1537,9 +1537,7 @@ function solarUI(d, s, r) {
         ${
           isMap
             ? `
-            <button type="button" class="solid" id="detect" onclick="scanRoof()">Detect roof</button>
-            <span id="choices"></span>
-            <button type="button" aria-pressed="${roofLabOpen}" onclick="roofLabOpen=!roofLabOpen;const d=$('#roofLabDetails');if(d)d.open=roofLabOpen;this.setAttribute('aria-pressed',roofLabOpen)">Compare outlines</button>
+            <button type="button" class="solid" onclick="adoptOsmFootprintAsDraft()">Edit OSM outline</button>
             <button type="button" aria-pressed="${showEdgeLabels}" onclick="showEdgeLabels=!showEdgeLabels;this.setAttribute('aria-pressed',showEdgeLabels);outline()">Edge lengths</button>
             <button type="button" onclick="fitSelectedBuilding()">Fit selection</button>
             `
@@ -1552,19 +1550,17 @@ function solarUI(d, s, r) {
       </div>
     </div>
 
-    <div class="lc-roof-states" id="roofStateBar" role="status" aria-label="Roof validation workflow state">
-      <span class="lc-roof-step is-on" data-rstate="ref">1 · Reference OSM proxy</span>
-      <span class="lc-roof-step" data-rstate="scan">2 · Detecting CV</span>
-      <span class="lc-roof-step" data-rstate="raw">3 · Raw CV candidate</span>
-      <span class="lc-roof-step" data-rstate="edit">4 · Manual edit</span>
-      <span class="lc-roof-step" data-rstate="applied">5 · Applied (Unverified proxy)</span>
+    <div class="lc-roof-states" id="roofStateBar" role="status" aria-label="Roof mapping workflow state">
+      <span class="lc-roof-step is-on" data-rstate="ref">1 · Select OSM building</span>
+      <span class="lc-roof-step" data-rstate="edit">2 · Adjust roof corners</span>
+      <span class="lc-roof-step" data-rstate="applied">3 · Apply usable area</span>
     </div>
     <div class="solar-workspace" onclick="if(!event.target.closest('.bldg-search-wrap')&&$('#bldgResults'))$('#bldgResults').hidden=true">
       <article class="panel map-card">
         <div class="line" style="margin-bottom:6px">
           <small id="scaninfo" role="status">${
             isMap
-              ? "Choose a building to center its outline. To scan a different roof, move the map until the center cross sits on that roof, then select Detect roof."
+              ? "Choose any named building (107 OpenStreetMap outlines). Click Edit OSM outline or click roof corners directly to trace the exact roof area."
               : "Illustrative 3D extrusion & 400 W panel array (drag or use arrow keys to rotate)."
           }</small>
         </div>
@@ -1576,21 +1572,18 @@ function solarUI(d, s, r) {
             ? `
             <div class="map-legend">
               <div class="controls">
-                <span class="layer-key"><i class="swatch swatch-osm"></i> OSM footprint</span>
-                <span class="layer-key"><i class="swatch swatch-raw"></i> Raw CV prediction</span>
-                <span class="layer-key"><i class="swatch swatch-edit"></i> Edited outline</span>
+                <span class="layer-key"><i class="swatch swatch-osm"></i> OSM building outline</span>
+                <span class="layer-key"><i class="swatch swatch-edit"></i> Editable roof outline</span>
                 <span class="layer-key"><i class="swatch swatch-split"></i> Split / survey</span>
               </div>
               <small id="trace">0 corners · Select a building or trace corners</small>
             </div>
-            <p class="small" style="margin:6px 0 0;color:var(--ink-secondary)">Note: Satellite imagery is shot at an angle, so tall buildings’ visible roof tops (green) often appear shifted from OpenStreetMap ground footprints (blue). Drag green corners to refine, or click <strong>Edit OSM proxy</strong>.</p>
+            <p class="small" style="margin:6px 0 0;color:var(--ink-secondary)">Tip: Satellite photos are taken at an angle, so tall buildings’ visible roof tops may sit slightly shifted from the blue OSM ground outline. Click <strong>Edit OSM outline</strong> and drag green corners to match the roof.</p>
             <div class="controls map-actions-mobile" style="margin-top:10px">
               <button type="button" onclick="editRoofAtCenter()" id="appendRoofCorner" disabled>Add corner at cross</button>
               <button type="button" onclick="draft.pop();draftProvenance='Manual corner undo';getLabRecord().editedPoints=draft.slice();getLabRecord().draftProvenance=draftProvenance;outline()">Undo corner</button>
-              <button type="button" onclick="resetDraftToRawCv()">Reset to raw CV</button>
               <button type="button" onclick="draft=[];draftProvenance='Cleared';getLabRecord().editedPoints=[];outline()">Clear / Manual trace</button>
-              <button type="button" onclick="adoptOsmFootprintAsDraft()">Edit OSM proxy</button>
-              <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm &amp; apply usable area</button>
+              <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm and apply usable area</button>
             </div>
             <p id="roof-map-keys" class="roof-map-keys">Focus the map and use the arrow keys to pan, or + and − to zoom. The center cross marks the target for detection and manual corners.</p>
             <details class="roof-corner-tools">
