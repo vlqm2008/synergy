@@ -93,6 +93,9 @@
   gap: 5px;
   margin-bottom: 12px;
 }
+[hidden] {
+  display: none !important;
+}
 .syn-auth-field label {
   font-size: 0.82rem;
   font-weight: 600;
