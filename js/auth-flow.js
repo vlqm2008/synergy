@@ -368,14 +368,23 @@
     const saveBtn = e.target.closest("[data-save-draft-auth]");
     if (saveBtn) {
       e.preventDefault();
-      openAuth("signin", true, true);
+      captureDraftFromLanding();
+      if (getSession()) {
+        const target = getDraft()?.campus || getSession().defaultCampus || "vku";
+        location.href = `./workspace.html#plan?campus=${encodeURIComponent(target)}`;
+      } else {
+        location.href = "./login.html";
+      }
       return;
     }
     const authBtn = e.target.closest("[data-open-auth], [data-syn-auth-btn]");
     if (authBtn) {
       e.preventDefault();
       if (getSession()) toggleAccountMenu(authBtn);
-      else openAuth("signin", false, true);
+      else {
+        captureDraftFromLanding();
+        location.href = "./login.html";
+      }
     }
   });
 

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06352a">
+  <title>Synergy</title>
+  <link rel="icon" href="./field/assets/synergy.svg">
+  <link rel="stylesheet" href="./field/tokens.css?v=11">
+  <link rel="stylesheet" href="./css/auth-flow.css?v=2">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Poppins", "Be Vietnam Pro", system-ui, sans-serif;
+      background: #fdfdfd;
+      color: #102a22;
+    }
+    .auth-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    /* Left Visual Hero Panel */
+    .auth-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 4vw, 52px);
+      color: #f3faf6;
+      background: #06352a;
+      overflow: hidden;
+    }
+    .auth-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("./field/assets/vku-facade.webp") center/cover no-repeat;
+      opacity: 0.42;
+      z-index: 0;
+    }
+    .auth-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 53, 42, 0.72) 0%, rgba(6, 53, 42, 0.56) 40%, rgba(6, 40, 32, 0.94) 100%);
+      z-index: 1;
+    }
+    .auth-visual > * {
+      position: relative;
+      z-index: 2;
+    }
+    .auth-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.55rem;
+      width: fit-content;
+    }
+    .auth-brand img {
+      filter: brightness(0) saturate(100%) invert(86%) sepia(18%) saturate(580%) hue-rotate(105deg) brightness(102%) contrast(95%);
+    }
+    .auth-visual-copy {
+      max-width: 500px;
+    }
+    .auth-visual-copy h1 {
+      margin: 0 0 14px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(2.1rem, 3.6vw, 3.2rem);
+      line-height: 1.16;
+      color: #ffffff;
+    }
+    .auth-visual-copy > p {
+      margin: 0 0 22px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #d3f8e6;
+    }
+    .auth-points {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 11px;
+    }
+    .auth-points li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #eefcf5;
+    }
+    .auth-points li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #1ab385;
+      flex-shrink: 0;
+    }
+
+    /* Right Form Panel */
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(24px, 4vw, 56px);
+      background: #ffffff;
+    }
+    .auth-card {
+      width: min(410px, 100%);
+    }
+    .auth-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #d2e7dc;
+      background: #ffffff;
+      color: #164034;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .auth-pill:hover {
+      background: #eefaf4;
+      border-color: #1ab385;
+    }
+    .auth-title {
+      margin: 0 0 6px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 600;
+      font-size: 2rem;
+      line-height: 1.2;
+      color: #0b241c;
+    }
+    .auth-sub {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      color: #4f6b60;
+    }
+    .auth-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .auth-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: #0b5a46;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap input {
+      padding-right: 68px;
+    }
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #4f6b60;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .pass-toggle:hover {
+      background: #eefaf4;
+      color: #0b5a46;
+    }
+    .auth-submit {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 12px;
+      background: #0b5a46;
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .auth-submit:hover {
+      background: #06352a;
+    }
+    .auth-switch {
+      margin: 18px 0 0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: #4f6b60;
+    }
+    .auth-honest {
+      margin: 20px 0 0;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: #f2fbf6;
+      border: 1px solid #b8e3cd;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #164034;
+    }
+    @media (max-width: 860px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+      }
+      .auth-visual {
+        padding: 28px 24px 32px;
+        min-height: 280px;
+      }
+      .auth-visual-copy h1 {
+        font-size: 1.9rem;
+      }
+      .auth-panel {
+        padding: 28px 20px 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-visual" aria-label="Synergy campus energy overview">
+      <a class="auth-brand" href="./index.html">
+        <img src="./field/assets/synergy.svg" alt="" width="30" height="30">
+        <span>Synergy</span>
+      </a>
+
+      <div class="auth-visual-copy">
+        <h1 id="v-title">Monitor campus energy, before you invest.</h1>
+        <p id="v-desc">Track verified university electricity records in Vietnam (VKU), flag unusual peaks, simulate operational changes, and export a traceable A4 brief.</p>
+        <ul class="auth-points">
+          <li id="v-p1">AI-assisted anomaly checks and WAPE forecasts</li>
+          <li id="v-p2">107 named OpenStreetMap building outlines</li>
+          <li id="v-p3">Pilot 100 to scale 1,000+ fixtures with M&amp;V</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-topbar">
+          <a class="auth-pill" href="./index.html" id="back-link">← Back to home</a>
+          <button type="button" class="auth-pill" id="lang-btn" aria-label="Toggle language">EN</button>
+        </div>
+
+        <h2 class="auth-title" id="f-title">Welcome back</h2>
+        <p class="auth-sub" id="f-sub">Sign in to keep your campus scenario and open Workspace.</p>
+
+        <div id="draft-box"></div>
+        <div id="feedback"></div>
+
+        <form id="login-form" novalidate>
+          <div class="syn-auth-field" id="name-wrap" hidden>
+            <label for="f-name" id="lbl-name">Full name</label>
+            <input id="f-name" type="text" autocomplete="name" placeholder="e.g. Minh Nguyen">
+          </div>
+
+          <div class="syn-auth-field">
+            <label for="f-email" id="lbl-email">Email</label>
+            <input id="f-email" type="email" autocomplete="email" placeholder="you@vku.udn.vn" required>
+          </div>
+
+          <div class="syn-auth-field">
+            <div class="auth-label-row">
+              <label for="f-pass" id="lbl-pass">Password</label>
+              <button type="button" class="auth-link" id="forgot-btn">Forgot password?</button>
+            </div>
+            <div class="pass-wrap">
+              <input id="f-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters" required>
+              <button type="button" class="pass-toggle" id="pass-toggle">SHOW</button>
+            </div>
+          </div>
+
+          <button type="submit" class="auth-submit" id="submit-btn">SIGN IN</button>
+        </form>
+
+        <p class="auth-switch" id="switch-line">
+          <span id="switch-prompt">Don't have an account?</span>
+          <button type="button" class="auth-link" id="switch-btn">Create account</button>
+        </p>
+
+        <p class="auth-honest" id="honest-note">
+          Local preview mode: accounts and drafts stay strictly in this browser (no email is sent externally). Production Supabase Auth + GitHub OAuth is on the roadmap.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "syn-user-session-1";
+      const ACCOUNTS_KEY = "syn-local-accounts-1";
+      const DRAFT_KEY = "syn-scenario-draft-1";
+      const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+      const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      let mode = new URLSearchParams(location.search).get("mode") || "signin";
+      let lang = "en";
+
+      const i18n = {
+        en: {
+          back: "← Back to home",
+          vTitle: "Monitor campus energy, before you invest.",
+          vDesc: "Track verified university electricity records in Vietnam (VKU), flag unusual peaks, simulate operational changes, and export a traceable A4 brief.",
+          vP1: "AI-assisted anomaly checks and WAPE forecasts",
+          vP2: "107 named OpenStreetMap building outlines",
+          vP3: "Pilot 100 to scale 1,000+ fixtures with M&V",
+          signin: ["Welcome back", "Sign in to keep your campus scenario and open Workspace.", "SIGN IN", "Don't have an account?", "Create account"],
+          signup: ["Create account", "Save scenarios locally across visits and jump straight into Workspace.", "CREATE ACCOUNT", "Already have an account?", "Sign in"],
+          reset: ["Reset password", "Update the local password for your account in this browser.", "UPDATE PASSWORD", "Remember your password?", "Sign in"],
+          name: "Full name", email: "Email", pass: "Password", newPass: "New password", forgot: "Forgot password?",
+          show: "SHOW", hide: "HIDE",
+          honest: "Local preview mode: accounts and drafts stay strictly in this browser (no email is sent externally). Production Supabase Auth + GitHub OAuth is on the roadmap."
+        },
+        vi: {
+          back: "← Về trang chủ",
+          vTitle: "Giám sát điện năng trường học, trước khi đầu tư.",
+          vDesc: "Theo dõi số liệu điện thực tế tại Việt Nam (VKU), phát hiện đỉnh tiêu thụ bất thường, thử nghiệm thay đổi vận hành và xuất báo cáo A4 rõ nguồn gốc.",
+          vP1: "Phát hiện bất thường bằng AI và dự báo sai số WAPE",
+          vP2: "107 tòa nhà có tên chính thức từ OpenStreetMap",
+          vP3: "Thí điểm 100 đến nhân rộng 1.000+ bóng đèn kèm kiểm chứng M&V",
+          signin: ["Chào mừng trở lại", "Đăng nhập để giữ kịch bản đã thử và mở không gian làm việc.", "ĐĂNG NHẬP", "Chưa có tài khoản?", "Đăng ký ngay"],
+          signup: ["Tạo tài khoản", "Lưu kịch bản cục bộ trên trình duyệt và vào thẳng Workspace.", "TẠO TÀI KHOẢN", "Đã có tài khoản?", "Đăng nhập"],
+          reset: ["Đặt lại mật khẩu", "Cập nhật mật khẩu cục bộ cho tài khoản trên trình duyệt này.", "CẬP NHẬT MẬT KHẨU", "Nhớ lại mật khẩu?", "Đăng nhập"],
+          name: "Họ và tên", email: "Email", pass: "Mật khẩu", newPass: "Mật khẩu mới", forgot: "Quên mật khẩu?",
+          show: "HIỆN", hide: "ẨN",
+          honest: "Chế độ xem trước cục bộ: tài khoản và bản nháp chỉ lưu trong trình duyệt này (không gửi email ra ngoài). Tích hợp Supabase Auth + GitHub OAuth thuộc lộ trình sản phẩm."
+        }
+      };
+
+      const $ = (s) => document.querySelector(s);
+      const draft = read(DRAFT_KEY, null);
+      if (draft) {
+        $("#draft-box").innerHTML = `<div class="syn-draft-banner"><strong>Draft ready:</strong> ${esc(draft.campus.toUpperCase())} · ${esc(draft.mode)}${draft.summary ? " · " + esc(draft.summary) : ""}</div>`;
+      }
+
+      function render() {
+        const t = i18n[lang];
+        const m = t[mode];
+        $("#lang-btn").textContent = lang.toUpperCase();
+        $("#back-link").textContent = t.back;
+        $("#v-title").textContent = t.vTitle;
+        $("#v-desc").textContent = t.vDesc;
+        $("#v-p1").textContent = t.vP1;
+        $("#v-p2").textContent = t.vP2;
+        $("#v-p3").textContent = t.vP3;
+        $("#f-title").textContent = m[0];
+        $("#f-sub").textContent = m[1];
+        $("#submit-btn").textContent = m[2];
+        $("#switch-prompt").textContent = m[3];
+        $("#switch-btn").textContent = m[4];
+        $("#lbl-name").textContent = t.name;
+        $("#lbl-email").textContent = t.email;
+        $("#lbl-pass").textContent = mode === "reset" ? t.newPass : t.pass;
+        $("#forgot-btn").textContent = t.forgot;
+        $("#forgot-btn").hidden = mode !== "signin";
+        $("#name-wrap").hidden = mode !== "signup";
+        $("#f-pass").setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
+        $("#pass-toggle").textContent = $("#f-pass").type === "password" ? t.show : t.hide;
+        $("#honest-note").textContent = t.honest;
+      }
+
+      function msg(text, isErr) {
+        $("#feedback").innerHTML = `<div class="${isErr ? "syn-auth-err" : "syn-auth-ok"}" role="${isErr ? "alert" : "status"}">${esc(text)}</div>`;
+      }
+
+      $("#lang-btn").addEventListener("click", () => { lang = lang === "en" ? "vi" : "en"; render(); });
+      $("#pass-toggle").addEventListener("click", () => {
+        const inp = $("#f-pass");
+        inp.type = inp.type === "password" ? "text" : "password";
+        render();
+      });
+      $("#forgot-btn").addEventListener("click", () => { mode = "reset"; $("#feedback").innerHTML = ""; render(); });
+      $("#switch-btn").addEventListener("click", () => { mode = mode === "signin" ? "signup" : "signin"; $("#feedback").innerHTML = ""; render(); });
+
+      $("#login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = $("#f-email").value.trim().toLowerCase();
+        const pass = $("#f-pass").value;
+        if (!email || !email.includes("@")) return msg(lang === "vi" ? "Vui lòng nhập email hợp lệ." : "Please enter a valid email address.", true);
+        if (pass.length < 6) return msg(lang === "vi" ? "Mật khẩu cần ít nhất 6 ký tự." : "Password must be at least 6 characters.", true);
+
+        const accounts = read(ACCOUNTS_KEY, {});
+        const encoded = btoa(unescape(encodeURIComponent(pass)));
+
+        if (mode === "signup") {
+          if (accounts[email]) return msg(lang === "vi" ? "Email này đã tồn tại trên trình duyệt. Hãy chuyển sang Đăng nhập." : "This email already exists locally. Switch to Sign in.", true);
+          const name = $("#f-name").value.trim() || email.split("@")[0];
+          const defaultCampus = (draft && draft.campus) || "vku";
+          accounts[email] = { name, password: encoded, defaultCampus };
+          write(ACCOUNTS_KEY, accounts);
+          write(SESSION_KEY, { email, name, defaultCampus });
+          location.href = `./workspace.html#plan?campus=${encodeURIComponent(defaultCampus)}`;
+          return;
+        }
+        if (mode === "reset") {
+          if (!accounts[email]) return msg(lang === "vi" ? "Không tìm thấy tài khoản cho email này." : "No local account found for that email.", true);
+          accounts[email].password = encoded;
+          write(ACCOUNTS_KEY, accounts);
+          mode = "signin";
+          render();
+          msg(lang === "vi" ? "Đã cập nhật mật khẩu. Bạn có thể đăng nhập ngay." : "Password updated locally. You can sign in now.", false);
+          return;
+        }
+        const acc = accounts[email];
+        if (!acc) return msg(lang === "vi" ? "Chưa có tài khoản này. Bấm Đăng ký ngay." : "Account not found in this browser. Click Create account.", true);
+        if (acc.password !== encoded) return msg(lang === "vi" ? "Sai mật khẩu. Thử lại hoặc chọn Quên mật khẩu." : "Incorrect password. Try again or reset.", true);
+        write(SESSION_KEY, { email, name: acc.name, defaultCampus: acc.defaultCampus || "vku" });
+        const target = (draft && draft.campus) || acc.defaultCampus || "vku";
+        location.href = `./workspace.html#plan?campus=${encodeURIComponent(target)}`;
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
