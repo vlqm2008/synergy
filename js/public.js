@@ -118,9 +118,6 @@ function renderPublic(view, invalidCampus = false) {
       <a href="#tools" ${view === "tools" ? 'aria-current="page"' : ""}>Explore tools</a>
       <a href="#case" ${view === "case" ? 'aria-current="page"' : ""}>VKU case</a>
       <a href="#choose" class="suite-open" ${view === "choose" ? 'aria-current="page"' : ""}>Choose campus</a>
-      <button type="button" class="lc-auth-btn" onclick="openAuthModal()" aria-haspopup="dialog" aria-controls="auth-dialog">
-        <span class="lc-auth-dot" aria-hidden="true"></span><span>Guest · Local</span>
-      </button>
     </nav>
     <details class="suite-public-menu">
       <summary>Menu</summary>
@@ -130,7 +127,6 @@ function renderPublic(view, invalidCampus = false) {
         <a href="#case">VKU case study</a>
         <a href="#choose">Choose campus</a>
         <a href="#home?campus=${active}">Open ${active.toUpperCase()} overview</a>
-        <button type="button" class="mobile-auth-link" onclick="this.closest('details').open=false;openAuthModal()">Account: Guest · Local</button>
       </nav>
     </details>
   </div></header>

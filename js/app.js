@@ -201,9 +201,6 @@ function render() {
         <span class="tag tag-assumption">Separate benchmark data</span>
         <button type="button" onclick="exportPage()">${I("download")} ${page === "actions" ? "Export log" : "Export CSV"}</button>
       </div>
-      <button type="button" class="lc-auth-btn lc-auth-btn-light" onclick="openAuthModal()" aria-haspopup="dialog" aria-controls="auth-dialog">
-        <span class="lc-auth-dot" aria-hidden="true"></span><span>Guest · Local</span>
-      </button>
     </div>
   `;
 

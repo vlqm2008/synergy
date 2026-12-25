@@ -65,8 +65,8 @@ const modeCopy = {
   heat: {
     name: "Hotter month",
     layer: "Cooling demand stress",
-    afterTag: "STRESSED · +Δ°C Month",
-    prompt: "Apply warming (+Δ°C) and an explicit cooling sensitivity to one recorded month.",
+    afterTag: "STRESSED · +°C Month",
+    prompt: "Apply warming (+°C) and an explicit cooling sensitivity to one recorded month.",
     verify: "Pair monthly electricity and temperature records. Check occupancy and cooling schedules before attributing load shifts to heat."
   },
   reuse: {
@@ -392,7 +392,7 @@ function controlsMarkup() {
           .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${fullMonths[i]} ${campus.year}</option>`)
           .join("")}
       </select></label>` +
-      rangeField("delta", "Temperature increase (+Δ°C)", v.delta, 0, 6, 0.5, " °C") +
+      rangeField("delta", "Temperature increase (+°C)", v.delta, 0, 6, 0.5, " °C") +
       rangeField("sensitivity", "Assumed cooling sensitivity", v.sensitivity, 0, 120, 5, " kWh/day/°C")
     );
   }

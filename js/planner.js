@@ -1418,7 +1418,7 @@ function planUI(d, s, r, fit, fc) {
         <div class="form-section">
           <h3>2. Environment · Hotter-month stress &amp; cooling check</h3>
           <div class="fields">
-            <label>Temperature shift (+Δ°C)
+            <label>Temperature shift (+°C)
               <input type="number" min="0" max="8" step="0.5" value="${s.heatDeltaC}" onchange="setOverviewHeat(this.value, null)" />
             </label>
             <label>Cooling sensitivity (kWh/d/°C)
@@ -1938,7 +1938,7 @@ function ask(q) {
         : /circular|fixture|recycl|reuse/i.test(q)
           ? `${s.keptCount} fixtures retained + ${s.reusedCount} reused + ${s.recycleCount} sent for recycling + ${s.disposedCount} disposed (${s.origFixtures} original; ${s.newUnitsCount} new procured).`
           : /hot|heat|temp|climate/i.test(q)
-            ? `Hotter-month setting is +${s.heatDeltaC} °C (${s.heatDeltaC === 0 ? "0 kWh added" : "active stress test"}). Adjust +Δ°C in Overview or Scenario Planner.`
+            ? `Hotter-month setting is +${s.heatDeltaC} °C (${s.heatDeltaC === 0 ? "0 kWh added" : "active stress test"}). Adjust +°C in Overview or Scenario Planner.`
             : /carbon|co2|emission/i.test(q)
               ? r.co2 === null
                 ? `Grid emission factor is unset for ${d.title}. Select a sourced national factor or enter a manual factor.`

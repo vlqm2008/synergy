@@ -342,6 +342,17 @@ h2 {
   line-height: 0.94;
   letter-spacing: -0.072em;
 }
+.hero-copy {
+  max-width: min(820px, 84%);
+}
+.hero h1 {
+  font-size: clamp(2.45rem, 4.3vw, 3.85rem);
+  line-height: 1.15;
+}
+.hero-inner {
+  min-height: clamp(440px, 60svh, 580px);
+  padding-block: clamp(32px, 5vw, 64px) 48px;
+}
 .hero h1 em {
   font-style: normal;
   background: linear-gradient(92deg, var(--lc-cyan) 0%, var(--lc-energy) 75%);
@@ -2120,6 +2131,17 @@ button.chart-slot.is-month .bar {
   background:
     linear-gradient(90deg, rgba(6, 53, 42, 0.92) 0%, rgba(6, 53, 42, 0.72) 48%, rgba(6, 53, 42, 0.28) 100%),
     linear-gradient(0deg, rgba(6, 53, 42, 0.95) 0%, rgba(6, 53, 42, 0.14) 38%, rgba(6, 53, 42, 0.48) 100%);
+}
+.hero-copy {
+  max-width: min(820px, 84%);
+}
+.hero h1 {
+  font-size: clamp(2.45rem, 4.3vw, 3.85rem);
+  line-height: 1.15;
+}
+.hero-inner {
+  min-height: clamp(440px, 60svh, 580px);
+  padding-block: clamp(32px, 5vw, 64px) 48px;
 }
 .hero h1 em {
   color: #d3f8e6;
