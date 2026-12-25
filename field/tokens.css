@@ -81,7 +81,7 @@
   --lc-amber-bg: var(--p-amber-soft);
 
   /* --- Layer 3: Typography, Layout & Motion --- */
-  --lc-font-display: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  --lc-font-display: "Recoleta", "Fraunces", Georgia, "Times New Roman", serif;
   --lc-font-sans: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
   --lc-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 
