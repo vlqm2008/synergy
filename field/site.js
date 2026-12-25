@@ -189,8 +189,6 @@ function showCampusPhotos() {
         <p>${photo.status}</p>
         <div class="field-place-links">
           <a class="button button-paper button-sm" data-lab-campus="${key}" href="#lab">Test ${photo.name}</a>
-          <a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a>
-          ${photo.licenseUrl ? `<a href="${photo.licenseUrl}">${photo.license}</a>` : ""}
         </div>
       </div>
     </article>`
@@ -237,7 +235,7 @@ function setCampus(id) {
   const profile = modelProfiles[id];
   if (profile) {
     $("#model-name").textContent = profile.name;
-    $("#model-reference").textContent = `${profile.detail} Scenario layers use campus-level data.`;
+    if ($("#model-reference")) $("#model-reference").textContent = `${profile.detail} Scenario layers use campus-level data.`;
     $("#model-sources")?.replaceChildren(
       ...profile.sources.map(([label, url]) => {
         const link = document.createElement("a");
