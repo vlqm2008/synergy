@@ -1,1 +1,573 @@
-{"998296400":{"name":"Khu K"},"998376342":{"name":"Khu ngồi"},"998376350":{"name":"Hội trường K"},"998387215":{"name":"Khu E"},"998387222":{"name":"Phòng Dịch Vụ"},"998387237":{"name":"khu C"},"1044449881":{"name":"Khu D"},"1044449884":{"name":"Tòa nhà hành chính"},"1044449886":{"name":"eSTI"},"1044449887":{"name":"Khu A"},"1044449888":{"name":"Khu B"},"1044449889":{"name":"Kí túc xá"},"286070805":{"name":"자연과학대학2호관","name:ko":"자연과학대학2호관"},"286070813":{"name":"체육관","name:ko":"체육관"},"286070815":{"name":"약학대학","name:ko":"약학대학"},"286085048":{"name":"정보통신원","name:ko":"정보통신원"},"286085051":{"name":"사회과학대학","name:ko":"사회과학대학"},"286237890":{"name":"중앙도서관","name:ko":"중앙도서관"},"369681559":{"name":"공동실험실습관","name:ko":"공동실험실습관"},"471297909":{"name":"경상대학 1호관","name:ko":"경상대학 1호관"},"471297922":{"name":"경상대학 2호관","name:ko":"경상대학 2호관"},"471368858":{"name":"해양과학대학 4호관","name:ko":"해양과학대학 4호관"},"471377394":{"name":"공과대학 4호관","name:ko":"공과대학 4호관"},"471377416":{"name":"교양강의동","name:ko":"교양강의동"},"471377417":{"name":"간호대학","name:ko":"간호대학"},"471377419":{"name":"평생교육원","name:ko":"평생교육원"},"471377420":{"name":"공과대학 부설공장","name:ko":"공과대학 부설공장"},"471377421":{"name":"의과대학","name:ko":"의과대학"},"471377422":{"name":"미술관","name:ko":"미술관"},"471377424":{"name":"조소실습관","name:ko":"조소실습관"},"471377425":{"name":"골프아카데미","name:ko":"골프아카데미"},"471377426":{"name":"게스트하우스","name:ko":"게스트하우스"},"471377428":{"name":"법학전문대학원","name:ko":"법학전문대학원"},"471377429":{"name":"외국어교육관","name:ko":"외국어교육관"},"471377430":{"name":"효담교수회관","name:ko":"효담교수회관"},"471490497":{"name":"본관","name:ko":"본관"},"471490807":{"name":"아라뮤즈홀","name:ko":"아라뮤즈홀"},"471697017":{"name":"제주대학교 박물관","name:en":"Jeju National University Museum","name:ko":"제주대학교 박물관"},"471697621":{"name":"학생회관","name:ko":"학생회관"},"482676134":{"name":"사범대학1호관","name:ko":"사범대학1호관"},"741724816":{"name":"인문대학 2호관"},"741724817":{"name":"학생생활관 3호관 A동"},"741724818":{"name":"학생생활관 3호관 B동"},"953543988":{"name":"공과대학 3호관","name:ko":"공과대학 3호관"},"953546128":{"name":"감귤화훼과학기술센터","name:ko":"감귤화훼과학기술센터"},"953546804":{"name":"공과대학 1호관","name:ko":"공과대학 1호관"},"953547034":{"name":"공과대학 2호관","name:ko":"공과대학 2호관"},"953547407":{"name":"해양과학대학 3호관","name:ko":"해양과학대학 3호관"},"953556450":{"name":"인문대학 1호관","name:ko":"인문대학 1호관"},"953558789":{"name":"자연과학대학 1호관","name:ko":"자연과학대학 1호관"},"953564621":{"name":"디지털도서관"},"953564967":{"name":"음악관","name:ko":"음악관"},"953785723":{"name":"학생생활관 4호관 B동","name:ko":"학생생활관 4호관 B동"},"953787363":{"name":"수의과대학","name:ko":"수의과대학"},"953790880":{"name":"학생생활관 5호관","name:ko":"학생생활관 5호관"},"953791993":{"name":"학생생활관 2호관 B동","name:ko":"학생생활관 2호관 B동"},"953792267":{"name":"학생생활관 2호관 A동","name:ko":"학생생활관 2호관 A동"},"953792456":{"name":"인재양성관"},"953800083":{"name":"야외음악당"},"953800279":{"name":"생명자원과학대학","name:ko":"생명자원과학대학"},"953800624":{"name":"친환경농업연구소","name:ko":"친환경농업연구소"},"964178044":{"name":"원자력과학기술연구소","name:ko":"원자력과학기술연구소"},"964178045":{"name":"제주대학교부설동물병원","name:en":"Jeju University Busok Animal Hospital","name:ko":"제주대학교부설동물병원"},"964178047":{"name":"학생생활관 4호관 A동","name:ko":"학생생활관 4호관 A동"},"964178491":{"name":"해양과학대학 1호관","name:ko":"해양과학대학 1호관"},"964179014":{"name":"제주대학교 통번역대학원","name:ko":"제주대학교 통번역대학원"},"964179746":{"name":"학생생활관 6호관 E동","name:ko":"학생생활관 6호관 E동"},"964181122":{"name":"학생생활관 6호관 F동","name:ko":"학생생활관 6호관 F동"},"158474981":{"name":"อาคาร 42","name:en":"Building 42","name:th":"อาคาร 42"},"158474983":{"name":"อาคาร 78 โซน B","name:th":"อาคาร 78 โซน B"},"158474984":{"name":"สำนักวิจัยวิทยาศาสตร์และเทคโนโลยี","name:en":"Science and Technology Research Institute"},"158474985":{"name":"บัณฑิตวิทยาลัยวิศวกรรมศาสตร์นานาชาติสิรินธรไทย-เยอรมัน","name:en":"The Sirindhorn International Thai-German Graduate School of Engineering","name:th":"บัณฑิตวิทยาลัยวิศวกรรมศาสตร์นานาชาติสิรินธรไทย-เยอรมัน"},"158474986":{"name":"อาคาร 22 อเนกประสงค์","name:th":"อาคาร 22 อเนกประสงค์"},"158474987":{"name":"อาคาร 78 โซน A","name:th":"อาคาร 78 โซน A"},"158474989":{"name":"อาคาร 82","name:en":"Building 82","name:th":"อาคาร 82"},"158474992":{"name":"อาคาร 89","name:en":"Building 89","name:th":"อาคาร 89"},"158474996":{"name":"อาคาร 40 ปีมจพ.","name:en":"40th Year Building","name:th":"อาคาร 40 ปีมจพ."},"158474997":{"name":"อาคาร 21 อเนกประสงค์","name:th":"อาคาร 21 อเนกประสงค์"},"158474999":{"name":"คณะสถาปัตยกรรมและการออกแบบ","name:en":"Faculty of Architecture and Design","name:th":"คณะสถาปัตยกรรมและการออกแบบ"},"158475000":{"name":"คณะศิลปศาสตร์ประยุกต์","name:en":"Faculty of Applied Arts","name:th":"คณะศิลปศาสตร์ประยุกต์"},"158475003":{"name":"อาคาร 83","name:en":"Building 83","name:th":"อาคาร 83"},"158475005":{"name":"อาคาร 64","name:en":"Building 64 KMUTNB","name:th":"อาคาร 64"},"158475006":{"name":"สโมสรบุคลากรมจพ.","name:th":"สโมสรบุคลากรมจพ."},"158475007":{"name":"อาคาร 63","name:en":"Building 63","name:th":"อาคาร 63"},"158475010":{"name":"อาคาร 81","name:en":"Building 81","name:th":"อาคาร 81"},"158475013":{"name":"อาคาร 84","name:en":"Building 84","name:th":"อาคาร 84"},"158475014":{"name":"ยิมเนเซี่ยม","name:en":"Gymnasium","name:th":"ยิมเนเซี่ยม"},"158475016":{"name":"อาคาร 44","name:en":"44 Building","name:th":"อาคาร 44"},"158475181":{"name":"อาคารนวมินทรราชินี","name:en":"Navamindra Rajini Building","name:th":"อาคารนวมินทรราชินี"},"985826915":{"name":"โรงเรียนเตรียมวิศวกรรมศาสตร์ไทย-เยอรมัน","name:en":"Thai-German Pre-Engineering School","name:th":"โรงเรียนเตรียมวิศวกรรมศาสตร์ไทย-เยอรมัน"},"985826916":{"name":"หอพักนักศึกษาชายมจพ.","name:en":"KMUTNB Men's Dormitory","name:th":"หอพักนักศึกษาชายมจพ."},"985826917":{"name":"หอพักนักศึกษาหญิงมจพ.","name:en":"KMUTNB Women's Dormitory","name:th":"หอพักนักศึกษาหญิงมจพ."},"986168002":{"name":"คณะพัฒนาธุรกิจและอุตสาหกรรม","name:en":"Faculty of Business and Industrial Development","name:th":"คณะพัฒนาธุรกิจและอุตสาหกรรม"},"986168003":{"name":"สำนักพัฒนาเทคนิคศึกษา","name:en":"Institute for Technology Education Development","name:th":"สำนักพัฒนาเทคนิคศึกษา"},"986219906":{"name":"อาคาร 85","name:en":"Building 85","name:th":"อาคาร 85"},"986219908":{"name":"อาคาร 65","name:en":"Building 65","name:th":"อาคาร 65"},"986219909":{"name":"อาคาร 66","name:en":"66 KMUTNB","name:th":"ตึก66 มจพ"},"986219910":{"name":"อาคาร 67","name:en":"67 KMUTNB","name:th":"ตึก67 มจพ"},"986219911":{"name":"อาคาร 68","name:en":"68 KMUTNB","name:th":"ตึก68 มจพ"},"986219912":{"name":"อาคาร 69","name:en":"69 KMUTNB","name:th":"ตึก69 มจพ"},"986219913":{"name":"สถาบันนวัตกรรมเทคโนโลยีไทย-ฝรั่งเศษ","name:en":"Thai-French Innovation Institute"},"986219914":{"name":"อาคาร 75"},"986219917":{"name":"โรงอาหาร"},"986219919":{"name":"อาคาร 88","name:en":"Building 88","name:th":"อาคาร 88"},"986219920":{"name":"อาคาร 86","name:en":"Building 86","name:th":"อาคาร 86"},"1338567120":{"name":"อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา","name:th":"อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา"},"1561314830":{"name:en":"Document Storage Building"}}
+{
+  "998296400": {
+    "name": "Khu K",
+    "building": "yes",
+    "building:levels": "5"
+  },
+  "998376342": {
+    "name": "Khu ngồi",
+    "building": "grandstand",
+    "building:levels": "2"
+  },
+  "998376350": {
+    "name": "Hội trường K",
+    "building": "yes",
+    "building:levels": "2"
+  },
+  "998387215": {
+    "name": "Khu E",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "998387222": {
+    "name": "Phòng Dịch Vụ",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "998387237": {
+    "name": "khu C",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449881": {
+    "name": "Khu D",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449884": {
+    "name": "Tòa nhà hành chính",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449886": {
+    "name": "eSTI",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449887": {
+    "name": "Khu A",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449888": {
+    "name": "Khu B",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "1044449889": {
+    "name": "Kí túc xá",
+    "building": "dormitory",
+    "building:levels": "5"
+  },
+  "286070805": {
+    "name": "자연과학대학2호관",
+    "name:ko": "자연과학대학2호관",
+    "building": "university"
+  },
+  "286070813": {
+    "name": "체육관",
+    "name:ko": "체육관",
+    "building": "yes"
+  },
+  "286070815": {
+    "name": "약학대학",
+    "name:ko": "약학대학",
+    "building": "university"
+  },
+  "286085048": {
+    "name": "정보통신원",
+    "name:ko": "정보통신원",
+    "building": "university"
+  },
+  "286085051": {
+    "name": "사회과학대학",
+    "name:ko": "사회과학대학",
+    "building": "university"
+  },
+  "286237890": {
+    "name": "중앙도서관",
+    "name:ko": "중앙도서관",
+    "building": "yes"
+  },
+  "369681559": {
+    "name": "공동실험실습관",
+    "name:ko": "공동실험실습관",
+    "building": "university"
+  },
+  "471297909": {
+    "name": "경상대학 1호관",
+    "name:ko": "경상대학 1호관",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "471297922": {
+    "name": "경상대학 2호관",
+    "name:ko": "경상대학 2호관",
+    "building": "university",
+    "building:levels": "3"
+  },
+  "471368858": {
+    "name": "해양과학대학 4호관",
+    "name:ko": "해양과학대학 4호관",
+    "building": "university"
+  },
+  "471377394": {
+    "name": "공과대학 4호관",
+    "name:ko": "공과대학 4호관",
+    "building": "university"
+  },
+  "471377416": {
+    "name": "교양강의동",
+    "name:ko": "교양강의동",
+    "building": "university"
+  },
+  "471377417": {
+    "name": "간호대학",
+    "name:ko": "간호대학",
+    "building": "university"
+  },
+  "471377419": {
+    "name": "평생교육원",
+    "name:ko": "평생교육원",
+    "building": "university"
+  },
+  "471377420": {
+    "name": "공과대학 부설공장",
+    "name:ko": "공과대학 부설공장",
+    "building": "university"
+  },
+  "471377421": {
+    "name": "의과대학",
+    "name:ko": "의과대학",
+    "building": "university"
+  },
+  "471377422": {
+    "name": "미술관",
+    "name:ko": "미술관",
+    "building": "university"
+  },
+  "471377424": {
+    "name": "조소실습관",
+    "name:ko": "조소실습관",
+    "building": "university"
+  },
+  "471377425": {
+    "name": "골프아카데미",
+    "name:ko": "골프아카데미",
+    "building": "university"
+  },
+  "471377426": {
+    "name": "게스트하우스",
+    "name:ko": "게스트하우스",
+    "building": "university"
+  },
+  "471377428": {
+    "name": "법학전문대학원",
+    "name:ko": "법학전문대학원",
+    "building": "university"
+  },
+  "471377429": {
+    "name": "외국어교육관",
+    "name:ko": "외국어교육관",
+    "building": "university"
+  },
+  "471377430": {
+    "name": "효담교수회관",
+    "name:ko": "효담교수회관",
+    "building": "university"
+  },
+  "471490497": {
+    "name": "본관",
+    "name:ko": "본관",
+    "building": "school"
+  },
+  "471490807": {
+    "name": "아라뮤즈홀",
+    "name:ko": "아라뮤즈홀",
+    "building": "university"
+  },
+  "471697017": {
+    "name": "제주대학교 박물관",
+    "name:en": "Jeju National University Museum",
+    "name:ko": "제주대학교 박물관",
+    "building": "yes"
+  },
+  "471697621": {
+    "name": "학생회관",
+    "name:ko": "학생회관",
+    "building": "yes",
+    "building:levels": "3"
+  },
+  "482676134": {
+    "name": "사범대학1호관",
+    "name:ko": "사범대학1호관",
+    "building": "university"
+  },
+  "741724816": {
+    "name": "인문대학 2호관",
+    "building": "university"
+  },
+  "741724817": {
+    "name": "학생생활관 3호관 A동",
+    "building": "dormitory",
+    "building:levels": "4"
+  },
+  "741724818": {
+    "name": "학생생활관 3호관 B동",
+    "building": "dormitory",
+    "building:levels": "3"
+  },
+  "953543988": {
+    "name": "공과대학 3호관",
+    "name:ko": "공과대학 3호관",
+    "building": "university"
+  },
+  "953546128": {
+    "name": "감귤화훼과학기술센터",
+    "name:ko": "감귤화훼과학기술센터",
+    "building": "university"
+  },
+  "953546804": {
+    "name": "공과대학 1호관",
+    "name:ko": "공과대학 1호관",
+    "building": "university"
+  },
+  "953547034": {
+    "name": "공과대학 2호관",
+    "name:ko": "공과대학 2호관",
+    "building": "university"
+  },
+  "953547407": {
+    "name": "해양과학대학 3호관",
+    "name:ko": "해양과학대학 3호관",
+    "building": "university"
+  },
+  "953556450": {
+    "name": "인문대학 1호관",
+    "name:ko": "인문대학 1호관",
+    "building": "university"
+  },
+  "953558789": {
+    "name": "자연과학대학 1호관",
+    "name:ko": "자연과학대학 1호관",
+    "building": "university"
+  },
+  "953564621": {
+    "name": "디지털도서관",
+    "building": "yes"
+  },
+  "953564967": {
+    "name": "음악관",
+    "name:ko": "음악관",
+    "building": "university"
+  },
+  "953785723": {
+    "name": "학생생활관 4호관 B동",
+    "name:ko": "학생생활관 4호관 B동",
+    "building": "dormitory"
+  },
+  "953787363": {
+    "name": "수의과대학",
+    "name:ko": "수의과대학",
+    "building": "university"
+  },
+  "953790880": {
+    "name": "학생생활관 5호관",
+    "name:ko": "학생생활관 5호관",
+    "building": "dormitory"
+  },
+  "953791993": {
+    "name": "학생생활관 2호관 B동",
+    "name:ko": "학생생활관 2호관 B동",
+    "building": "dormitory"
+  },
+  "953792267": {
+    "name": "학생생활관 2호관 A동",
+    "name:ko": "학생생활관 2호관 A동",
+    "building": "dormitory"
+  },
+  "953792456": {
+    "name": "인재양성관",
+    "building": "dormitory"
+  },
+  "953800083": {
+    "name": "야외음악당",
+    "building": "yes"
+  },
+  "953800279": {
+    "name": "생명자원과학대학",
+    "name:ko": "생명자원과학대학",
+    "building": "university"
+  },
+  "953800624": {
+    "name": "친환경농업연구소",
+    "name:ko": "친환경농업연구소",
+    "building": "university"
+  },
+  "964178044": {
+    "name": "원자력과학기술연구소",
+    "name:ko": "원자력과학기술연구소",
+    "building": "yes"
+  },
+  "964178045": {
+    "name": "제주대학교부설동물병원",
+    "name:en": "Jeju University Busok Animal Hospital",
+    "name:ko": "제주대학교부설동물병원",
+    "building": "yes"
+  },
+  "964178047": {
+    "name": "학생생활관 4호관 A동",
+    "name:ko": "학생생활관 4호관 A동",
+    "building": "dormitory"
+  },
+  "964178491": {
+    "name": "해양과학대학 1호관",
+    "name:ko": "해양과학대학 1호관",
+    "building": "university"
+  },
+  "964179014": {
+    "name": "제주대학교 통번역대학원",
+    "name:ko": "제주대학교 통번역대학원",
+    "building": "university"
+  },
+  "964179746": {
+    "name": "학생생활관 6호관 E동",
+    "name:ko": "학생생활관 6호관 E동",
+    "building": "dormitory"
+  },
+  "964181122": {
+    "name": "학생생활관 6호관 F동",
+    "name:ko": "학생생활관 6호관 F동",
+    "building": "dormitory"
+  },
+  "158474981": {
+    "name": "อาคาร 42",
+    "name:en": "Building 42",
+    "name:th": "อาคาร 42",
+    "building": "university"
+  },
+  "158474983": {
+    "name": "อาคาร 78 โซน B",
+    "name:th": "อาคาร 78 โซน B",
+    "building": "university",
+    "building:levels": "9"
+  },
+  "158474984": {
+    "name": "สำนักวิจัยวิทยาศาสตร์และเทคโนโลยี",
+    "name:en": "Science and Technology Research Institute",
+    "building": "university"
+  },
+  "158474985": {
+    "name": "บัณฑิตวิทยาลัยวิศวกรรมศาสตร์นานาชาติสิรินธรไทย-เยอรมัน",
+    "name:en": "The Sirindhorn International Thai-German Graduate School of Engineering",
+    "name:th": "บัณฑิตวิทยาลัยวิศวกรรมศาสตร์นานาชาติสิรินธรไทย-เยอรมัน",
+    "building": "university"
+  },
+  "158474986": {
+    "name": "อาคาร 22 อเนกประสงค์",
+    "name:th": "อาคาร 22 อเนกประสงค์",
+    "building": "university"
+  },
+  "158474987": {
+    "name": "อาคาร 78 โซน A",
+    "name:th": "อาคาร 78 โซน A",
+    "building": "university",
+    "building:levels": "12"
+  },
+  "158474989": {
+    "name": "อาคาร 82",
+    "name:en": "Building 82",
+    "name:th": "อาคาร 82",
+    "building": "university",
+    "building:levels": "4"
+  },
+  "158474992": {
+    "name": "อาคาร 89",
+    "name:en": "Building 89",
+    "name:th": "อาคาร 89",
+    "building": "university",
+    "building:levels": "11"
+  },
+  "158474996": {
+    "name": "อาคาร 40 ปีมจพ.",
+    "name:en": "40th Year Building",
+    "name:th": "อาคาร 40 ปีมจพ.",
+    "building": "university",
+    "building:levels": "11"
+  },
+  "158474997": {
+    "name": "อาคาร 21 อเนกประสงค์",
+    "name:th": "อาคาร 21 อเนกประสงค์",
+    "building": "university"
+  },
+  "158474999": {
+    "name": "คณะสถาปัตยกรรมและการออกแบบ",
+    "name:en": "Faculty of Architecture and Design",
+    "name:th": "คณะสถาปัตยกรรมและการออกแบบ",
+    "building": "university"
+  },
+  "158475000": {
+    "name": "คณะศิลปศาสตร์ประยุกต์",
+    "name:en": "Faculty of Applied Arts",
+    "name:th": "คณะศิลปศาสตร์ประยุกต์",
+    "building": "university"
+  },
+  "158475003": {
+    "name": "อาคาร 83",
+    "name:en": "Building 83",
+    "name:th": "อาคาร 83",
+    "building": "university",
+    "building:levels": "4"
+  },
+  "158475005": {
+    "name": "อาคาร 64",
+    "name:en": "Building 64 KMUTNB",
+    "name:th": "อาคาร 64",
+    "building": "university"
+  },
+  "158475006": {
+    "name": "สโมสรบุคลากรมจพ.",
+    "name:th": "สโมสรบุคลากรมจพ.",
+    "building": "university"
+  },
+  "158475007": {
+    "name": "อาคาร 63",
+    "name:en": "Building 63",
+    "name:th": "อาคาร 63",
+    "building": "university"
+  },
+  "158475010": {
+    "name": "อาคาร 81",
+    "name:en": "Building 81",
+    "name:th": "อาคาร 81",
+    "building": "university",
+    "building:levels": "6"
+  },
+  "158475013": {
+    "name": "อาคาร 84",
+    "name:en": "Building 84",
+    "name:th": "อาคาร 84",
+    "building": "university",
+    "building:levels": "4"
+  },
+  "158475014": {
+    "name": "ยิมเนเซี่ยม",
+    "name:en": "Gymnasium",
+    "name:th": "ยิมเนเซี่ยม",
+    "building": "yes"
+  },
+  "158475016": {
+    "name": "อาคาร 44",
+    "name:en": "44 Building",
+    "name:th": "อาคาร 44",
+    "building": "university"
+  },
+  "158475181": {
+    "name": "อาคารนวมินทรราชินี",
+    "name:en": "Navamindra Rajini Building",
+    "name:th": "อาคารนวมินทรราชินี",
+    "building": "university"
+  },
+  "985826915": {
+    "name": "โรงเรียนเตรียมวิศวกรรมศาสตร์ไทย-เยอรมัน",
+    "name:en": "Thai-German Pre-Engineering School",
+    "name:th": "โรงเรียนเตรียมวิศวกรรมศาสตร์ไทย-เยอรมัน",
+    "building": "school"
+  },
+  "985826916": {
+    "name": "หอพักนักศึกษาชายมจพ.",
+    "name:en": "KMUTNB Men's Dormitory",
+    "name:th": "หอพักนักศึกษาชายมจพ.",
+    "building": "dormitory"
+  },
+  "985826917": {
+    "name": "หอพักนักศึกษาหญิงมจพ.",
+    "name:en": "KMUTNB Women's Dormitory",
+    "name:th": "หอพักนักศึกษาหญิงมจพ.",
+    "building": "dormitory"
+  },
+  "986168002": {
+    "name": "คณะพัฒนาธุรกิจและอุตสาหกรรม",
+    "name:en": "Faculty of Business and Industrial Development",
+    "name:th": "คณะพัฒนาธุรกิจและอุตสาหกรรม",
+    "building": "university"
+  },
+  "986168003": {
+    "name": "สำนักพัฒนาเทคนิคศึกษา",
+    "name:en": "Institute for Technology Education Development",
+    "name:th": "สำนักพัฒนาเทคนิคศึกษา",
+    "building": "university"
+  },
+  "986219906": {
+    "name": "อาคาร 85",
+    "name:en": "Building 85",
+    "name:th": "อาคาร 85",
+    "building": "university",
+    "building:levels": "4"
+  },
+  "986219908": {
+    "name": "อาคาร 65",
+    "name:en": "Building 65",
+    "name:th": "อาคาร 65",
+    "building": "university"
+  },
+  "986219909": {
+    "name": "อาคาร 66",
+    "name:en": "66 KMUTNB",
+    "name:th": "ตึก66 มจพ",
+    "building": "university"
+  },
+  "986219910": {
+    "name": "อาคาร 67",
+    "name:en": "67 KMUTNB",
+    "name:th": "ตึก67 มจพ",
+    "building": "university"
+  },
+  "986219911": {
+    "name": "อาคาร 68",
+    "name:en": "68 KMUTNB",
+    "name:th": "ตึก68 มจพ",
+    "building": "university"
+  },
+  "986219912": {
+    "name": "อาคาร 69",
+    "name:en": "69 KMUTNB",
+    "name:th": "ตึก69 มจพ",
+    "building": "university"
+  },
+  "986219913": {
+    "name": "สถาบันนวัตกรรมเทคโนโลยีไทย-ฝรั่งเศษ",
+    "name:en": "Thai-French Innovation Institute",
+    "building": "university"
+  },
+  "986219914": {
+    "name": "อาคาร 75",
+    "building": "university",
+    "building:levels": "15"
+  },
+  "986219917": {
+    "name": "โรงอาหาร",
+    "building": "yes"
+  },
+  "986219919": {
+    "name": "อาคาร 88",
+    "name:en": "Building 88",
+    "name:th": "อาคาร 88",
+    "building": "university"
+  },
+  "986219920": {
+    "name": "อาคาร 86",
+    "name:en": "Building 86",
+    "name:th": "อาคาร 86",
+    "building": "university"
+  },
+  "1338567120": {
+    "name": "อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา",
+    "name:th": "อาคารปฏิบัติการด้านวิทยาศาสตร์การกีฬา",
+    "building": "university"
+  },
+  "1561314830": {
+    "name:en": "Document Storage Building",
+    "building": "university"
+  }
+}

@@ -98,7 +98,15 @@ async function loadRoofReferences() {
       if (Object.hasOwn(counts, p.site)) counts[p.site]++;
       const extra = names[String(p.osm_way)] || {};
       p._names = extra;
-      p._displayName = p.label || extra["name:en"] || extra.name || "";
+      p._displayName =
+        p.label ||
+        extra["name:en"] ||
+        extra["name:vi"] ||
+        extra.name ||
+        extra.official_name ||
+        extra.short_name ||
+        extra.ref ||
+        "";
     }
     // Give unnamed buildings clean, readable sequential labels per campus (largest first)
     for (const site of Object.keys(counts)) {
