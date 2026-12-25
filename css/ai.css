@@ -24,7 +24,7 @@
   background: #101e19d9;
   border: 1px solid #fff;
   border-radius: 50%;
-  font: 700 18px/1 system-ui, sans-serif;
+  font: 700 18px/1 var(--lc-font-sans);
   pointer-events: none;
   z-index: 403;
 }
@@ -40,7 +40,7 @@
   color: #ffffff;
   background: rgba(15, 23, 42, 0.84);
   text-align: center;
-  font: 600 11px/20px Inter, sans-serif;
+  font: 600 11px/20px var(--lc-font-sans);
   border-radius: 4px;
   padding: 0 4px;
 }

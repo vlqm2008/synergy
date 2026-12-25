@@ -163,7 +163,7 @@
   display: block;
 }
 .ts-chart text {
-  font: 11px Inter, sans-serif;
+  font: 11px var(--lc-font-sans);
   fill: var(--muted);
 }
 .ts-tooltip {
