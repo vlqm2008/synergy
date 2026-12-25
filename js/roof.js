@@ -571,7 +571,7 @@ function outline() {
       (m
         ? `${fmt(m, 1)} m² gross → ${invalidAllowances ? "Check allowances" : fmt(netArea(m), 0) + " m² usable PV"} (${draftProvenance})`
         : draft.length < 3
-          ? "Click ≥3 roof corners or run Detect roof"
+          ? "Click ≥3 roof corners or Edit OSM outline"
           : `Invalid polygon: ${planar?.reason || "Self-intersecting edges"}`);
     if (m > 142857) {
       $("#trace").textContent = "Select a single building roof under 142,857 m².";

@@ -16,10 +16,12 @@
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./field/tokens.css?v=11">
   <link rel="stylesheet" href="./field/site.css?v=22">
+  <link rel="stylesheet" href="./css/auth-flow.css?v=1">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=4"></script>
-  <script type="module" src="./field/site.js?v=16"></script>
+  <script defer src="./js/auth-flow.js?v=2"></script>
+  <script type="module" src="./field/site.js?v=17"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -551,6 +553,7 @@
               <div><dt>On-site verification step</dt><dd id="note-verify">Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps.</dd></div>
             </dl>
             <div class="note-actions">
+              <button type="button" class="button button-cyan" data-save-draft-auth>Save draft and Sign in</button>
               <button type="button" id="download" class="button button-dark">Download decision note (.txt)</button>
               <a class="button button-paper" data-workspace-report href="./workspace.html#report?campus=vku">A4 Report and Print PDF →</a>
             </div>

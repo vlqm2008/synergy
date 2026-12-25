@@ -274,7 +274,8 @@ function setCampus(id) {
   const peakIdx = campus.load.indexOf(maxVal);
   const avgMonthly = totalKwh / Math.max(1, campus.load.length);
   const peakPct = ((maxVal - avgMonthly) / Math.max(1, avgMonthly)) * 100;
-  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = `Anomaly Check · ${campus.name} ${campus.year}`;
+  const campusLabel = (campus.short || campus.id || "").toUpperCase();
+  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = `Anomaly Check · ${campusLabel} ${campus.year}`;
   if ($("#anomaly-flag")) {
     $("#anomaly-flag").textContent = `${fullMonths[peakIdx]} ${campus.year} peak: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% vs avg)`;
   }
@@ -282,7 +283,7 @@ function setCampus(id) {
     $("#anomaly-action").innerHTML =
       campus.id === "vku"
         ? `Suggested inspection: Check peak cooling schedules, AC setpoints, and midday loads before approving capital upgrades. Hourly anomaly detection is also demonstrated on <strong>CU-BEMS (Thailand)</strong> benchmark data in Workspace.`
-        : `Suggested inspection: Compare ${fullMonths[peakIdx]} operating hours, occupancy, and cooling loads against the ${campus.name} monthly average (${number.format(Math.round(avgMonthly))} kWh/mo). Hourly interval anomaly method is demonstrated on <strong>CU-BEMS (Thailand)</strong> in Workspace.`;
+        : `Suggested inspection: Compare ${fullMonths[peakIdx]} operating hours, occupancy, and cooling loads against the ${campusLabel} monthly average (${number.format(Math.round(avgMonthly))} kWh/mo). Hourly interval anomaly method is demonstrated on <strong>CU-BEMS (Thailand)</strong> in Workspace.`;
   }
   const fcVal = metadata.computeForecast(campus);
 
