@@ -37,3 +37,4 @@ const campusVisuals = Object.freeze({
     "changes": "Resized, converted to WebP and displayed with a responsive crop"
   }
 });
+globalThis.campusVisuals = campusVisuals;

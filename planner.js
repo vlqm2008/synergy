@@ -253,26 +253,39 @@ function showPlanner() {
     fc = forecastNextMonth(d);
 
   $("#page").classList.add("v2");
+  const actionSlot = $("#bar .bar-actions-slot") || $("#bar .right");
   if (page === "home" && !workspaceDetail) {
-    $("#bar .right").innerHTML = '<a class="btn" href="#choose">Change campus</a>';
-    $("#page").innerHTML = renderWorkspaceStart(d, r);
+    actionSlot.innerHTML = `<a class="btn" href="#choose">Switch campus</a><a class="btn solid" href="#audit?campus=${active}">Next: Energy Audit ${I("arrow-right")}</a>`;
+    $("#page").innerHTML = renderWorkspaceStart(d, s, r, fit, fc);
     return;
   }
-  const guidedView = {audit:decisionAudit, plan:decisionPlan, report:decisionReport}[page];
+  const guidedView = { audit: decisionAudit, plan: decisionPlan, report: decisionReport }[page];
   if (guidedView && !decisionDetail) {
-    $("#bar .right").innerHTML = '<a class="btn" href="#choose">Change campus</a>';
+    actionSlot.innerHTML =
+      page === "report"
+        ? `<a class="btn" href="#choose">Switch campus</a><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>`
+        : `<a class="btn" href="#choose">Switch campus</a><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = guidedView(d, s, r, fit, fc);
-    if (page === "plan") bindDecisionPlan(d,s,r);
+    if (page === "plan") bindDecisionPlan(d, s, r);
     return;
   }
-  $("#bar .right").innerHTML = `
+  actionSlot.innerHTML = `
     <button type="button" onclick="exportPlan()">${I("download")} Export CSV</button>
     ${
       page === "report"
-        ? `<button type="button" class="solid" onclick="window.print()">Print / Save PDF</button>`
+        ? `<button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>`
         : `<button type="button" class="solid" onclick="billDialog()">${I("upload")} Add bills</button>`
     }
   `;
+
+  const nextByPage = {
+    home: ["#audit", "Energy Audit"],
+    audit: ["#plan", "Compare Actions"],
+    plan: ["#report", "Decision Report"],
+    report: ["#solar", "Solar Map (114)"],
+    solar: ["#plan", "Compare Actions"],
+    agent: ["#report", "Decision Report"]
+  }[page] || ["", ""];
 
   const viewHtml = {
     home: homeUI,
@@ -283,7 +296,12 @@ function showPlanner() {
     agent: agentUI,
   }[page](d, s, r, fit, fc);
 
+  const unifiedTop = typeof renderUnifiedShellHeader === "function"
+    ? renderUnifiedShellHeader(d, fc, page, nextByPage[0], nextByPage[1])
+    : "";
+
   $("#page").innerHTML = `
+    ${unifiedTop}
     ${renderContextHeader(d, s, r, fc, fit)}
     ${viewHtml}
     <details class="appendix no-print" style="margin-top:16px">
@@ -301,33 +319,57 @@ function showPlanner() {
   }
 }
 
-function renderWorkspaceStart(d, r) {
+function renderWorkspaceStart(d, s, r, fit, fc) {
+  const totalDays = _sum(d.days.slice(0, d.load.length)) || 1;
+  const dailyAvg = r.base / totalDays;
+  const shellBar = typeof renderUnifiedShellHeader === "function"
+    ? renderUnifiedShellHeader(d, fc, "home", "#audit", "Energy Audit")
+    : "";
   return `
+    ${shellBar}
     <header class="ws-heading suite-ws-head"><div>
-      <div class="ws-context">${statusBadgeHtml(d)} <span>${period(d)}</span></div>
-      <h1>${d.title} energy overview</h1>
+      <div class="ws-context">${statusBadgeHtml(d)} ${typeof wapePillHtml === "function" ? wapePillHtml(fc) : ""} <span class="tabular">${period(d)}</span></div>
+      <h1>${d.title} · Living Campus Overview</h1>
       <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
       </div>${campusMedia(active)}
     </header>
     <div class="ws-grid">
-      <section class="ws-card ws-period-card" aria-labelledby="ws-period-title">
-        <h2 id="ws-period-title">Reporting snapshot</h2>
+      <section class="ws-card ws-period-card tabular" aria-labelledby="ws-period-title">
+        <h2 id="ws-period-title">Metered &amp; Forecast Snapshot</h2>
         <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
-        <p>${d.isSynthetic ? "Modeled electricity" : "Electricity recorded"} for ${period(d)}</p>
-        <p class="ws-coverage"><strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} available</p>
+        <p>${d.isSynthetic ? "Simulated electricity load" : "Observed electricity"} across <strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} (${fmt(dailyAvg, 0)} kWh/day avg · Peak: <strong>${months[fit.peak]}</strong> at ${fmt(fit.daily[fit.peak], 0)} kWh/day)</p>
+        <p class="ws-coverage">Next-month forecast (${fc.nextMonthLabel}): <strong>${fmt(fc.forecastKwh, 0)} kWh</strong> · ${fc.selectedWapePct == null ? "Naive baseline" : `${fmt(fc.selectedWapePct, 1)}% WAPE (${fc.sampleCount} test mo)`}</p>
       </section>
       <section class="ws-card ws-next" aria-labelledby="ws-next">
-        <h2 id="ws-next">Review monthly use</h2>
-        <p>Find the peak month and check the forecast against its baseline in Energy Audit.</p>
-        <a class="btn solid" href="#audit">Open energy audit ${I("arrow-right")}</a>
+        <p class="sp-label" style="margin-bottom:6px">Step 2 of 4 · Recommended Next Action</p>
+        <h2 id="ws-next">Inspect monthly curve &amp; forecast error</h2>
+        <p>Review monthly consumption bars, unrecorded gaps, and chronological WAPE backtest scores in Energy Audit before comparing interventions.</p>
+        <a class="btn solid" href="#audit?campus=${active}">Open Energy Audit ${I("arrow-right")}</a>
       </section>
     </div>
+    <div class="lc-home-shortcuts">
+      <a class="ws-card lc-shortcut-card" href="#plan?campus=${active}">
+        <span class="sp-label">Step 3 · Interventions</span>
+        <strong>Compare Lighting &amp; Schedule Actions →</strong>
+        <span>Test 100 × (40 − 24) W × 2,000 h = 3,200 kWh or custom facility schedules.</span>
+      </a>
+      <a class="ws-card lc-shortcut-card" href="#solar?campus=${active}">
+        <span class="sp-label">Spatial Lab · 114 OSM Roofs</span>
+        <strong>Solar Map &amp; Roof Validation →</strong>
+        <span>Inspect 114 building outlines, run CV detection, or edit corners manually.</span>
+      </a>
+      <a class="ws-card lc-shortcut-card" href="#agent?campus=${active}">
+        <span class="sp-label">Offline-First · Payload Disclosure</span>
+        <strong>Deterministic &amp; Gemini Advisor →</strong>
+        <span>Run allowlisted calculations locally or opt in with full outbound JSON preview.</span>
+      </a>
+    </div>
     <details class="ws-more">
-      <summary>Data &amp; settings</summary>
-      <div class="controls">
-        <button type="button" onclick="billDialog()">Add bills</button>
-        <button type="button" onclick="openEvidenceDrawer()">Evidence &amp; assumptions</button>
-        <a class="btn" href="#home?view=detail">Forecast &amp; scenario overview</a>
+      <summary>Session data, CSV import &amp; advanced dashboard</summary>
+      <div class="controls" style="margin-top:8px">
+        <button type="button" onclick="billDialog()">${I("upload")} Import / edit session bills</button>
+        <button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>
+        <a class="btn" href="#home?view=detail">Open full KPI &amp; climate stress view</a>
       </div>
     </details>
   `;
@@ -1488,7 +1530,7 @@ function solarUI(d, s, r) {
     <div class="solar-toolbar">
       <div class="bldg-search-wrap">
         <span class="search-ico">${I("scan-line")}</span>
-        <input id="bldgSearch" type="search" aria-label="Search 114 OSM campus buildings by name or way ID" placeholder="Search ${countTxt} by name or way ID…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
+        <input id="bldgSearch" type="search" aria-label="Search 114 OSM campus buildings by name or way ID" placeholder="Search 114 OSM roofs by name or #way ID…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
         <div id="bldgResults" class="bldg-results" hidden></div>
       </div>
       <div class="controls">
@@ -1510,6 +1552,13 @@ function solarUI(d, s, r) {
       </div>
     </div>
 
+    <div class="lc-roof-states" id="roofStateBar" role="status" aria-label="Roof validation workflow state">
+      <span class="lc-roof-step is-on" data-rstate="ref">1 · Reference OSM proxy</span>
+      <span class="lc-roof-step" data-rstate="scan">2 · Detecting CV</span>
+      <span class="lc-roof-step" data-rstate="raw">3 · Raw CV candidate</span>
+      <span class="lc-roof-step" data-rstate="edit">4 · Manual edit</span>
+      <span class="lc-roof-step" data-rstate="applied">5 · Applied (Unverified proxy)</span>
+    </div>
     <div class="solar-workspace" onclick="if(!event.target.closest('.bldg-search-wrap')&&$('#bldgResults'))$('#bldgResults').hidden=true">
       <article class="panel map-card">
         <div class="line" style="margin-bottom:6px">
@@ -1536,9 +1585,10 @@ function solarUI(d, s, r) {
             </div>
             <div class="controls map-actions-mobile" style="margin-top:10px">
               <button type="button" onclick="editRoofAtCenter()" id="appendRoofCorner" disabled>Add corner at cross</button>
-              <button type="button" onclick="draft.pop();getLabRecord().editedPoints=draft.slice();outline()">Undo corner</button>
-              <button type="button" onclick="draft=[];getLabRecord().editedPoints=[];outline()">Clear draft</button>
-              <button type="button" onclick="targetRoof(mapInstance)">Default target</button>
+              <button type="button" onclick="draft.pop();draftProvenance='Manual corner undo';getLabRecord().editedPoints=draft.slice();getLabRecord().draftProvenance=draftProvenance;outline()">Undo corner</button>
+              <button type="button" onclick="resetDraftToRawCv()">Reset to raw CV</button>
+              <button type="button" onclick="draft=[];draftProvenance='Cleared';getLabRecord().editedPoints=[];outline()">Clear / Manual trace</button>
+              <button type="button" onclick="adoptOsmFootprintAsDraft()">Edit OSM proxy</button>
               <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm &amp; apply usable area</button>
             </div>
             <p id="roof-map-keys" class="roof-map-keys">Focus the map and use the arrow keys to pan, or + and − to zoom. The center cross marks the target for detection and manual corners.</p>

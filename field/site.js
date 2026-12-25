@@ -1,316 +1,943 @@
 import { campusRecords } from "./campus-data.js";
 import { modelProfiles } from "./model-profiles.js";
 
-const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
-const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
-const carbon = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
-const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fullMonths = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+const intFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const carbon = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+
+const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fullMonths = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+// Audited dataset boundaries & forecast backtest metadata (exact match with energy.js & README)
 const notes = {
   vku: {
     badge: "Reported campus totals",
-    scope: "All-campus electricity for VKU in Da Nang. The records support month-to-month comparison across the institution.",
-    limit: "The meter boundary covers the whole institution. A room-level saving needs its own measurement."
+    shortBadge: "Reported 2024",
+    kind: "reported",
+    wapeText: "15.2% WAPE · 10 test mo",
+    fcMethod: "Last-month repeat · 15.23% WAPE across 10 chronological test months",
+    fcNextLabel: "Jan 2025",
+    computeForecast: (d) => d.load[d.load.length - 1],
+    scope: "All-campus electricity for VKU in Da Nang (2024). Supports month-to-month comparison across the institution.",
+    limit: "The meter boundary covers the whole institution. A room-level saving needs its own pilot circuit measurement."
   },
   jnu: {
-    badge: "Reported · partial year",
-    scope: "Ara Lot 1 readings from Jeju. One lot ID appears with two street addresses.",
-    limit: "Sep–Dec are unrecorded. Confirm the meter boundary across the two addresses before using these totals."
+    badge: "Reported · Partial (8 mo)",
+    shortBadge: "Partial · 8 mo",
+    kind: "partial",
+    wapeText: "8.7% WAPE · 6 test mo",
+    fcMethod: "Expanding daily mean · 8.69% WAPE across 6 chronological test months",
+    fcNextLabel: "Sep 2026",
+    computeForecast: (d) => {
+      const totalLoad = d.load.reduce((a, b) => a + b, 0);
+      const totalDays = d.days.slice(0, d.load.length).reduce((a, b) => a + b, 0);
+      return Math.round((totalLoad / totalDays) * 30); // Sep has 30 days
+    },
+    scope: "Ara Lot 1 readings from Jeju (Jan–Aug 2026). One lot ID appears with two street addresses.",
+    limit: "Sep–Dec 2026 are unrecorded gaps and are never annualized. Confirm the meter boundary across both addresses."
   },
   kmutnb: {
-    badge: "Simulated load",
-    scope: "Synthetic Bangkok scenario for an academic building, a lab and an office.",
-    limit: "Use this dataset for scenario testing. Collect meter data to assess actual KMUTNB consumption."
+    badge: "Simulated 3-building load",
+    shortBadge: "Simulated 2024",
+    kind: "simulated",
+    wapeText: "19.3% WAPE · 10 test mo",
+    fcMethod: "Last-month repeat · 19.32% WAPE across 10 simulated test months",
+    fcNextLabel: "Jan 2025",
+    computeForecast: (d) => Math.round(d.load[d.load.length - 1]),
+    scope: "Synthetic Bangkok scenario for three buildings (B001 Academic, B002 Lab, B003 Office · 27,000 m²).",
+    limit: "Synthetic dataset for scenario testing only. Collect metered utility records to assess actual KMUTNB consumption."
   }
 };
+
 const modeCopy = {
-  lighting: { name: "Lighting retrofit", layer: "Lighting circuit", prompt: "Swap a group of 40 W lamps for 24 W replacements.",
-    verify: "Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps." },
-  heat: { name: "Hotter month", layer: "Cooling demand", prompt: "Add warming and an assumed cooling sensitivity to one recorded month.",
-    verify: "Pair monthly electricity and temperature records. Check occupancy and cooling schedules before attributing changes to heat." },
-  reuse: { name: "Equipment reuse", layer: "Fixture inventory", prompt: "Allocate 100 existing fixtures across keeping, reuse and recycling.",
-    verify: "Count and tag fixtures. Confirm whether each unit stays in service, is reused elsewhere or is sent for recycling." }
+  lighting: {
+    name: "Lighting retrofit",
+    layer: "Lighting circuit",
+    afterTag: "AFTER · LED Retrofit",
+    prompt: "Replace higher-wattage lamps with efficient LEDs across a verified operating schedule.",
+    verify: "Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps."
+  },
+  heat: {
+    name: "Hotter month",
+    layer: "Cooling demand stress",
+    afterTag: "STRESSED · +Δ°C Month",
+    prompt: "Apply warming (+Δ°C) and an explicit cooling sensitivity to one recorded month.",
+    verify: "Pair monthly electricity and temperature records. Check occupancy and cooling schedules before attributing load shifts to heat."
+  },
+  reuse: {
+    name: "Equipment reuse",
+    layer: "Circular fixture ledger",
+    afterTag: "AFTER · Circular Ledger",
+    prompt: "Allocate 100 existing fixtures across keeping in service, reuse elsewhere, and recycling.",
+    verify: "Count and tag fixtures physically. Confirm whether each unit stays in service, moves to secondary spaces, or ships for recycling."
+  }
 };
-const defaults = { lighting: { count: 100, hours: 2000 }, heat: { delta: 2, sensitivity: 10, month: 3 }, reuse: { keep: 60, elsewhere: 20 } };
-const experiments = Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key, { ...value }]));
+
+const defaults = {
+  lighting: { count: 100, before: 40, after: 24, hours: 2000 },
+  heat: { delta: 2, sensitivity: 45, month: 4 },
+  reuse: { keep: 60, elsewhere: 20 }
+};
+
+const experiments = Object.fromEntries(
+  Object.entries(defaults).map(([key, value]) => [key, { ...value }])
+);
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const getVisuals = () =>
+  typeof campusVisuals !== "undefined" ? campusVisuals : globalThis.campusVisuals;
 let campus = campusRecords[0];
 let mode = "lighting";
-let model;
-let summary;
-let resultTween;
-const workspaceUrl = "./workspace.html#home?campus=";
-const publishedWorkspace = "https://vlqm2008.github.io/synergy/workspace.html#home?campus=";
-function selectHeroScene(key) {
-  const img = $("#hero-image");
-  const mobile = $(".hero-visual source");
-  const credit = $("#hero-credit");
-  const scene = campusVisuals[key];
-  mobile.srcset = scene.mobileAsset || scene.asset;
-  img.src = scene.asset;
-  img.alt = scene.alt;
-  credit.href = scene.source;
-  credit.textContent = [scene.name, scene.credit, scene.license].filter(Boolean).join(" · ");
-  $$("[data-hero-scene]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.heroScene===key)));
-  if (!reduced.matches && globalThis.gsap) gsap.fromTo(img,{opacity:.55},{opacity:1,duration:.36,overwrite:"auto"});
-}
-function showCampusPhotos() {
-  $("#field-places").innerHTML = Object.entries(campusVisuals).map(([key,photo])=>`
-    <article class="field-place">
-      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720">
-        <figcaption>${photo.credit}${photo.date ? ` · <time datetime="${photo.date}">${photo.date}</time>` : ""}</figcaption></figure>
-      <div class="field-place-body"><p class="eyebrow">${photo.location}</p><h3>${photo.name}</h3><p>${photo.status}</p>
-      <div class="field-place-links"><a class="button button-paper" data-lab-campus="${key}" href="#lab">Try this campus</a><a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a>${photo.licenseUrl ? `<a href="${photo.licenseUrl}">${photo.license}</a>` : ""}</div></div>
-    </article>`).join("");
-  $$("[data-lab-campus]").forEach(link=>link.addEventListener("click",()=>setCampus(link.dataset.labCampus)));
-}
+let shiftPct = 50;
+let model = null;
+let summary = null;
+let resultTween = null;
 
 function period(d) {
   return `January–${fullMonths[d.load.length - 1]} ${d.year}`;
 }
 
-function updateMonth(index) {
-  $("#month-readout").textContent = `${monthNames[index]} · ${number.format(campus.load[index])} kWh`;
-  $$("#chart button").forEach(button => {
-    if (+button.dataset.month === index) button.setAttribute("aria-pressed", "true");
-    else button.setAttribute("aria-pressed", "false");
-    button.classList.toggle("is-month", +button.dataset.month === index);
+function buildWorkspaceLinks() {
+  const vLight = experiments.lighting;
+  const planParams = new URLSearchParams({
+    campus: campus.id,
+    from: "lab",
+    mode,
+    count: String(vLight.count),
+    before: String(vLight.before),
+    after: String(vLight.after),
+    hours: String(vLight.hours)
+  });
+  if (mode === "heat") {
+    planParams.set("heatMonth", String(experiments.heat.month));
+    planParams.set("heatDelta", String(experiments.heat.delta));
+    planParams.set("heatSens", String(experiments.heat.sensitivity));
+  }
+  if (mode === "reuse") {
+    planParams.set("keep", String(experiments.reuse.keep));
+    planParams.set("elsewhere", String(experiments.reuse.elsewhere));
+  }
+
+  $$("[data-workspace]").forEach((a) => {
+    a.href = `./workspace.html#home?campus=${campus.id}`;
+  });
+  $$("[data-workspace-audit]").forEach((a) => {
+    a.href = `./workspace.html#audit?campus=${campus.id}`;
+  });
+  $$("[data-workspace-plan]").forEach((a) => {
+    a.href = `./workspace.html#plan?${planParams.toString()}`;
+  });
+  $$("[data-workspace-report]").forEach((a) => {
+    a.href = `./workspace.html#report?campus=${campus.id}`;
+  });
+
+  // Keep Workspace decisionStore (syn-decisions-1) seamlessly synchronized on the same origin
+  try {
+    const store = JSON.parse(localStorage.getItem("syn-decisions-1")) || {};
+    const entry = store[campus.id] || {
+      lighting: { ...defaults.lighting },
+      schedule: { kw: 8, hours: 200, confirmed: false },
+      selected: "lighting"
+    };
+    entry.lighting = {
+      count: vLight.count,
+      before: vLight.before,
+      after: Math.min(vLight.before, vLight.after),
+      hours: vLight.hours
+    };
+    entry.selected = "lighting";
+    store[campus.id] = entry;
+    localStorage.setItem("syn-decisions-1", JSON.stringify(store));
+  } catch {
+    // Storage unavailable in private mode; URL query params still carry full state
+  }
+}
+
+function selectHeroScene(key) {
+  const img = $("#hero-image");
+  const mobile = $(".hero-visual source");
+  const scene = getVisuals()?.[key];
+  if (!img || !scene) return;
+  if (mobile) mobile.srcset = scene.mobileAsset || scene.asset;
+  img.src = scene.asset;
+  img.alt = scene.alt;
+  $$("[data-hero-scene]").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.heroScene === key))
+  );
+  if (!reduced.matches && globalThis.gsap) {
+    gsap.fromTo(img, { opacity: 0.62 }, { opacity: 1, duration: 0.36, overwrite: "auto" });
+  }
+}
+
+function showCampusPhotos() {
+  const visuals = getVisuals();
+  const host = $("#field-places");
+  if (!visuals || !host) return;
+  host.innerHTML = Object.entries(visuals)
+    .map(
+      ([key, photo]) => `
+    <article class="field-place">
+      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720"></figure>
+      <div class="field-place-body">
+        <p class="eyebrow">${photo.location}</p>
+        <h3>${photo.name}</h3>
+        <p>${photo.status}</p>
+        <div class="field-place-links">
+          <a class="button button-paper button-sm" data-lab-campus="${key}" href="#lab">Test ${photo.name}</a>
+          <a href="${photo.source}" aria-label="Image source for ${photo.name}">Image source</a>
+          ${photo.licenseUrl ? `<a href="${photo.licenseUrl}">${photo.license}</a>` : ""}
+        </div>
+      </div>
+    </article>`
+    )
+    .join("");
+  $$("[data-lab-campus]").forEach((link) =>
+    link.addEventListener("click", () => setCampus(link.dataset.labCampus))
+  );
+}
+
+function updateMonthReadout(index, isForecast = false) {
+  const meta = notes[campus.id];
+  const peakIdx = campus.load.indexOf(Math.max(...campus.load));
+  if (isForecast) {
+    const fcVal = meta.computeForecast(campus);
+    $("#month-readout").textContent = `Forecast ${meta.fcNextLabel} · ${intFmt.format(fcVal)} kWh (${meta.wapeText})`;
+  } else {
+    const val = campus.load[index];
+    const tag = index === peakIdx ? " (Peak)" : "";
+    $("#month-readout").textContent = `${monthNames[index]} ${campus.year} · ${intFmt.format(val)} kWh${tag}`;
+  }
+  $$("#chart button").forEach((button) => {
+    const activeMatch = isForecast
+      ? button.dataset.forecast === "true"
+      : !button.dataset.forecast && Number(button.dataset.month) === index;
+    button.setAttribute("aria-pressed", String(activeMatch));
+    button.classList.toggle("is-month", activeMatch);
   });
 }
 
 function setCampus(id) {
-  const match = campusRecords.find(record => record.id === id);
+  const match = campusRecords.find((record) => record.id === id);
   if (!match) return;
   campus = match;
+  const metadata = notes[campus.id];
+
   $("#campus-url-status").hidden = true;
   $("#campus-evidence").hidden = false;
   $("#campus-experiment").hidden = false;
-  $("#model-campus").value = id;
-  $("#model-stage").dataset.modelCampus = id;
+  if ($("#model-campus")) $("#model-campus").value = id;
+  if ($("#model-stage")) $("#model-stage").dataset.modelCampus = id;
+
+  // Update 3D model profile & reference attribution
   const profile = modelProfiles[id];
-  $("#model-name").textContent = profile.name;
-  $("#model-reference").textContent = profile.detail + " Scenario layers use campus-level data.";
-  $("#model-sources").replaceChildren(...profile.sources.map(([label, url]) => {
-    const link = document.createElement("a");
-    link.href = url;
-    link.textContent = label;
-    return link;
-  }));
+  if (profile) {
+    $("#model-name").textContent = profile.name;
+    $("#model-reference").textContent = `${profile.detail} Scenario layers use campus-level data.`;
+    $("#model-sources").replaceChildren(
+      ...profile.sources.map(([label, url]) => {
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = label;
+        return link;
+      })
+    );
+  }
+
   const poster = $(".model-poster");
-  poster.src = "./field/assets/model-" + id + ".webp";
-  poster.hidden = false;
+  if (poster) {
+    poster.src = `./field/assets/model-${id}.webp`;
+    poster.hidden = false;
+  }
   model?.setCampus(id);
+
   const url = new URL(location.href);
-  if (url.searchParams.has("campus") && (url.searchParams.getAll("campus").length !== 1 || url.searchParams.get("campus") !== id)) {
+  if (url.searchParams.has("campus") && url.searchParams.get("campus") !== id) {
     url.searchParams.set("campus", id);
     history.replaceState(null, "", url);
   }
-  const metadata = notes[campus.id];
-  $$("[data-campus]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.campus === campus.id)));
-  $$("[data-workspace]").forEach(link => { link.href = workspaceUrl + campus.id; });
+
+  // Sync all campus switch buttons & hero rail
+  $$("[data-campus]").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.campus === campus.id))
+  );
+  $$("[data-rail-campus]").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.railCampus === campus.id))
+  );
+
+  const totalKwh = campus.load.reduce((sum, v) => sum + v, 0);
+  const totalDays = campus.days.slice(0, campus.load.length).reduce((sum, v) => sum + v, 0);
+  const dailyAvg = Math.round(totalKwh / Math.max(1, totalDays));
+  const maxVal = Math.max(...campus.load);
+  const peakIdx = campus.load.indexOf(maxVal);
+  const fcVal = metadata.computeForecast(campus);
+
   $("#data-badge").textContent = metadata.badge;
-  $("#data-badge").dataset.kind = campus.id === "kmutnb" ? "simulated" : "reported";
-  $("#campus-title").textContent = campus.title + " electricity use";
-  $("#campus-total").textContent = number.format(campus.load.reduce((total, amount) => total + amount, 0));
-  $("#campus-period").textContent = period(campus);
+  $("#data-badge").dataset.kind = metadata.kind;
+  $("#wape-badge").textContent = metadata.wapeText;
+  $("#campus-title").textContent = `${campus.title} electricity use`;
+  $("#campus-total").textContent = intFmt.format(totalKwh);
+  $("#campus-period").textContent = `${period(campus)} · ${totalDays} days (${intFmt.format(dailyAvg)} kWh/day)`;
   $("#campus-scope").textContent = metadata.scope;
   $("#data-note").textContent = metadata.limit;
-  const max = Math.max(...campus.load);
-  const chartMax = Math.ceil(max / 50000) * 50000;
-  const label = v => number.format(v / 1000) + "k";
-  $("#axis-top").textContent = label(chartMax);
-  $("#axis-mid").textContent = label(chartMax / 2);
-  $("#chart").innerHTML = monthNames.map((month, i) => {
-    if (i >= campus.load.length) {
-      return `<div class="chart-slot" data-empty title="${month} has no reading"><span class="bar" aria-hidden="true"></span><span class="chart-month">${month}</span><span class="sr-only">No reading</span></div>`;
+
+  $("#fc-month-label").textContent = metadata.fcNextLabel;
+  $("#fc-kwh-value").textContent = `${intFmt.format(fcVal)} kWh`;
+  $("#fc-method-note").textContent = metadata.fcMethod;
+
+  // Story Chapter 2 & HUD badges
+  if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
+  if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
+  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${metadata.shortBadge} · ~${metadata.wapeText}`;
+  if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${metadata.shortBadge}`;
+
+  // Build 12-or-13-column chart with explicit forecast & unrecorded gap slots
+  const chartMax = Math.ceil(Math.max(maxVal, fcVal) / 50000) * 50000;
+  const axisFmt = (v) => `${number.format(v / 1000)}k`;
+  $("#axis-top").textContent = axisFmt(chartMax);
+  $("#axis-mid").textContent = axisFmt(chartMax / 2);
+
+  const slots = [];
+  const totalCols = campus.load.length === 12 ? 13 : 12;
+  $("#chart").style.setProperty("--cols", String(totalCols));
+
+  for (let i = 0; i < 12; i++) {
+    if (i < campus.load.length) {
+      const val = campus.load[i];
+      const isPeak = i === peakIdx;
+      const ratio = Math.max(0.03, Math.min(1, val / chartMax)).toFixed(4);
+      slots.push(
+        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
+      );
+    } else if (i === campus.load.length) {
+      // Immediate next-month forecast slot for partial-year series (JNU Sep 2026)
+      const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
+      slots.push(
+        `<button type="button" class="chart-slot is-forecast" data-forecast="true" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}*</span></button>`
+      );
+    } else {
+      slots.push(
+        `<div class="chart-slot" data-empty title="${monthNames[i]} ${campus.year} unrecorded gap (not annualized)"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span><span class="sr-only">${monthNames[i]} unrecorded gap</span></div>`
+      );
     }
-    const value = campus.load[i];
-    return `<button type="button" class="chart-slot" data-month="${i}" aria-label="${month}, ${number.format(value)} kilowatt hours" style="--bar:${value / chartMax}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${month}</span></button>`;
-  }).join("");
-  $$("#chart button").forEach(button=>{
-    const i=+button.dataset.month;
-    button.addEventListener("pointerenter", ()=>updateMonth(i));
-    button.addEventListener("focus", ()=>updateMonth(i));
-    button.addEventListener("click", ()=>updateMonth(i));
+  }
+  if (campus.load.length === 12) {
+    const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
+    slots.push(
+      `<button type="button" class="chart-slot is-forecast" data-forecast="true" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">Fcst</span></button>`
+    );
+  }
+  $("#chart").innerHTML = slots.join("");
+
+  $$("#chart button").forEach((button) => {
+    const isFc = button.dataset.forecast === "true";
+    const idx = Number(button.dataset.month);
+    const handler = () => updateMonthReadout(idx, isFc);
+    button.addEventListener("pointerenter", handler);
+    button.addEventListener("focus", handler);
+    button.addEventListener("click", handler);
   });
-  updateMonth(campus.load.indexOf(max));
-  if (!reduced.matches && globalThis.gsap) gsap.fromTo("#chart button .bar", {scaleY:.08,opacity:.35}, {scaleY:1,opacity:1,duration:.55,stagger:.025,ease:"power3.out",overwrite:true});
-  experiments.heat.month=Math.min(experiments.heat.month,campus.load.length-1);
+  updateMonthReadout(peakIdx, false);
+
+  // Populate accessible monthly readings table
+  const tbody = $("#evidence-table-body");
+  if (tbody) {
+    tbody.innerHTML =
+      campus.load
+        .map(
+          (val, i) =>
+            `<tr><th scope="row">${monthNames[i]} ${campus.year}</th><td class="num">${intFmt.format(val)}</td><td class="num">${intFmt.format(val / campus.days[i])}</td></tr>`
+        )
+        .join("") +
+      `<tr><th scope="row">${metadata.fcNextLabel} (Forecast · ${metadata.wapeText})</th><td class="num">${intFmt.format(fcVal)}</td><td class="num">—</td></tr>`;
+  }
+
+  if (!reduced.matches && globalThis.gsap) {
+    gsap.fromTo(
+      "#chart button .bar",
+      { scaleY: 0.15, opacity: 0.45 },
+      { scaleY: 1, opacity: 1, duration: 0.48, stagger: 0.02, ease: "power3.out", overwrite: true }
+    );
+  }
+
+  experiments.heat.month = Math.min(experiments.heat.month, campus.load.length - 1);
   renderExperiment();
 }
 
-function range(id, label, val, min, max, step, unit) {
-  return `<div class="exp-field"><label for="${id}">${label}<output id="${id}-out" for="${id}">${number.format(val)}${unit}</output></label>
-    <input type="range" id="${id}" name="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit}"></div>`;
+function rangeField(id, label, val, min, max, step, unit) {
+  return `<div class="exp-field">
+    <label for="${id}"><span>${label}</span><output id="${id}-out" for="${id}" class="tabular">${number.format(val)}${unit}</output></label>
+    <input type="range" id="${id}" name="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit}">
+  </div>`;
 }
 
-function controls() {
+function controlsMarkup() {
   const v = experiments[mode];
-  if (mode === "lighting") return range("count","Fixtures",v.count,0,500,5,"") + range("hours","Operating hours in period",v.hours,0,4000,100," h");
-  if (mode === "heat") {
-    return `<label class="exp-field"><span>Recorded month</span><select name="month">
-      ${campus.load.map((_,i)=>`<option value="${i}" ${i===v.month?"selected":""}>${fullMonths[i]} ${campus.year}</option>`).join("")}
-      </select></label>` + range("delta","Temperature increase",v.delta,0,6,.5," °C") + range("sensitivity","Assumed cooling sensitivity",v.sensitivity,0,100,1," kWh/day/°C");
+  if (mode === "lighting") {
+    return (
+      rangeField("count", "Fixtures retrofitted", v.count, 0, 500, 5, "") +
+      rangeField("before", "Existing fixture power", v.before, 20, 80, 2, " W") +
+      rangeField("after", "Retrofit LED power", v.after, 8, 40, 2, " W") +
+      rangeField("hours", "Operating hours in period", v.hours, 0, 4000, 100, " h")
+    );
   }
-  return range("keep","Keep in service",v.keep,0,100,1," fixtures") + range("elsewhere","Reuse elsewhere",v.elsewhere,0,100-v.keep,1," fixtures");
+  if (mode === "heat") {
+    return (
+      `<label class="exp-field"><span>Recorded month</span><select name="month">
+        ${campus.load
+          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${fullMonths[i]} ${campus.year}</option>`)
+          .join("")}
+      </select></label>` +
+      rangeField("delta", "Temperature increase (+Δ°C)", v.delta, 0, 6, 0.5, " °C") +
+      rangeField("sensitivity", "Assumed cooling sensitivity", v.sensitivity, 0, 120, 5, " kWh/day/°C")
+    );
+  }
+  return (
+    rangeField("keep", "Keep in service", v.keep, 0, 100, 1, " fixtures") +
+    rangeField("elsewhere", "Reuse elsewhere", v.elsewhere, 0, 100 - v.keep, 1, " fixtures")
+  );
 }
 
 function summarize() {
-  const v=experiments[mode];
+  const v = experiments[mode];
+  const baseTotal = campus.load.reduce((a, b) => a + b, 0);
+
   if (mode === "lighting") {
-    const kwh = v.count * (40 - 24) * v.hours / 1000;
-    const emissions = campus.ef ? ` · ${carbon.format(kwh * campus.ef.value / 1000)} t ${campus.ef.gasBasis} avoided using the workspace grid factor` : " · Grid factor unavailable";
-    return { label:"Estimated electricity saved", amount:kwh, unit:"kWh", result:`${number.format(kwh)} kWh avoided${emissions}`,
-      formula:`${v.count} fixtures × 16 W less × ${number.format(v.hours)} h ÷ 1,000${emissions}.`,
-      cues:{mode,amount:kwh,count:v.count} };
+    const deltaW = Math.max(0, v.before - v.after);
+    const kwh = (v.count * deltaW * v.hours) / 1000;
+    const avoidedTonnes = campus.ef ? (kwh * campus.ef.value) / 1000 : null;
+    const baseTonnes = campus.ef ? (baseTotal * campus.ef.value) / 1000 : null;
+    const carbonShort = avoidedTonnes != null ? `${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} avoided` : "Grid EF unset";
+    const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : " · Grid factor unavailable";
+    return {
+      label: "Estimated electricity saved",
+      amount: kwh,
+      unit: "kWh",
+      result: `${number.format(kwh)} kWh avoided${emissionsNote}`,
+      formula: `${v.count} fixtures × (${v.before} − ${Math.min(v.before, v.after)}) W × ${intFmt.format(v.hours)} h ÷ 1,000 = ${number.format(kwh)} kWh.`,
+      carbonShort,
+      beforeEyebrow: `BEFORE · ${v.before} W BASELINE CIRCUIT`,
+      beforeMain: `${intFmt.format(baseTotal)} kWh`,
+      beforeSub: baseTonnes != null ? `Recorded baseline · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : "Recorded campus period baseline",
+      afterEyebrow: `AFTER · ${Math.min(v.before, v.after)} W LED RETROFIT`,
+      afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
+      afterSub: `−${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : "EF unset"})`,
+      deltaChip: `−${number.format(kwh)} kWh`,
+      carbonChip: avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : "Factor unset",
+      cues: { mode, amount: kwh, count: v.count, before: v.before, after: v.after }
+    };
   }
+
   if (mode === "heat") {
-    const added=v.delta*v.sensitivity*campus.days[v.month];
-    const baseline=campus.load[v.month];
-    return { label:"Additional cooling electricity", amount:added, unit:"kWh", result:`${number.format(added)} kWh added in ${fullMonths[v.month]}`,
-      formula:`${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${campus.days[v.month]} days. Month total changes from ${number.format(baseline)} to ${number.format(baseline+added)} kWh.`,
-      cues:{mode,amount:added,delta:v.delta} };
+    const days = campus.days[v.month];
+    const added = v.delta * v.sensitivity * days;
+    const monthBase = campus.load[v.month];
+    const addedTonnes = campus.ef ? (added * campus.ef.value) / 1000 : null;
+    const carbonShort = addedTonnes != null ? `+${carbon.format(addedTonnes)} t ${campus.ef.gasBasis}` : "Grid EF unset";
+    return {
+      label: "Additional cooling electricity",
+      amount: added,
+      unit: "kWh",
+      result: `+${number.format(added)} kWh added in ${fullMonths[v.month]}`,
+      formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[v.month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
+      carbonShort,
+      beforeEyebrow: `RECORDED · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
+      beforeMain: `${intFmt.format(monthBase)} kWh`,
+      beforeSub: `${days} calendar days · observed month baseline`,
+      afterEyebrow: `STRESSED · +${v.delta} °C WARMER MONTH`,
+      afterMain: `${intFmt.format(monthBase + added)} kWh`,
+      afterSub: `+${number.format(added)} kWh cooling load (${carbonShort})`,
+      deltaChip: `+${number.format(added)} kWh`,
+      carbonChip: carbonShort,
+      cues: { mode, amount: added, delta: v.delta }
+    };
   }
-  const recycled = 100-v.keep-v.elsewhere;
-  return { label:"Fixtures kept or reused", amount:v.keep+v.elsewhere, unit:"of 100", result:`${v.keep+v.elsewhere} fixtures kept or reused`,
-    formula:`${v.keep} kept, ${v.elsewhere} reused elsewhere, ${recycled} sent for recycling. No electricity or carbon savings are assigned to these counts.`,
-    cues:{mode,amount:v.keep+v.elsewhere,keep:v.keep,elsewhere:v.elsewhere} };
+
+  const recycled = Math.max(0, 100 - v.keep - v.elsewhere);
+  const keptOrReused = v.keep + v.elsewhere;
+  return {
+    label: "Fixtures kept or reused",
+    amount: keptOrReused,
+    unit: "of 100",
+    result: `${keptOrReused} of 100 fixtures retained or reused (${recycled} sent for recycling)`,
+    formula: `${v.keep} kept in service + ${v.elsewhere} reused elsewhere + ${recycled} sent for recycling = 100 original fixtures. No unverified embodied carbon assigned.`,
+    carbonShort: "Tracked as hardware ledger",
+    beforeEyebrow: "FULL REPLACEMENT · 0 RETAINED",
+    beforeMain: "100 new units",
+    beforeSub: "100 fixtures removed without reuse sorting",
+    afterEyebrow: "CIRCULAR LEDGER · BALANCED INVENTORY",
+    afterMain: `${keptOrReused} retained/reused`,
+    afterSub: `${v.keep} kept · ${v.elsewhere} reused · ${recycled} recycled`,
+    deltaChip: `${keptOrReused} / 100 units`,
+    carbonChip: "No LCA guesswork",
+    cues: { mode, amount: keptOrReused, keep: v.keep, elsewhere: v.elsewhere }
+  };
+}
+
+function syncShiftVisuals() {
+  const viewport = $("#shift-viewport");
+  if (viewport) viewport.style.setProperty("--split", `${shiftPct}%`);
+  if ($("#shift-pct-readout")) {
+    $("#shift-pct-readout").textContent = `${shiftPct}% intervention reveal`;
+  }
+  model?.setShift(shiftPct / 100);
 }
 
 function updateExperiment(animate = false) {
-  summary=summarize();
-  const info=modeCopy[mode];
-  $("#exp-label").textContent=summary.label;
-  $("#exp-unit").textContent=summary.unit;
-  $("#exp-formula").textContent=summary.formula;
-  $("#note-heading").textContent=info.name;
-  $("#note-source").textContent=`${campus.title} · ${period(campus)} · ${notes[campus.id].badge}`;
-  $("#note-result").textContent=summary.result;
-  $("#note-verify").textContent=info.verify;
-  $("#model-layer").textContent=info.layer;
-  model?.update(summary.cues);
-  const amount=$("#exp-amount");
+  summary = summarize();
+  const info = modeCopy[mode];
+
+  $("#exp-label").textContent = summary.label;
+  $("#exp-unit").textContent = summary.unit;
+  $("#exp-formula").textContent = summary.formula;
+
+  // Sync Story HUD + Chapter 4
+  $("#model-layer").textContent = info.layer;
+  $("#hud-impact").textContent = summary.result.split(" · ")[0];
+  $("#hud-carbon").textContent = summary.carbonShort;
+  if ($("#ch4-result")) $("#ch4-result").textContent = `${summary.result.split(" · ")[0]} · ${summary.carbonShort}`;
+  if ($("#ch4-formula")) $("#ch4-formula").textContent = summary.formula;
+
+  // Sync Before / After Energy Shift Stage
+  $("#shift-after-tag").textContent = info.afterTag;
+  $("#before-eyebrow").textContent = summary.beforeEyebrow;
+  $("#before-load-num").textContent = summary.beforeMain;
+  $("#before-load-sub").textContent = summary.beforeSub;
+  $("#after-eyebrow").textContent = summary.afterEyebrow;
+  $("#after-load-num").textContent = summary.afterMain;
+  $("#after-load-sub").textContent = summary.afterSub;
+
+  const baseTotal = campus.load.reduce((a, b) => a + b, 0);
+  $("#shift-m-base").textContent = `${intFmt.format(baseTotal)} kWh`;
+  $("#shift-m-delta-label").textContent = mode === "heat" ? "Cooling stress delta" : mode === "reuse" ? "Hardware retained" : "Modeled kWh delta";
+  $("#shift-m-delta").textContent = summary.deltaChip;
+  $("#shift-m-carbon").textContent = summary.carbonChip;
+
+  // Scale After visual bars dynamically
+  const afterBarScale =
+    mode === "lighting"
+      ? Math.max(0.28, 0.78 - summary.amount / 25000)
+      : mode === "heat"
+        ? Math.min(0.98, 0.62 + summary.amount / 20000)
+        : Math.max(0.3, summary.amount / 115);
+  $$("#after-bars span").forEach((bar, idx) => {
+    const wave = 0.88 + ((idx * 7) % 5) * 0.05;
+    bar.style.setProperty("--h", `${Math.round(Math.min(98, afterBarScale * wave * 100))}%`);
+  });
+
+  // Sync Decision Note
+  $("#note-heading").textContent = info.name;
+  $("#note-source").textContent = `${campus.title} · ${period(campus)} · ${notes[campus.id].badge}`;
+  $("#note-result").textContent = summary.result;
+  $("#note-verify").textContent = info.verify;
+
+  model?.update({ ...summary.cues, shift: shiftPct / 100 });
+  buildWorkspaceLinks();
+
+  const amountEl = $("#exp-amount");
   resultTween?.kill();
-  if(animate && globalThis.gsap && !reduced.matches) {
-    const state={amount:Number(amount.textContent.replaceAll(",","")) || 0};
-    resultTween=gsap.to(state,{amount:summary.amount,duration:.32,ease:"power2.out",onUpdate:()=>{amount.textContent=number.format(state.amount);}});
-  } else amount.textContent=number.format(summary.amount);
+  if (animate && globalThis.gsap && !reduced.matches) {
+    const state = { amount: Number(amountEl.textContent.replaceAll(",", "")) || 0 };
+    resultTween = gsap.to(state, {
+      amount: summary.amount,
+      duration: 0.3,
+      ease: "power2.out",
+      onUpdate: () => {
+        amountEl.textContent = number.format(state.amount);
+      }
+    });
+  } else {
+    amountEl.textContent = number.format(summary.amount);
+  }
 }
 
 function renderExperiment() {
   const info = modeCopy[mode];
-  $$("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
+  $$("[data-mode]").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
+  );
+
   $("#experiment").innerHTML = `
-    <h3>${info.name}</h3><p>${info.prompt}</p>
-    <form id="exp" class="exp-fields">${controls()}</form>
+    <h3>${info.name}</h3>
+    <p>${info.prompt}</p>
+    <form id="exp" class="exp-fields">${controlsMarkup()}</form>
     <div class="exp-result">
       <p class="eyebrow" id="exp-label"></p>
-      <div class="exp-result-value"><strong id="exp-amount"></strong><b id="exp-unit"></b></div>
+      <div class="exp-result-value"><strong id="exp-amount" class="tabular"></strong><b id="exp-unit"></b></div>
       <p id="exp-formula"></p>
     </div>
     <span id="exp-announcement" class="sr-only" role="status"></span>
-    <button id="exp-reset" type="button" class="exp-reset">Reset assumptions</button>`;
+    <div class="exp-bottom-actions">
+      <button id="exp-reset" type="button" class="exp-reset">Reset assumptions</button>
+      <a class="button button-dark button-sm" data-workspace-plan href="./workspace.html#plan?campus=${campus.id}">Open in #plan →</a>
+    </div>
+  `;
+
   const form = $("#exp");
-  form.addEventListener("submit", event=>event.preventDefault());
-  form.addEventListener("input", ({target})=>{
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", ({ target }) => {
     const v = experiments[mode];
-    v[target.name]=Number(target.value);
-    if(mode==="reuse") {
-      const other=form.elements.elsewhere;
-      other.max=100-v.keep;
-      v.elsewhere=Math.min(v.elsewhere,Number(other.max));
-      other.value=v.elsewhere;
+    v[target.name] = Number(target.value);
+    if (mode === "lighting" && v.after > v.before) {
+      if (target.name === "after") {
+        v.before = v.after;
+        form.elements.before.value = v.before;
+      } else {
+        v.after = v.before;
+        form.elements.after.value = v.after;
+      }
     }
-    for(const input of form.querySelectorAll("input")) {
-      $("#" + input.id + "-out").textContent=number.format(Number(input.value))+input.dataset.unit;
+    if (mode === "reuse") {
+      const other = form.elements.elsewhere;
+      other.max = 100 - v.keep;
+      v.elsewhere = Math.min(v.elsewhere, Number(other.max));
+      other.value = v.elsewhere;
+    }
+    for (const input of form.querySelectorAll("input")) {
+      $("#" + input.id + "-out").textContent = number.format(Number(input.value)) + input.dataset.unit;
     }
     updateExperiment(true);
   });
-  form.addEventListener("change",()=>{ $("#exp-announcement").textContent = summary.result; });
-  $("#exp-reset").addEventListener("click",()=>{
-    experiments[mode]={...defaults[mode]};
+  form.addEventListener("change", () => {
+    $("#exp-announcement").textContent = summary.result;
+  });
+  $("#exp-reset").addEventListener("click", () => {
+    experiments[mode] = { ...defaults[mode] };
+    if (mode === "heat") {
+      experiments.heat.month = Math.min(experiments.heat.month, campus.load.length - 1);
+    }
     renderExperiment();
     $("#exp-reset").focus();
   });
+
   updateExperiment();
 }
 
 function downloadDecision() {
-  const info=modeCopy[mode];
-  const factor=mode==="lighting"&&campus.ef
-    ? `Grid factor: ${campus.ef.value} ${campus.ef.units}, ${campus.ef.source}.` : "";
-  const content=["SYNERGY FIELD LAB",info.name,
-    `Data: ${campus.title} · ${period(campus)} · ${notes[campus.id].badge}`,
+  const info = modeCopy[mode];
+  const factor =
+    mode === "lighting" && campus.ef
+      ? `Grid factor: ${campus.ef.value} ${campus.ef.units} (${campus.ef.source}).`
+      : "";
+  const content = [
+    "SYNERGY · THE LIVING CAMPUS DECISION NOTE",
+    `Action: ${info.name}`,
+    `Dataset: ${campus.title} · ${period(campus)} · ${notes[campus.id].badge} (${notes[campus.id].wapeText})`,
     `Modeled result: ${summary.result}`,
-    `Calculation: ${summary.formula}`,factor,
-    `Scope: ${notes[campus.id].limit}`,`Verification: ${info.verify}`,publishedWorkspace+campus.id].filter(Boolean).join("\r\n\r\n");
-  const url=URL.createObjectURL(new Blob([content], {type:"text/plain;charset=utf-8"}));
-  const link=document.createElement("a");
-  link.href=url;
-  link.download=`synergy-${campus.id}-${mode}.txt`;
+    `Calculation: ${summary.formula}`,
+    factor,
+    `Boundary: ${notes[campus.id].limit}`,
+    `On-site verification: ${info.verify}`,
+    `Workspace deep link: https://vlqm2008.github.io/synergy/workspace.html#plan?campus=${campus.id}`
+  ]
+    .filter(Boolean)
+    .join("\r\n\r\n");
+
+  const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `synergy-${campus.id}-${mode}-decision.txt`;
   link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function installMotion() {
+function exportEvidenceCsv() {
+  const meta = notes[campus.id];
+  const fcVal = meta.computeForecast(campus);
+  const lines = [
+    "month,status,days,kwh",
+    ...campus.load.map((v, i) => `${campus.year}-${String(i + 1).padStart(2, "0")},${meta.kind},${campus.days[i]},${v}`),
+    `${meta.fcNextLabel},forecast (${meta.wapeText}),,${fcVal}`
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `synergy-${campus.id}-monthly-electricity.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+const beatLabels = [
+  "01 · ARCHITECTURE",
+  "02 · REVEAL ENERGY",
+  "03 · INTERVENTION",
+  "04 · IMPACT",
+  "05 · WORKSPACE"
+];
+
+const beatKeys = ["architecture", "energy", "intervention", "impact", "impact"];
+
+function updateReelHud(progress, beatKey) {
+  const fill = $("#reel-progress-fill");
+  if (fill) fill.style.width = `${Math.max(8, Math.round(progress * 100))}%`;
+  $$("[data-reel-beat]").forEach((el) => {
+    el.classList.toggle("is-beat", el.dataset.reelBeat === beatKey);
+  });
+}
+
+function activateChapterUI(index) {
+  $$(".story-chapter").forEach((el, idx) => el.classList.toggle("is-active", idx === index));
+  $$("[data-chapter-link]").forEach((a, idx) => {
+    if (idx === index) a.setAttribute("aria-current", "step");
+    else a.removeAttribute("aria-current");
+  });
+  if ($("#story-beat-pill")) {
+    $("#story-beat-pill").textContent = beatLabels[index] || beatLabels[0];
+  }
+  if (!model?.isReelActive?.()) {
+    updateReelHud((index + 0.5) / beatLabels.length, beatKeys[index] || "architecture");
+  }
+}
+
+function installStoryAndMotion() {
+  const chapters = $$(".story-chapter");
+
+  // Fallback IntersectionObserver keeps active chapter state working even without GSAP or under reduced motion
+  if ("IntersectionObserver" in window) {
+    const chObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.dataset.chapter) || 0;
+            activateChapterUI(idx);
+            if (reduced.matches) {
+              model?.setStoryProgress(idx / Math.max(1, chapters.length - 1));
+            }
+          }
+        });
+      },
+      { rootMargin: "-30% 0px -45% 0px", threshold: 0.1 }
+    );
+    chapters.forEach((ch) => chObserver.observe(ch));
+  }
+
   if (!globalThis.gsap || !globalThis.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)",()=>{
-    gsap.from(".hero-copy > *",{y:24,opacity:0,duration:.78,stagger:.08,ease:"power3.out",clearProps:"transform,opacity"});
-    for(const section of $$("[data-reveal]")) {
-      gsap.from(section,{y:26,opacity:0,duration:.7,ease:"power3.out",scrollTrigger:{trigger:section,start:"top 94%",once:true},clearProps:"transform,opacity"});
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.from(".hero-copy > *", {
+      y: 20,
+      opacity: 0,
+      duration: 0.72,
+      stagger: 0.07,
+      ease: "power3.out",
+      clearProps: "transform,opacity"
+    });
+
+    for (const section of $$("[data-reveal]")) {
+      gsap.from(section, {
+        y: 20,
+        opacity: 0,
+        duration: 0.62,
+        ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 92%", toggleActions: "play none none reverse" },
+        clearProps: "transform,opacity"
+      });
     }
-    gsap.to(".reading-progress",{scaleX:1,ease:"none",scrollTrigger:{start:0,end:"max",scrub:true}});
-    if (matchMedia("(min-width: 761px)").matches) {
-      gsap.to("#hero-image",{yPercent:10,scale:1.025,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:.55}});
+
+    gsap.to(".reading-progress", {
+      scaleX: 1,
+      ease: "none",
+      scrollTrigger: { start: 0, end: "max", scrub: true }
+    });
+
+    // Smooth reversible scroll scrub across the 5 narrative chapters (zero scroll hijacking!)
+    ScrollTrigger.create({
+      trigger: ".story-chapters",
+      start: "top 58%",
+      end: "bottom 55%",
+      scrub: 0.45,
+      onUpdate: (self) => {
+        model?.setStoryProgress(self.progress);
+        const idx = Math.min(chapters.length - 1, Math.floor(self.progress * chapters.length));
+        activateChapterUI(idx);
+      }
+    });
+
+    if (matchMedia("(min-width: 821px)").matches) {
+      gsap.to("#hero-image", {
+        yPercent: 9,
+        scale: 1.03,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.5 }
+      });
     }
   });
 }
 
 async function loadModel() {
+  if (model) return;
   try {
-    const {createModel}=await import("./campus-model.js?v=2");
-    model=createModel($("#model-stage"), {
-      spin:$("#model-turn"),
-      floors:$("#model-floors"),
-      motion:reduced
+    const { createModel } = await import("./campus-model.js?v=6");
+    model = createModel($("#model-stage"), {
+      spin: $("#model-turn"),
+      floors: $("#model-floors"),
+      wire: $("#model-wire"),
+      motion: reduced
     });
-    if (!$("#campus-experiment").hidden) {
+    if (model && !$("#campus-experiment").hidden) {
       model.setCampus(campus.id);
-      model.update(summary.cues);
+      model.update({ ...summary.cues, shift: shiftPct / 100 });
     }
   } catch {
-    $("#model-stage").removeAttribute("data-ready");
+    $("#model-stage")?.removeAttribute("data-ready");
   }
 }
-$$("[data-campus]").forEach(button=>button.addEventListener("click",()=>setCampus(button.dataset.campus)));
-$$("[data-mode]").forEach(button=>button.addEventListener("click",()=>{ mode=button.dataset.mode;renderExperiment(); }));
-$("#download").addEventListener("click",downloadDecision);
-showCampusPhotos();
-$$("[data-hero-scene]").forEach(button=>button.addEventListener("click",()=>selectHeroScene(button.dataset.heroScene)));
-const menu = $(".field-menu");
-menu.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{menu.open=false;}));
-menu.addEventListener("keydown", event=>{
-  if(event.key==="Escape") { menu.open=false; menu.querySelector("summary").focus(); }
+
+// Wire up interactions
+$$("[data-campus]").forEach((button) =>
+  button.addEventListener("click", () => setCampus(button.dataset.campus))
+);
+$$("[data-rail-campus]").forEach((button) =>
+  button.addEventListener("click", () => setCampus(button.dataset.railCampus))
+);
+$$("[data-mode]").forEach((button) =>
+  button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    renderExperiment();
+  })
+);
+$("#model-campus")?.addEventListener("change", (event) => setCampus(event.currentTarget.value));
+
+// Before / After Energy Shift Slider
+const shiftSlider = $("#shift-slider");
+shiftSlider?.addEventListener("input", () => {
+  shiftPct = Number(shiftSlider.value);
+  syncShiftVisuals();
 });
-$("#model-campus").addEventListener("change", event => setCampus(event.currentTarget.value));
+
+// 10-Second WOW Choreography Reel Button
+const reelBtn = $("#play-reel");
+reelBtn?.addEventListener("click", async () => {
+  await loadModel();
+  if (!model) return;
+  if (reelBtn.getAttribute("aria-pressed") === "true") {
+    model.stopReel();
+    reelBtn.setAttribute("aria-pressed", "false");
+    reelBtn.textContent = "▶ 10s Reel";
+    return;
+  }
+  reelBtn.setAttribute("aria-pressed", "true");
+  reelBtn.textContent = "■ Stop Reel";
+  const stageMap = {
+    architecture: [0, "01 · ARCHITECTURE"],
+    energy: [1, "02 · REVEAL ENERGY"],
+    intervention: [2, "03 · INTERVENTION"],
+    impact: [3, "04 · IMPACT"]
+  };
+  model.playReel(
+    (beatName, ratio) => {
+      const [idx, label] = stageMap[beatName] || [0, "01 · ARCHITECTURE"];
+      activateChapterUI(idx);
+      if ($("#story-beat-pill")) $("#story-beat-pill").textContent = label;
+      if (shiftSlider) {
+        shiftPct = Math.round(18 + ratio * 82);
+        shiftSlider.value = String(shiftPct);
+        syncShiftVisuals();
+      }
+    },
+    () => {
+      reelBtn.setAttribute("aria-pressed", "false");
+      reelBtn.textContent = "▶ 10s Reel";
+    },
+    (progress, beatName) => {
+      updateReelHud(progress, beatName);
+    }
+  );
+});
+
+$("#download")?.addEventListener("click", downloadDecision);
+$("#export-evidence-csv")?.addEventListener("click", exportEvidenceCsv);
+
+// Auth / Guest Session Dialog
+const authDialog = $("#auth-dialog");
+const authBtn = $("#auth-status-btn");
+function setAuthExpanded(isOpen) {
+  authBtn?.setAttribute("aria-expanded", String(isOpen));
+}
+authBtn?.addEventListener("click", () => {
+  if (!authDialog) return;
+  authDialog.showModal();
+  setAuthExpanded(true);
+});
+$$("[data-open-auth]").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    const m = $(".field-menu");
+    if (m) m.open = false;
+    authDialog?.showModal();
+    setAuthExpanded(true);
+  })
+);
+$("#auth-dialog-close")?.addEventListener("click", () => {
+  authDialog?.close();
+  setAuthExpanded(false);
+});
+authDialog?.addEventListener("close", () => setAuthExpanded(false));
+authDialog?.addEventListener("click", (e) => {
+  if (e.target === authDialog) authDialog.close();
+});
+
+showCampusPhotos();
+$$("[data-hero-scene]").forEach((button) =>
+  button.addEventListener("click", () => selectHeroScene(button.dataset.heroScene))
+);
+
+const menu = $(".field-menu");
+menu?.querySelectorAll("a").forEach((link) =>
+  link.addEventListener("click", () => {
+    menu.open = false;
+  })
+);
+menu?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  }
+});
+
+// URL Campus Validation
 const requestedCampuses = new URLSearchParams(location.search).getAll("campus");
 const requestedCampus = requestedCampuses[0];
-if (requestedCampuses.length > 1 || (requestedCampuses.length && !campusRecords.some(record => record.id === requestedCampus))) {
+if (
+  requestedCampuses.length > 1 ||
+  (requestedCampuses.length && !campusRecords.some((record) => record.id === requestedCampus))
+) {
   const status = $("#campus-url-status");
   status.hidden = false;
-  status.textContent = "This link has an invalid campus. Choose VKU, JNU Ara or KMUTNB to load its data.";
+  status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load verified records.";
   $("#campus-evidence").hidden = true;
   $("#campus-experiment").hidden = true;
   $("#model-campus").value = "";
-  $$("[data-campus]").forEach(button => button.setAttribute("aria-pressed", "false"));
-  $$("[data-workspace]").forEach(link => { link.href = "./workspace.html#choose"; });
-} else setCampus(requestedCampus ?? campus.id);
-installMotion();
-if("IntersectionObserver" in window) {
-  const observer=new IntersectionObserver(entries=>{
-    if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadModel();}
-  },{rootMargin:"150px"});
+  $$("[data-campus]").forEach((button) => button.setAttribute("aria-pressed", "false"));
+  $$("[data-workspace]").forEach((link) => {
+    link.href = "./workspace.html#choose";
+  });
+} else {
+  setCampus(requestedCampus ?? campus.id);
+}
+
+syncShiftVisuals();
+installStoryAndMotion();
+
+if ("IntersectionObserver" in window && $("#model")) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        loadModel();
+      }
+    },
+    { rootMargin: "240px" }
+  );
   observer.observe($("#model"));
-} else loadModel();
+} else {
+  loadModel();
+}
+
+window.addEventListener("pagehide", () => {
+  model?.dispose();
+});

@@ -432,8 +432,32 @@ function updateRoofCornerControls() {
   pick.disabled = replace.disabled = draft.length === 0;
 }
 
+function updateRoofStateBar() {
+  const bar = $("#roofStateBar");
+  if (!bar) return;
+  const host = $("#world");
+  const rec = getLabRecord();
+  const s = state();
+  const isScanning = Boolean(host?.classList.contains("scanning"));
+  const hasRaw = rec.rawPoints && rec.rawPoints.length >= 3;
+  const isApplied = s.poly && s.poly.length >= 3 && JSON.stringify(s.poly) === JSON.stringify(draft);
+  const isRawMatch = hasRaw && JSON.stringify(rec.rawPoints) === JSON.stringify(draft);
+  const isManual = draft.length > 0 && !isRawMatch;
+
+  let current = "ref";
+  if (isScanning) current = "scan";
+  else if (isApplied) current = "applied";
+  else if (isManual) current = "edit";
+  else if (hasRaw) current = "raw";
+
+  bar.querySelectorAll("[data-rstate]").forEach((el) => {
+    el.classList.toggle("is-on", el.dataset.rstate === current);
+  });
+}
+
 function outline() {
   updateRoofCornerControls();
+  updateRoofStateBar();
   if (!shapeLayer || !mapInstance) return;
   shapeLayer.clearLayers();
   const rec = getLabRecord();
@@ -608,6 +632,7 @@ function setRefMode(mode) {
   renderOsmLayer();
   renderInspectorMeta();
   outline();
+  new MutationObserver(() => updateRoofStateBar()).observe(host, { attributes: true, attributeFilter: ["class"] });
 }
 
 function toggleRoofLayer(k, checked) {
@@ -904,6 +929,7 @@ async function mountMap() {
   renderOsmLayer();
   renderInspectorMeta();
   outline();
+  new MutationObserver(() => updateRoofStateBar()).observe(host, { attributes: true, attributeFilter: ["class"] });
 }
 
 async function mountScene() {

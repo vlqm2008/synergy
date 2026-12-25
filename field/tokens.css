@@ -1,0 +1,246 @@
+/* ==========================================================================
+   SYNERGY 2.0 — "THE LIVING CAMPUS" DESIGN TOKENS (Three-Layer Architecture)
+   WCAG 2.2 AA verified contrast pairs · Tabular numerals · Reduced-motion safe
+   ========================================================================== */
+
+:root {
+  /* --- Layer 1: Primitive Palette --- */
+  --p-graphite-950: #070b10;
+  --p-graphite-900: #0b1118;
+  --p-graphite-850: #101823;
+  --p-graphite-800: #162130;
+  --p-graphite-700: #223247;
+  --p-graphite-600: #334863;
+  --p-graphite-400: #8fa5bf;
+  --p-graphite-300: #b8c8dc;
+  --p-graphite-100: #eaf0f7;
+
+  --p-arch-50: #ffffff;
+  --p-arch-100: #f4f7fa;
+  --p-arch-150: #eaeff5;
+  --p-arch-200: #d5dfe9;
+  --p-arch-300: #b8c7d8;
+  --p-arch-700: #3b4d63;
+  --p-arch-800: #1f2e40;
+  --p-arch-900: #0b131e;
+
+  --p-cyan-300: #67e8f9;
+  --p-cyan-400: #22d3ee;
+  --p-cyan-500: #06b6d4;
+  --p-cyan-700: #0e7490;
+  --p-cyan-800: #155e75;
+  --p-cyan-soft: #e0f7fb;
+
+  --p-green-300: #6ee7b7;
+  --p-green-400: #34d399;
+  --p-green-500: #10b981;
+  --p-green-700: #047857;
+  --p-green-800: #065f46;
+  --p-green-soft: #e6f9f1;
+  --p-lime-300: #d9f99d;
+  --p-lime-400: #a3e635;
+
+  --p-amber-300: #fcd34d;
+  --p-amber-400: #fbbf24;
+  --p-amber-500: #f59e0b;
+  --p-amber-700: #b45309;
+  --p-amber-800: #92400e;
+  --p-amber-soft: #fef5e6;
+
+  /* --- Layer 2: Semantic Tokens --- */
+  --lc-bg-void: var(--p-graphite-950);
+  --lc-bg-midnight: var(--p-graphite-900);
+  --lc-bg-stage: var(--p-graphite-850);
+  --lc-bg-stage-elevated: var(--p-graphite-800);
+  --lc-border-dark: var(--p-graphite-700);
+  --lc-border-dark-strong: var(--p-graphite-600);
+  --lc-text-on-dark: #f3f7fc;
+  --lc-text-muted-on-dark: var(--p-graphite-300);
+  --lc-text-dim-on-dark: var(--p-graphite-400);
+
+  --lc-bg-arch: var(--p-arch-100);
+  --lc-bg-paper: var(--p-arch-50);
+  --lc-bg-subtle: var(--p-arch-150);
+  --lc-border-light: var(--p-arch-200);
+  --lc-border-light-strong: var(--p-arch-300);
+  --lc-ink: var(--p-arch-900);
+  --lc-ink-secondary: var(--p-arch-800);
+  --lc-ink-muted: var(--p-arch-700);
+
+  --lc-cyan: var(--p-cyan-400);
+  --lc-cyan-ink: var(--p-cyan-700);
+  --lc-cyan-bg: var(--p-cyan-soft);
+
+  --lc-energy: var(--p-green-400);
+  --lc-energy-lime: var(--p-lime-400);
+  --lc-energy-ink: var(--p-green-700);
+  --lc-energy-bg: var(--p-green-soft);
+
+  --lc-amber: var(--p-amber-400);
+  --lc-amber-ink: var(--p-amber-700);
+  --lc-amber-bg: var(--p-amber-soft);
+
+  /* --- Layer 3: Typography, Layout & Motion --- */
+  --lc-font-display: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  --lc-font-sans: "Inter", "Manrope", system-ui, -apple-system, sans-serif;
+  --lc-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  --lc-radius-sm: 8px;
+  --lc-radius-md: 12px;
+  --lc-radius-lg: 18px;
+  --lc-radius-xl: 24px;
+
+  --lc-shadow-card: 0 12px 32px rgba(11, 19, 30, 0.06);
+  --lc-shadow-dark: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+  --lc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lc-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --lc-header-h: 72px;
+}
+
+.tabular,
+output,
+td.num,
+.num,
+.data-total,
+.kpi-item strong,
+.dc-metrics strong,
+.exp-result-value strong,
+.shift-metric strong,
+.story-hud-val {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Status & Boundary Pills */
+.lc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lc-pill-reported {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.lc-pill-partial,
+.lc-pill-simulated {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+}
+.lc-pill-cyan {
+  background: rgba(34, 211, 238, 0.14);
+  color: #67e8f9;
+  border: 1px solid rgba(34, 211, 238, 0.38);
+}
+.lc-pill-light-reported {
+  background: var(--lc-energy-bg);
+  color: var(--lc-energy-ink);
+  border: 1px solid #a7f3d0;
+}
+.lc-pill-light-warn {
+  background: var(--lc-amber-bg);
+  color: var(--lc-amber-ink);
+  border: 1px solid #fde68a;
+}
+.lc-pill-light-cyan {
+  background: var(--lc-cyan-bg);
+  color: var(--lc-cyan-ink);
+  border: 1px solid #a5f3fc;
+}
+
+/* Auth / Guest Session Trigger */
+.lc-auth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lc-border-dark-strong);
+  background: rgba(16, 24, 35, 0.78);
+  color: var(--lc-text-on-dark);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s var(--lc-ease-out), background 0.2s var(--lc-ease-out);
+}
+.lc-auth-btn:hover {
+  border-color: var(--lc-cyan);
+  background: rgba(22, 33, 48, 0.98);
+}
+.lc-auth-btn-light {
+  background: var(--lc-bg-paper);
+  color: var(--lc-ink);
+  border-color: var(--lc-border-light-strong);
+}
+.lc-auth-btn-light:hover {
+  border-color: var(--lc-cyan-ink);
+  background: var(--lc-cyan-bg);
+}
+.lc-auth-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lc-energy);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+  flex-shrink: 0;
+}
+
+/* Auth Status Modal */
+.lc-auth-dialog {
+  border: 1px solid var(--lc-border-dark-strong);
+  border-radius: var(--lc-radius-lg);
+  background: var(--lc-bg-midnight);
+  color: var(--lc-text-on-dark);
+  padding: 24px;
+  width: min(92vw, 480px);
+  box-shadow: var(--lc-shadow-dark);
+}
+.lc-auth-dialog::backdrop {
+  background: rgba(7, 11, 16, 0.68);
+  backdrop-filter: blur(4px);
+}
+.lc-auth-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+.lc-auth-dialog p {
+  margin: 0 0 12px;
+  color: var(--lc-text-muted-on-dark);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.lc-auth-card {
+  border: 1px solid var(--lc-border-dark);
+  background: var(--lc-bg-stage);
+  border-radius: var(--lc-radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.lc-auth-card strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+  color: var(--lc-text-on-dark);
+}
+.lc-auth-card span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--lc-text-muted-on-dark);
+  line-height: 1.45;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 11mm 12mm;
+}

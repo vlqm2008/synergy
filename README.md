@@ -176,6 +176,14 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+## Documentation (`docs/`)
+
+* **Architecture & Design System:** [UX Audit](docs/UX-AUDIT.md) &middot; [Design System ("The Living Campus")](docs/DESIGN-SYSTEM.md) &middot; [Motion & GLSL Choreography](docs/MOTION-DESIGN.md) &middot; [UX Redesign](docs/UX-REDESIGN.md)
+* **Verification, Performance & Attribution:** [Phase 2 & 3 Browser Test Results](docs/TEST-RESULTS.md) &middot; [WebGL & Runtime Performance](docs/PERFORMANCE.md) &middot; [2-Minute Judge Demo Script](docs/DEMO-SCRIPT.md) &middot; [Asset & Dataset Credits](docs/ASSET-CREDITS.md)
+* **Team 06 Handoff Notes (VI):** [Tiến độ Synergy](docs/PROGRESS.md) &middot; [Bàn giao UX/UI](docs/UX-UI-HANDOFF.md) &middot; [Demo 2 phút](docs/DEMO-2-PHUT.md)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Acknowledgments
 
 * [OpenStreetMap](https://www.openstreetmap.org/copyright)

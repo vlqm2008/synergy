@@ -1,0 +1,35 @@
+# Synergy 2.0 — Asset, Dataset & Third-Party Credits (`ASSET-CREDITS.md`)
+
+## 1. Campus Photography (`field/assets/` & `field/credits.html`)
+
+All campus photographs are displayed cleanly without occluding caption overlays, with full attribution and license links surfaced in the Campus Photography cards and [`field/credits.html`](../field/credits.html):
+
+| Campus | Asset Files | Credit & Source | License & Modifications |
+| --- | --- | --- | --- |
+| **VKU (Da Nang, Vietnam)** | `field/assets/vku-facade.webp`, `vku-facade-mobile.webp` | Entrance photograph supplied by **Team 06** ([`field/credits.html#vku-photo`](../field/credits.html#vku-photo)). | Photographer, capture date, and external reuse license unverified; resized and encoded as WebP. |
+| **JNU Ara (Jeju, South Korea)** | `field/assets/jnu-ara-photo.webp`, `jnu-ara-hero-mobile.webp` | `File:Jnuimage.jpg` (`2011-09-24`) by **imagejeju** via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jnuimage.jpg). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Resized, converted to WebP, responsive crop. |
+| **KMUTNB (Bangkok, Thailand)** | `field/assets/kmutnb-river-photo.webp` | `King Mongkut's University of Technology North Bangkok (view from Chao Phraya River).jpg` (`2019-07-25`) by **Sry85** via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:King_Mongkut%27s_University_of_Technology_North_Bangkok_%28view_from_Chao_Phraya_River%29.jpg). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · Resized, converted to WebP, responsive crop. |
+
+## 2. Procedural 3D Architectural References (`field/model-profiles.js`)
+
+3D building massings in **The Living Campus** are original schematic approximations (`Approximate model`) derived from official university publications:
+
+- **VKU Administrative Building:** [VKU captioned building photograph](https://vku.udn.vn/ko/gioi-thieu-korea/)
+- **JNU Ara · Industry–University Cooperation Building (101):** [JNU SDG rendering & floor count (pp. 64–65)](https://jejunu.ac.kr/schoolinfo/help/sdg.htm?act=download&category=257&no=1&seq=220370#page=33) and [Ara campus directory](https://ibsi.jejunu.ac.kr/files/ibsi/menu/202509/f9c09da65d381ec11f4023e926500197.pdf#page=130)
+- **KMUTNB Bangkok · Office of the President (Building 22):** [KMUTNB campus map photograph](https://www.green.kmutnb.ac.th/kmutnb-map/site/view?id=48) and [Office of the President directory](https://op.kmutnb.ac.th/contact.php)
+
+## 3. Energy, Climate & Geospatial Datasets
+
+- **VKU Electricity (2024):** Reported monthly institutional totals ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) + Da Nang ERA5 monthly mean temperature + Vietnam Grid EF (`0.6592 kg CO₂/kWh`, DCC/Quacert 2023; `0.6187 kg CO₂/kWh`, MAE 2026).
+- **JNU Ara Electricity (Jan–Aug 2026):** Reported Ara Lot 1 monthly totals (8 months; Sep–Dec unrecorded) + KMA Jeju temperature + Korea National Grid GHG Factor (`0.4173 kg CO₂e/kWh`, MCEE 2023).
+- **KMUTNB Synthetic Scenario (2024):** Team 06 synthetic 3-building load (`B001–B003`, 27,000 m²) + Thailand TGO illustrative grid factor (`0.5562 kg CO₂/kWh`).
+- **114 Reference Roof Outlines (`data/buildings.geojson`, `data/VKU-north-wing.geojson`):** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- **Solar Irradiance:** [NASA POWER SYN1deg](https://power.larc.nasa.gov/) (2001–2025 climatology).
+
+## 4. Bundled Open-Source Fonts & Libraries
+
+- **Typography:** `Manrope` (`field/assets/manrope-license.txt`, SIL OFL 1.1) and `Inter` (`Inter-license.txt`, SIL OFL 1.1).
+- **Icons:** `Lucide` (`Lucide-license.txt`, ISC).
+- **3D & Motion:** `Three.js` (`field/assets/three-license.txt` / `vendor/three-license.txt`, MIT) and `GSAP + ScrollTrigger` (Standard "No Charge" GreenSock license).
+- **Geospatial, CV & Local OCR:** `Leaflet` (`vendor/leaflet-license.txt`, BSD-2-Clause), `ONNX Runtime Web` (`vendor/ort-license.txt`, MIT), `PDF.js` (`vendor/pdfjs-dist-license.txt`, Apache-2.0), `Tesseract.js` (`vendor/tesseract.js-license.txt`, Apache-2.0).
+- **Navigation Inspiration:** Tool library discovery informed by [SpringWave](https://www.springwave.io.vn/explore.html).

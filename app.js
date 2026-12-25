@@ -111,6 +111,9 @@ function navigate() {
       history.replaceState(null, "", canonical);
     }
   }
+  if (typeof syncDecisionFromUrlParams === "function") {
+    syncDecisionFromUrlParams(options);
+  }
   const publicView = Object.hasOwn(publicPages, view);
   document.body.classList.remove("open");
   document.body.dataset.surface = publicView ? "public" : "workspace";
@@ -146,17 +149,27 @@ function render() {
 
   $("#side").innerHTML = `
     <a class="logo" href="./index.html"><img src="logo.svg" alt="" />Synergy</a>
-    <div class="workspace-context"><span>Current campus</span><a href="#choose">${active.toUpperCase()} · Switch campus</a></div>
-    <div class="navlabel">Workspace</div>
+    <div class="workspace-context">
+      <span>Active campus</span>
+      <a href="#choose">${active.toUpperCase()} · ${escapeHtml(network[active]?.badge || "Switch")}</a>
+    </div>
+    <div class="navlabel">Decision Flow</div>
     ${primaryLinks
       .map(
-        ([id, n, ic]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
+        ([id, n, ic, stepNo]) =>
+          `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}<span>${stepNo}. ${n}</span></a>`
       )
       .join("")}
-    <details class="nav-secondary" ${isToolActive ? "open" : ""}>
-      <summary>Tools &amp; data ${I("chevron-down")}</summary>
-      ${tools
+    <div class="navlabel" style="margin-top:10px">Spatial &amp; AI Labs</div>
+    ${toolLinks
+      .map(
+        ([id, n, ic]) =>
+          `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
+      )
+      .join("")}
+    <details class="nav-secondary" ${refLinks.some(([id]) => id === page) ? "open" : ""}>
+      <summary>Reference benchmarks ${I("chevron-down")}</summary>
+      ${refLinks
         .map(
           ([id, n, ic]) =>
             `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`
@@ -164,8 +177,8 @@ function render() {
         .join("")}
     </details>
     <div class="bottom">
-      <a class="link suite-library-link" href="#tools">${I("layout-dashboard")} Explore tools</a>
-      <a class="link suite-library-link" href="./index.html#lab">${I("sun")} Field Lab</a>
+      <a class="link suite-library-link" href="#tools">${I("layout-dashboard")} Explore all tools</a>
+      <a class="link suite-library-link" href="./index.html#lab">${I("sun")} 3D Energy Shift Lab</a>
       <div class="team">
         <strong>06</strong>
         <div>Team Synergy<small>VKU · JNU · KMUTNB</small></div>
@@ -178,14 +191,19 @@ function render() {
       <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")}</button>
       <div class="crumb">
         ${I("panels-top-left")}
-        <span class="crumb-root">${isPlanner() ? "Campus Decision Workspace" : "Reference Benchmark Lab"}</span>
+        <span class="crumb-root">${isPlanner() ? "Living Campus Workspace" : "Reference Benchmark Lab"}</span>
         <span class="crumb-root">${I("chevron-right")}</span>
         <b>${currentNav[1]}</b>
       </div>
     </div>
     <div class="right">
-      <span class="tag tag-assumption">Separate benchmark data</span>
-      <button type="button" onclick="exportPage()">${I("download")} ${page === "actions" ? "Export log" : "Export CSV"}</button>
+      <div class="bar-actions-slot" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="tag tag-assumption">Separate benchmark data</span>
+        <button type="button" onclick="exportPage()">${I("download")} ${page === "actions" ? "Export log" : "Export CSV"}</button>
+      </div>
+      <button type="button" class="lc-auth-btn lc-auth-btn-light" onclick="openAuthModal()" aria-haspopup="dialog" aria-controls="auth-dialog">
+        <span class="lc-auth-dot" aria-hidden="true"></span><span>Guest · Local</span>
+      </button>
     </div>
   `;
 

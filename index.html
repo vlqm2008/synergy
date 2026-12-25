@@ -1,40 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="synergy-release" content="field-suite-2">
+  <meta name="synergy-release" content="living-campus-3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101e19">
+  <meta name="theme-color" content="#0b1118">
   <script src="./field/legacy-entry.js"></script>
-  <meta name="description" content="Explore university energy data, test an intervention in an interactive 3D lab, and see how Team 06 makes energy-saving decisions traceable.">
-  <title>Synergy Field Lab — Campus Energy, Tested</title>
+  <meta name="description" content="The Living Campus by Team 06: explore verified university electricity records, scrub a 3D GLSL building twin, test interventions with The Energy Shift, and export an A4 decision report.">
+  <title>Synergy — The Living Campus · Campus Energy, Tested</title>
   <link rel="canonical" href="https://vlqm2008.github.io/synergy/">
-  <meta property="og:title" content="Synergy Field Lab · Campus Energy, Tested">
-  <meta property="og:description" content="Explore three campus energy records and test an intervention in a live 3D scenario lab.">
+  <meta property="og:title" content="Synergy · The Living Campus — Campus Energy, Tested">
+  <meta property="og:description" content="Explore three university energy datasets, reveal floor-by-floor energy flows in 3D, and verify operational savings.">
   <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/jnu-ara-photo.webp">
   <link rel="icon" href="./field/assets/synergy.svg">
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field/site.css?v=5">
+  <link rel="stylesheet" href="./field/tokens.css?v=2">
+  <link rel="stylesheet" href="./field/site.css?v=10">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
-  <script defer src="./field/campus-visuals.js?v=3"></script>
-  <script type="module" src="./field/site.js?v=6"></script>
+  <script defer src="./field/campus-visuals.js?v=4"></script>
+  <script type="module" src="./field/site.js?v=11"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">Skip to main content</a>
+  <a class="skip skip-lab" href="#lab">Skip story to Energy Shift Lab</a>
+
   <header class="site-head">
     <div class="frame head-inner">
-      <a class="wordmark" href="#" aria-label="Synergy Field Lab home"><img src="./field/assets/synergy.svg" alt="" width="29" height="29"><strong>Synergy</strong><span>Field Lab</span></a>
-      <nav aria-label="Sections"><a href="#evidence">Evidence</a><a href="#lab">Scenario lab</a><a href="#projects">Projects</a><a href="./workspace.html#tools">Explore tools</a></nav>
-      <a class="head-workspace head-workspace-link" href="./workspace.html#choose">Open workspace</a>
-      <details class="field-menu"><summary>Menu</summary><nav aria-label="Mobile site menu">
-        <a href="#evidence">Campus evidence</a><a href="#lab">Scenario lab</a><a href="#projects">Campus projects</a>
-        <a href="./workspace.html#tools">Explore tools</a><a href="./workspace.html#choose">Open workspace</a>
-      </nav></details>
+      <a class="wordmark" href="#landing" aria-label="Synergy Living Campus home">
+        <img src="./field/assets/synergy.svg" alt="" width="28" height="28">
+        <strong>Synergy</strong>
+        <span>The Living Campus</span>
+      </a>
+      <nav aria-label="Primary sections">
+        <a href="#story">Living 3D</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#lab">Energy Shift</a>
+        <a href="#projects">Projects</a>
+        <a href="./workspace.html#tools">Explore tools</a>
+      </nav>
+      <div class="head-actions">
+        <button type="button" class="lc-auth-btn" id="auth-status-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="auth-dialog">
+          <span class="lc-auth-dot" aria-hidden="true"></span>
+          <span>Guest · Local</span>
+        </button>
+        <a class="button button-cyan head-workspace" data-workspace-plan href="./workspace.html#plan?campus=vku">Open workspace</a>
+      </div>
+      <details class="field-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile site menu">
+          <a href="#story">Living 3D Story</a>
+          <a href="#evidence">Campus evidence</a>
+          <a href="#lab">The Energy Shift</a>
+          <a href="#projects">Campus projects</a>
+          <a href="./workspace.html#tools">Explore tools</a>
+          <a data-workspace href="./workspace.html#home?campus=vku">Open workspace</a>
+          <button type="button" class="mobile-auth-trigger" data-open-auth>Account: Guest (Local session)</button>
+        </nav>
+      </details>
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
+
   <main id="main" tabindex="-1">
+    <!-- ==================== HERO (3-SECOND HOOK) ==================== -->
     <section id="landing" class="hero" aria-labelledby="hero-title">
       <div class="hero-visual">
         <picture>
@@ -42,159 +71,560 @@
           <img id="hero-image" src="./field/assets/jnu-ara-photo.webp" alt="Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." fetchpriority="high" width="1024" height="683">
         </picture>
       </div>
+
       <div class="frame hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><i aria-hidden="true"></i> Team 06 &nbsp; / &nbsp; Global Net-Zero Co-Lab 2026</p>
-          <h1 id="hero-title">Campus energy,<br><em>tested.</em></h1>
-          <p class="hero-lede">Explore electricity data and scenarios for three universities. Change an assumption, see its impact, and leave with a decision you can verify.</p>
-          <div class="hero-actions"><a class="button button-lime" href="#lab">Try the scenario lab</a><a class="hero-secondary" href="./workspace.html#choose">Open workspace</a></div>
+          <p class="eyebrow"><i aria-hidden="true"></i> Team 06 &nbsp;·&nbsp; The Living Campus &nbsp;·&nbsp; Net-Zero Co-Lab 2026</p>
+          <h1 id="hero-title">Campus energy,<br><em>tested in light.</em></h1>
+          <p class="hero-lede">Inspect reported and simulated electricity records across three Asian universities. Separate floors in 3D, scrub live assumptions, and carry a verifiable action plan straight into an A4 decision brief.</p>
+          <div class="hero-actions">
+            <a class="button button-cyan" href="#story">Explore Living 3D Story</a>
+            <a class="button button-outline" href="#lab">Try The Energy Shift</a>
+            <a class="hero-secondary" data-workspace href="./workspace.html#home?campus=vku">Open Workspace →</a>
+          </div>
         </div>
+
         <div class="hero-media-control">
-          <p id="hero-caption" aria-live="polite"><a id="hero-credit" href="https://commons.wikimedia.org/wiki/File:Jnuimage.jpg">JNU Ara · imagejeju · CC BY-SA 4.0</a></p>
-          <div class="hero-views" role="group" aria-label="Hero image">
-            <button type="button" aria-pressed="true" data-hero-scene="jnu">Jeju</button>
+          <div class="hero-views" role="group" aria-label="Campus hero photography">
+            <button type="button" aria-pressed="true" data-hero-scene="jnu">JNU Ara</button>
             <button type="button" aria-pressed="false" data-hero-scene="vku">VKU</button>
             <button type="button" aria-pressed="false" data-hero-scene="kmutnb">KMUTNB</button>
           </div>
         </div>
       </div>
+
       <div class="campus-rail">
-        <div class="frame rail-inner" aria-label="Participating campuses">
-          <span><strong>VKU</strong> Da Nang, Vietnam</span>
-          <span><strong>JNU</strong> Jeju, South Korea</span>
-          <span><strong>KMUTNB</strong> Bangkok, Thailand</span>
+        <div class="frame rail-inner" aria-label="Participating campus datasets and backtest boundaries">
+          <button type="button" class="rail-campus" data-rail-campus="vku" aria-pressed="true">
+            <div class="rail-top"><strong>VKU · Da Nang</strong><span class="lc-pill lc-pill-reported">Reported 2024</span></div>
+            <div class="rail-metrics tabular">1,391,056 kWh &nbsp;·&nbsp; ~15.2% WAPE (10m)</div>
+          </button>
+          <button type="button" class="rail-campus" data-rail-campus="jnu" aria-pressed="false">
+            <div class="rail-top"><strong>JNU Ara · Jeju</strong><span class="lc-pill lc-pill-partial">Partial · 8 mo</span></div>
+            <div class="rail-metrics tabular">1,897,838 kWh &nbsp;·&nbsp; ~8.7% WAPE (6m)</div>
+          </button>
+          <button type="button" class="rail-campus" data-rail-campus="kmutnb" aria-pressed="false">
+            <div class="rail-top"><strong>KMUTNB · Bangkok</strong><span class="lc-pill lc-pill-simulated">Simulated</span></div>
+            <div class="rail-metrics tabular">900,331 kWh &nbsp;·&nbsp; ~19.3% WAPE (10m)</div>
+          </button>
         </div>
       </div>
     </section>
+
+    <!-- ==================== 5-CHAPTER SCROLL STORYTELLING + LIVING 3D STAGE ==================== -->
+    <section id="story" class="story-section" aria-labelledby="story-heading">
+      <div class="frame">
+        <div class="story-topbar">
+          <div>
+            <p class="eyebrow"><i aria-hidden="true"></i> Interactive Architectural Narrative</p>
+            <h2 id="story-heading">From building massing to traceable impact.</h2>
+          </div>
+          <div class="story-skip-bar" role="navigation" aria-label="Narrative shortcuts">
+            <nav class="chapter-dots" aria-label="Story chapters">
+              <a href="#chapter-1" data-chapter-link="0" aria-current="step">01<span>Campus</span></a>
+              <a href="#chapter-2" data-chapter-link="1">02<span>Energy</span></a>
+              <a href="#chapter-3" data-chapter-link="2">03<span>Intervene</span></a>
+              <a href="#chapter-4" data-chapter-link="3">04<span>Impact</span></a>
+              <a href="#chapter-5" data-chapter-link="4">05<span>Workspace</span></a>
+            </nav>
+            <a class="skip-pill" href="#lab">Skip story → Lab</a>
+          </div>
+        </div>
+
+        <div class="story-layout">
+          <!-- Sticky 3D Living Campus Stage (Desktop Right / Mobile Sticky Top) -->
+          <div class="story-stage-col">
+            <div id="model" class="model" aria-label="Interactive 3D campus building model">
+              <div class="model-head">
+                <div class="model-identity">
+                  <span class="lc-pill lc-pill-cyan" id="story-beat-pill">01 · ARCHITECTURE</span>
+                  <strong id="model-name" aria-live="polite">VKU Administrative Building</strong>
+                </div>
+                <div class="model-head-controls">
+                  <label class="sr-only" for="model-campus">Model campus</label>
+                  <select id="model-campus" aria-label="Select 3D model campus">
+                    <option value="vku">VKU · Da Nang</option>
+                    <option value="jnu">JNU Ara · 101</option>
+                    <option value="kmutnb">KMUTNB · Bldg 22</option>
+                  </select>
+                  <button type="button" id="play-reel" class="reel-btn" aria-pressed="false" title="Play 10-second choreographed architecture-to-impact reel">
+                    ▶ 10s Reel
+                  </button>
+                </div>
+              </div>
+
+              <div id="model-stage" class="model-stage" tabindex="0" role="img" aria-label="Approximate 3D architectural model. Use Left and Right arrow keys or drag to rotate.">
+                <img class="model-poster" src="./field/assets/model-vku.webp" alt="" width="960" height="536" decoding="async">
+                <div class="reel-timeline-hud" id="reel-timeline-hud" aria-hidden="true">
+                  <div class="reel-beats">
+                    <span class="is-beat" data-reel-beat="architecture">01 ARCHITECTURE</span>
+                    <span data-reel-beat="energy">02 ENERGY</span>
+                    <span data-reel-beat="intervention">03 INTERVENTION</span>
+                    <span data-reel-beat="impact">04 IMPACT</span>
+                  </div>
+                  <div class="reel-track"><div class="reel-fill" id="reel-progress-fill"></div></div>
+                </div>
+                <div class="model-hud-overlay" aria-live="polite">
+                  <div class="hud-chip">
+                    <span class="hud-label" id="model-layer">Lighting circuit</span>
+                    <strong class="story-hud-val" id="hud-impact">3,200 kWh avoided</strong>
+                  </div>
+                  <div class="hud-chip hud-chip-dim">
+                    <span class="hud-label" id="hud-boundary-badge">Reported 2024 · ~15.2% WAPE</span>
+                    <span class="hud-sub" id="hud-carbon">2.109 t CO₂ avoided</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="model-foot">
+                <p class="approx-badge"><span aria-hidden="true">◇</span> Approximate model · Campus-level meter boundary</p>
+                <div class="model-controls" hidden>
+                  <button type="button" id="model-turn" aria-label="Rotate campus model 45 degrees">Rotate</button>
+                  <button type="button" id="model-floors" aria-pressed="false">Separate floors</button>
+                  <button type="button" id="model-wire" aria-pressed="false">Wireframe</button>
+                </div>
+              </div>
+
+              <div class="model-evidence">
+                <p id="model-reference">Three visible levels, blue and white frontage and a glazed entrance. Dimensions are approximate. Scenario layers use campus-level data.</p>
+                <div id="model-sources"><a href="https://vku.udn.vn/ko/gioi-thieu-korea/">VKU · captioned building photograph</a></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Scroll Narrative Chapters (Natural scroll, smooth reverse, no scroll-hijack) -->
+          <div class="story-chapters">
+            <article id="chapter-1" class="story-chapter is-active" data-chapter="0">
+              <p class="chapter-num">Chapter 01 · Architecture</p>
+              <h3>Ground the model in real campus boundaries.</h3>
+              <p>Every university meter tells a different story. Before proposing solar panels or retrofits, Synergy pairs schematic administration buildings with their true evidence scope — distinguishing institution-wide utility totals from partial-year records and synthetic simulations.</p>
+              <div class="chapter-campus-pills" role="group" aria-label="Switch active campus in Chapter 1">
+                <button type="button" data-campus="vku" aria-pressed="true">VKU · Da Nang</button>
+                <button type="button" data-campus="jnu" aria-pressed="false">JNU Ara · Jeju</button>
+                <button type="button" data-campus="kmutnb" aria-pressed="false">KMUTNB · Bangkok</button>
+              </div>
+            </article>
+
+            <article id="chapter-2" class="story-chapter" data-chapter="1">
+              <p class="chapter-num">Chapter 02 · Reveal Energy</p>
+              <h3>Separate floors to expose baseline demand.</h3>
+              <p>As the floor plates separate, structural wireframe lines and GLSL energy conduits reveal daily load intensity and seasonal peaks — without pretending room-level sub-meters exist where only whole-campus bills were recorded.</p>
+              <div class="chapter-stat-row tabular">
+                <div><span>Daily intensity</span><strong id="ch2-daily">3,801 kWh/day</strong></div>
+                <div><span>Peak recorded month</span><strong id="ch2-peak">May · 140,420 kWh</strong></div>
+              </div>
+            </article>
+
+            <article id="chapter-3" class="story-chapter" data-chapter="2">
+              <p class="chapter-num">Chapter 03 · Change One Thing</p>
+              <h3>Test a single reproducible operational lever.</h3>
+              <p>Avoid black-box percentage guesses. Select one transparent physical mechanism — replacing 40 W tubes with 24 W LEDs, stress-testing a +2 °C hotter month, or tracking circular fixture reuse — and watch the building circuits respond immediately.</p>
+              <div class="chapter-mode-pills" role="group" aria-label="Select intervention mode">
+                <button type="button" data-mode="lighting" aria-pressed="true">Lighting (40W → 24W)</button>
+                <button type="button" data-mode="heat" aria-pressed="false">Hotter month (+2 °C)</button>
+                <button type="button" data-mode="reuse" aria-pressed="false">Circular reuse (100 units)</button>
+              </div>
+            </article>
+
+            <article id="chapter-4" class="story-chapter" data-chapter="3">
+              <p class="chapter-num">Chapter 04 · See The Difference</p>
+              <h3>Re-assemble the building with audited math.</h3>
+              <p>Floors lock back into place with updated circuit intensity. Every kilowatt-hour and Scope-2 emission estimate prints its exact formula alongside the chronological forecast backtest error (WAPE).</p>
+              <div class="chapter-formula-box tabular">
+                <strong id="ch4-result">3,200 kWh avoided · 2.109 t CO₂ avoided</strong>
+                <code id="ch4-formula">100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000</code>
+              </div>
+            </article>
+
+            <article id="chapter-5" class="story-chapter" data-chapter="4">
+              <p class="chapter-num">Chapter 05 · Workspace Handoff</p>
+              <h3>Carry your assumptions into the decision suite.</h3>
+              <p>Continue directly into the unified Workspace to inspect expanding-window forecasts, compare lighting vs. schedule curtailment, validate 114 OpenStreetMap roof outlines, or print a one-page A4 executive decision summary.</p>
+              <div class="chapter-cta-row">
+                <a class="button button-cyan" data-workspace-plan href="./workspace.html#plan?campus=vku">Continue in Workspace #plan →</a>
+                <a class="button button-outline" href="#lab">Fine-tune in Energy Shift ↓</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CAMPUS EVIDENCE & MONTHLY CHART (PRE-RENDERED + INTERACTIVE) ==================== -->
     <section id="evidence" class="evidence section-pad" aria-labelledby="evidence-title">
       <div class="frame">
         <header class="section-title" data-reveal>
-          <div><p class="eyebrow">Campus evidence</p><h2 id="evidence-title">Read the meter<br>before you act.</h2></div>
-          <p>Switch campuses to see what each dataset can support. Compare the reporting period and meter boundary before interpreting the numbers.</p>
+          <div>
+            <p class="eyebrow"><i aria-hidden="true"></i> Meter Evidence &amp; Forecast Boundary</p>
+            <h2 id="evidence-title">Read the meter<br>before you act.</h2>
+          </div>
+          <p>Switch campuses to inspect monthly electricity readings, next-month chronological forecasts, WAPE backtest accuracy, and unrecorded gaps.</p>
         </header>
+
         <div class="evidence-panel">
           <p id="campus-url-status" class="data-note campus-url-status" role="status" hidden></p>
-          <div class="campus-switch" role="group" aria-label="Campus data">
-            <button type="button" data-campus="vku" aria-pressed="true"><strong>VKU</strong><span>Vietnam</span></button>
-            <button type="button" data-campus="jnu" aria-pressed="false"><strong>JNU</strong><span>South Korea</span></button>
-            <button type="button" data-campus="kmutnb" aria-pressed="false"><strong>KMUTNB</strong><span>Thailand</span></button>
+
+          <div class="campus-switch" role="group" aria-label="Campus dataset switcher">
+            <button type="button" data-campus="vku" aria-pressed="true">
+              <div class="switch-top"><strong>VKU</strong><span class="lc-pill lc-pill-light-reported">Reported · 2024</span></div>
+              <span class="switch-sub">Da Nang, Vietnam · ~15.2% WAPE / 10m</span>
+            </button>
+            <button type="button" data-campus="jnu" aria-pressed="false">
+              <div class="switch-top"><strong>JNU Ara</strong><span class="lc-pill lc-pill-light-warn">Partial · 8 mo</span></div>
+              <span class="switch-sub">Jeju, South Korea · ~8.7% WAPE / 6m</span>
+            </button>
+            <button type="button" data-campus="kmutnb" aria-pressed="false">
+              <div class="switch-top"><strong>KMUTNB</strong><span class="lc-pill lc-pill-light-warn">Simulated · 2024</span></div>
+              <span class="switch-sub">Bangkok, Thailand · ~19.3% WAPE / 10m</span>
+            </button>
           </div>
+
           <div class="evidence-grid" id="campus-evidence">
             <div class="evidence-stat" aria-live="polite">
-              <p id="data-badge" class="data-badge">Reported</p>
-              <h3 id="campus-title">VKU electricity use</h3>
-              <div><strong class="data-total" id="campus-total">1,391,056</strong><span class="unit"> kWh</span></div>
-              <p id="campus-period" class="data-period">January–December 2024</p>
-              <p id="campus-scope">Institution-wide monthly electricity totals.</p>
-            </div>
-            <div class="plot">
-              <div class="plot-caption"><h3>Electricity by month</h3><output id="month-readout"></output></div>
-              <div class="chart-contents" aria-label="Monthly electricity chart">
-                <div class="chart-axis" aria-hidden="true"><span id="axis-top"></span><span id="axis-mid"></span><span>0</span></div>
-                <div class="chart" id="chart"></div>
+              <div class="stat-badges">
+                <span id="data-badge" class="data-badge">Reported campus totals</span>
+                <span id="wape-badge" class="wape-badge tabular">15.2% WAPE · 10 test mo</span>
               </div>
-              <p class="data-note" id="data-note"></p>
+              <h3 id="campus-title">VKU electricity use</h3>
+              <div class="total-wrap"><strong class="data-total tabular" id="campus-total">1,391,056</strong><span class="unit"> kWh</span></div>
+              <p id="campus-period" class="data-period">January–December 2024 · 366 days</p>
+              <p id="campus-scope">All-campus electricity for VKU in Da Nang. The records support month-to-month comparison across the institution.</p>
+
+              <div class="forecast-mini-card tabular">
+                <div>
+                  <span class="mini-label">Next-month forecast (<span id="fc-month-label">Jan 2025</span>)</span>
+                  <strong id="fc-kwh-value">104,934 kWh</strong>
+                </div>
+                <span id="fc-method-note">Last-month repeat · 15.2% WAPE across 10 chronological test months</span>
+              </div>
+            </div>
+
+            <div class="plot">
+              <div class="plot-caption">
+                <div>
+                  <h3>Electricity by month</h3>
+                  <span class="plot-sub" id="plot-subtitle">Observed monthly kWh + chronological next-month forecast</span>
+                </div>
+                <output id="month-readout" class="tabular">May 2024 · 140,420 kWh (Peak)</output>
+              </div>
+
+              <div class="chart-legend" aria-hidden="true">
+                <span><i class="swatch-bar"></i> Recorded kWh</span>
+                <span><i class="swatch-peak"></i> Peak month</span>
+                <span><i class="swatch-fc"></i> Next-month forecast</span>
+                <span><i class="swatch-gap"></i> Unrecorded gap</span>
+              </div>
+
+              <!-- Pre-rendered VKU 2024 bars guarantee chart is NEVER empty or zero even before JS executes -->
+              <div class="chart-contents" role="region" aria-label="Monthly electricity consumption and forecast chart">
+                <div class="chart-axis tabular" aria-hidden="true">
+                  <span id="axis-top">150k</span>
+                  <span id="axis-mid">75k</span>
+                  <span>0</span>
+                </div>
+                <div class="chart" id="chart" style="--cols:13">
+                  <button type="button" class="chart-slot" data-month="0" aria-pressed="false" aria-label="Jan 2024, 92,234 kWh" style="--bar:0.6149"><span class="bar" aria-hidden="true"></span><span class="chart-month">Jan</span></button>
+                  <button type="button" class="chart-slot" data-month="1" aria-pressed="false" aria-label="Feb 2024, 58,048 kWh" style="--bar:0.3870"><span class="bar" aria-hidden="true"></span><span class="chart-month">Feb</span></button>
+                  <button type="button" class="chart-slot" data-month="2" aria-pressed="false" aria-label="Mar 2024, 133,824 kWh" style="--bar:0.8922"><span class="bar" aria-hidden="true"></span><span class="chart-month">Mar</span></button>
+                  <button type="button" class="chart-slot" data-month="3" aria-pressed="false" aria-label="Apr 2024, 134,739 kWh" style="--bar:0.8983"><span class="bar" aria-hidden="true"></span><span class="chart-month">Apr</span></button>
+                  <button type="button" class="chart-slot is-month is-peak" data-month="4" aria-pressed="true" aria-label="May 2024, 140,420 kWh, peak month" style="--bar:0.9361"><span class="bar" aria-hidden="true"></span><span class="chart-month">May</span></button>
+                  <button type="button" class="chart-slot" data-month="5" aria-pressed="false" aria-label="Jun 2024, 134,924 kWh" style="--bar:0.8995"><span class="bar" aria-hidden="true"></span><span class="chart-month">Jun</span></button>
+                  <button type="button" class="chart-slot" data-month="6" aria-pressed="false" aria-label="Jul 2024, 97,044 kWh" style="--bar:0.6470"><span class="bar" aria-hidden="true"></span><span class="chart-month">Jul</span></button>
+                  <button type="button" class="chart-slot" data-month="7" aria-pressed="false" aria-label="Aug 2024, 114,842 kWh" style="--bar:0.7656"><span class="bar" aria-hidden="true"></span><span class="chart-month">Aug</span></button>
+                  <button type="button" class="chart-slot" data-month="8" aria-pressed="false" aria-label="Sep 2024, 131,977 kWh" style="--bar:0.8798"><span class="bar" aria-hidden="true"></span><span class="chart-month">Sep</span></button>
+                  <button type="button" class="chart-slot" data-month="9" aria-pressed="false" aria-label="Oct 2024, 132,613 kWh" style="--bar:0.8841"><span class="bar" aria-hidden="true"></span><span class="chart-month">Oct</span></button>
+                  <button type="button" class="chart-slot" data-month="10" aria-pressed="false" aria-label="Nov 2024, 115,457 kWh" style="--bar:0.7697"><span class="bar" aria-hidden="true"></span><span class="chart-month">Nov</span></button>
+                  <button type="button" class="chart-slot" data-month="11" aria-pressed="false" aria-label="Dec 2024, 104,934 kWh" style="--bar:0.6996"><span class="bar" aria-hidden="true"></span><span class="chart-month">Dec</span></button>
+                  <button type="button" class="chart-slot is-forecast" data-forecast="true" aria-pressed="false" aria-label="Forecast Jan 2025, 104,934 kWh" style="--bar:0.6996"><span class="bar" aria-hidden="true"></span><span class="chart-month">Fcst</span></button>
+                </div>
+              </div>
+
+              <p class="data-note" id="data-note">The meter boundary covers the whole institution. A room-level saving needs its own measurement.</p>
+
+              <div class="evidence-footer-actions">
+                <details class="monthly-table-details">
+                  <summary>Inspect monthly table &amp; CSV</summary>
+                  <div class="monthly-table-wrap">
+                    <table class="monthly-table tabular">
+                      <thead><tr><th scope="col">Month</th><th scope="col" class="num">Electricity (kWh)</th><th scope="col" class="num">Daily avg (kWh/d)</th></tr></thead>
+                      <tbody id="evidence-table-body">
+                        <tr><th scope="row">Jan 2024</th><td class="num">92,234</td><td class="num">2,975</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+                <div class="evidence-cta-group">
+                  <button type="button" class="button button-paper button-sm" id="export-evidence-csv">Export monthly CSV</button>
+                  <a class="button button-dark button-sm" data-workspace-audit href="./workspace.html#audit?campus=vku">Open full Audit →</a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-    <section id="views" class="field-views section-pad" aria-labelledby="views-title">
-      <div class="frame">
-        <header class="section-title" data-reveal>
-          <div><p class="eyebrow">Campus imagery</p><h2 id="views-title">See where the<br>numbers come from.</h2></div>
-          <p>Explore the real settings for Synergy’s three campus scopes. Campus photographs show each location. Refer to the meter records for the energy data boundaries.</p>
-        </header>
-        <div id="field-places" class="field-places"></div>
-      </div>
-    </section>
+
+    <!-- ==================== SIGNATURE INTERACTION: THE ENERGY SHIFT ==================== -->
     <section id="lab" class="lab section-pad" tabindex="-1" aria-labelledby="lab-title">
       <div class="frame">
         <header class="section-title" data-reveal>
-          <div><p class="eyebrow">Interactive model</p><h2 id="lab-title">Try one change.</h2></div>
-          <p>Explore approximate models of the campus administration buildings. Scenario calculations use the selected campus dataset and the assumptions you enter.</p>
+          <div>
+            <p class="eyebrow"><i aria-hidden="true"></i> Signature Interaction · The Energy Shift</p>
+            <h2 id="lab-title">Scrub before &amp; after.<br>Edit every assumption.</h2>
+          </div>
+          <p>Drag or use arrow keys on the comparison slider while tuning live assumptions. Every change synchronizes with the 3D building twin and carries straight into Workspace <code>#plan</code>.</p>
         </header>
+
         <div class="lab-bar">
-          <div class="lab-modes" role="group" aria-label="Scenario">
+          <div class="lab-modes" role="group" aria-label="Intervention scenario mode">
             <button type="button" data-mode="lighting" aria-pressed="true">Lighting retrofit</button>
-            <button type="button" data-mode="heat" aria-pressed="false">Hotter month</button>
+            <button type="button" data-mode="heat" aria-pressed="false">Hotter month (+Δ°C)</button>
             <button type="button" data-mode="reuse" aria-pressed="false">Equipment reuse</button>
           </div>
-          <label class="lab-campus-picker">Model campus
-            <select id="model-campus"><option value="" disabled>Choose a campus</option><option value="vku">VKU</option><option value="jnu">JNU Ara</option><option value="kmutnb">KMUTNB</option></select>
-          </label>
+          <div class="lab-campus-status">
+            <span class="lc-pill lc-pill-cyan" id="shift-campus-pill">VKU · Reported 2024</span>
+            <a class="button button-cyan button-sm" data-workspace-plan href="./workspace.html#plan?campus=vku">Sync to Workspace #plan →</a>
+          </div>
         </div>
-        <div class="lab-grid" id="campus-experiment">
-          <div id="model" class="model">
-            <div class="model-head"><span id="model-name" aria-live="polite">VKU Administrative Building</span><span id="model-layer">Lighting circuit</span></div>
-            <div id="model-stage" class="model-stage" aria-hidden="true">
-              <img class="model-poster" alt="" width="960" height="536" decoding="async" hidden>
+
+        <div class="shift-grid" id="campus-experiment">
+          <!-- Left: Interactive Before / After Energy Shift Comparison Stage -->
+          <div class="shift-stage-card">
+            <div class="shift-stage-head">
+              <div>
+                <span class="shift-tag shift-tag-before">BEFORE · Baseline</span>
+                <span class="shift-tag shift-tag-after" id="shift-after-tag">AFTER · LED Retrofit</span>
+              </div>
+              <output for="shift-slider" id="shift-pct-readout" class="tabular">50% split comparison</output>
             </div>
-            <div class="model-foot">
-              <p>Approximate model</p>
-              <div class="model-controls" hidden>
-                <button type="button" id="model-turn" aria-label="Rotate campus model">Rotate</button>
-                <button type="button" id="model-floors" aria-pressed="false">Separate floors</button>
+
+            <div class="shift-viewport" id="shift-viewport" style="--split:50%">
+              <!-- Pinned Non-Clipped Before / After Readouts (never sliced by divider!) -->
+              <div class="shift-hud-row">
+                <div class="shift-kpi-card shift-kpi-before">
+                  <p class="shift-pane-eyebrow" id="before-eyebrow">BEFORE · 40 W BASELINE</p>
+                  <strong class="shift-big-num tabular" id="before-load-num">1,391,056 kWh</strong>
+                  <p class="shift-pane-sub" id="before-load-sub">Recorded baseline · 917.0 t CO₂</p>
+                </div>
+                <div class="shift-kpi-card shift-kpi-after">
+                  <p class="shift-pane-eyebrow" id="after-eyebrow">AFTER · 24 W LED RETROFIT</p>
+                  <strong class="shift-big-num tabular" id="after-load-num">1,387,856 kWh</strong>
+                  <p class="shift-pane-sub" id="after-load-sub">−3,200 kWh (−2.109 t CO₂)</p>
+                </div>
+              </div>
+
+              <!-- Base Layer: AFTER Circuit Schematic -->
+              <div class="shift-pane shift-pane-after" aria-hidden="true">
+                <div class="shift-circuit-bars" id="after-bars">
+                  <span style="--h:46%"></span><span style="--h:50%"></span><span style="--h:42%"></span><span style="--h:54%"></span><span style="--h:48%"></span><span style="--h:44%"></span><span style="--h:51%"></span><span style="--h:45%"></span><span style="--h:49%"></span><span style="--h:43%"></span>
+                </div>
+              </div>
+
+              <!-- Clipped Top Layer: BEFORE Circuit Schematic -->
+              <div class="shift-pane shift-pane-before" aria-hidden="true">
+                <div class="shift-circuit-bars shift-circuit-bars-warm">
+                  <span style="--h:82%"></span><span style="--h:88%"></span><span style="--h:76%"></span><span style="--h:94%"></span><span style="--h:86%"></span><span style="--h:79%"></span><span style="--h:91%"></span><span style="--h:84%"></span><span style="--h:87%"></span><span style="--h:80%"></span>
+                </div>
+              </div>
+
+              <!-- Visual Divider Handle -->
+              <div class="shift-divider" aria-hidden="true">
+                <span class="shift-handle">⇄</span>
+              </div>
+
+              <!-- Accessible Native Range Input covering Touch, Mouse & Keyboard Arrows -->
+              <input
+                type="range"
+                id="shift-slider"
+                class="shift-range-overlay"
+                min="0"
+                max="100"
+                step="1"
+                value="50"
+                aria-label="Before and after intervention reveal percentage"
+              >
+            </div>
+
+            <div class="shift-metrics-strip tabular">
+              <div class="shift-metric">
+                <span>Baseline period load</span>
+                <strong id="shift-m-base">1,391,056 kWh</strong>
+              </div>
+              <div class="shift-metric shift-metric-accent">
+                <span id="shift-m-delta-label">Modeled delta</span>
+                <strong id="shift-m-delta">−3,200 kWh</strong>
+              </div>
+              <div class="shift-metric">
+                <span>Scope-2 carbon impact</span>
+                <strong id="shift-m-carbon">−2.109 t CO₂</strong>
               </div>
             </div>
-            <div class="model-evidence"><p id="model-reference"></p><div id="model-sources"></div></div>
           </div>
+
+          <!-- Right: Live Editable Assumptions Panel -->
           <div id="experiment" class="experiment"></div>
         </div>
       </div>
     </section>
+
+    <!-- ==================== SOURCED CAMPUS IMAGERY (NO PHOTO OVERLAY LABELS) ==================== -->
+    <section id="views" class="field-views section-pad" aria-labelledby="views-title">
+      <div class="frame">
+        <header class="section-title" data-reveal>
+          <div>
+            <p class="eyebrow"><i aria-hidden="true"></i> Campus Photography &amp; Scope</p>
+            <h2 id="views-title">See where the<br>numbers come from.</h2>
+          </div>
+          <p>Real campus views for VKU, JNU Ara, and KMUTNB. Photographs remain clean and unobstructed, with full attribution and meter-scope boundaries below each frame.</p>
+        </header>
+        <div id="field-places" class="field-places">
+          <article class="field-place">
+            <figure><img src="./field/assets/vku-facade.webp" alt="Blue-glass VKU entrance with the university logo and multilingual name signage." loading="lazy" width="1080" height="720"></figure>
+            <div class="field-place-body">
+              <p class="eyebrow">Da Nang, Vietnam</p>
+              <h3>VKU</h3>
+              <p>2024 · Reported campus total</p>
+              <div class="field-place-links">
+                <a class="button button-paper button-sm" data-lab-campus="vku" href="#lab">Test VKU</a>
+                <a href="./field/credits.html#vku-photo" aria-label="Image source for VKU">Image source</a>
+              </div>
+            </div>
+          </article>
+          <article class="field-place">
+            <figure><img src="./field/assets/jnu-ara-photo.webp" alt="Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." loading="lazy" width="1080" height="720"></figure>
+            <div class="field-place-body">
+              <p class="eyebrow">Jeju, South Korea</p>
+              <h3>JNU Ara</h3>
+              <p>Jan–Aug 2026 · Partial meter record</p>
+              <div class="field-place-links">
+                <a class="button button-paper button-sm" data-lab-campus="jnu" href="#lab">Test JNU Ara</a>
+                <a href="https://commons.wikimedia.org/wiki/File:Jnuimage.jpg" aria-label="Image source for JNU Ara">Image source</a>
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+              </div>
+            </div>
+          </article>
+          <article class="field-place">
+            <figure><img src="./field/assets/kmutnb-river-photo.webp" alt="KMUTNB university buildings on the bank of the Chao Phraya River in Bangkok, viewed from across the water." loading="lazy" width="1080" height="720"></figure>
+            <div class="field-place-body">
+              <p class="eyebrow">Bangkok, Thailand</p>
+              <h3>KMUTNB</h3>
+              <p>2024 · Simulated electricity use</p>
+              <div class="field-place-links">
+                <a class="button button-paper button-sm" data-lab-campus="kmutnb" href="#lab">Test KMUTNB</a>
+                <a href="https://commons.wikimedia.org/wiki/File:King_Mongkut%27s_University_of_Technology_North_Bangkok_%28view_from_Chao_Phraya_River%29.jpg" aria-label="Image source for KMUTNB">Image source</a>
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DOCUMENTED CAMPUS PROJECTS ==================== -->
     <section id="projects" class="field-projects section-pad" aria-labelledby="projects-title">
       <div class="frame">
         <header class="section-title" data-reveal>
-          <div><p class="eyebrow">Campus project references</p><h2 id="projects-title">What universities<br>are putting to work.</h2></div>
-          <p>Two documented initiatives show how campuses use energy infrastructure as a place to learn and test ideas.</p>
+          <div>
+            <p class="eyebrow"><i aria-hidden="true"></i> Public Reference Projects</p>
+            <h2 id="projects-title">What universities<br>are putting to work.</h2>
+          </div>
+          <p>Two documented initiatives illustrate how campuses turn energy infrastructure into living laboratories — kept explicitly distinct from Synergy’s modeled scenarios.</p>
         </header>
         <div class="field-project-grid">
           <article class="field-project">
             <p class="field-project-meta"><span>Operating since 2018</span> Da Nang, Vietnam</p>
             <h3>Metered rooftop solar at UD-DUT</h3>
-            <p>The University of Danang documents a 49.6 kWp SolarBK installation at its University of Science and Technology. Its digital meters track production and provide data for teaching and research.</p>
-            <p class="field-project-context">UD-DUT is a separate campus from VKU. Synergy’s VKU electricity totals relate to VKU.</p>
-            <div class="field-project-links"><a href="https://www.udn.vn/english/Sustainable-Development-Goals/use-of-low-carbon-energy-2024">Read the university report</a><a href="./workspace.html#solar?campus=vku">Open the solar tool</a></div>
+            <p>The University of Danang documents a 49.6 kWp SolarBK installation at its University of Science and Technology. Digital meters log generation for teaching and operational research.</p>
+            <p class="field-project-context">Boundary note: UD-DUT is a separate member campus from VKU. Synergy’s VKU electricity series pertains exclusively to VKU.</p>
+            <div class="field-project-links">
+              <a href="https://www.udn.vn/english/Sustainable-Development-Goals/use-of-low-carbon-energy-2024">Read university report ↗</a>
+              <a href="./workspace.html#solar?campus=vku">Inspect 114 roof outlines →</a>
+            </div>
           </article>
           <article class="field-project">
             <p class="field-project-meta"><span>Site agreement · Nov 2026</span> Jeju, South Korea</p>
-            <h3>Green hydrogen research at JNU</h3>
-            <p>Jeju National University and Korea Hydro &amp; Nuclear Power announced a site agreement for a research and demonstration center at Ara Campus. Its remit includes testing hydrogen production with variable renewable power.</p>
-            <p class="field-project-context">Project status is an announced site agreement. The Ara Lot 1 meter series is a separate dataset.</p>
-            <div class="field-project-links"><a href="https://www.fnnews.com/news/202611121628551160">Read the project coverage</a><a href="./workspace.html#audit?campus=jnu">Review JNU evidence</a></div>
+            <h3>Green hydrogen research at JNU Ara</h3>
+            <p>Jeju National University and Korea Hydro &amp; Nuclear Power announced a site agreement at Ara Campus to test green hydrogen demonstration systems with variable renewable power.</p>
+            <p class="field-project-context">Boundary note: Announced research agreement; separate from the Ara Lot 1 January–August 2026 electricity series.</p>
+            <div class="field-project-links">
+              <a href="https://www.fnnews.com/news/202611121628551160">Read project coverage ↗</a>
+              <a href="./workspace.html#audit?campus=jnu">Review JNU Ara evidence →</a>
+            </div>
           </article>
         </div>
       </div>
     </section>
+
+    <!-- ==================== TRACEABLE DECISION NOTE & WORKSPACE BRIDGE ==================== -->
     <section id="about" class="about section-pad" aria-labelledby="about-title">
       <div class="frame">
         <div class="about-grid">
-          <header data-reveal><p class="eyebrow">What Synergy adds</p><h2 id="about-title">Make the decision<br>traceable.</h2><p>Every estimate carries its inputs, data boundary and next verification step. A facilities team can see what to measure before treating a projected saving as a result.</p><a class="button button-dark" data-workspace href="./workspace.html#home?campus=vku">Open Synergy workspace</a></header>
+          <header data-reveal>
+            <p class="eyebrow"><i aria-hidden="true"></i> Decision Governance</p>
+            <h2 id="about-title">Make every number<br>traceable.</h2>
+            <p>Every Synergy estimate carries its inputs, meter boundary, forecast WAPE, and physical verification protocol — ready for A4 PDF printing or CSV audit export.</p>
+            <div class="about-actions">
+              <a class="button button-cyan" data-workspace-plan href="./workspace.html#plan?campus=vku">Open Scenario in Workspace #plan</a>
+              <a class="button button-paper" href="./workspace.html#tools">Browse all 8 energy tools</a>
+            </div>
+          </header>
+
           <article class="decision-note" aria-labelledby="note-heading">
-            <p class="eyebrow">Your scenario summary</p>
+            <p class="eyebrow">Live Scenario Brief</p>
             <h3 id="note-heading">Lighting retrofit</h3>
-            <dl><div><dt>Selected evidence</dt><dd id="note-source">VKU · January–December 2024</dd></div>
-            <div><dt>Modeled result</dt><dd id="note-result">3,200 kWh avoided</dd></div>
-            <div><dt>Verification step</dt><dd id="note-verify">Measure a pilot lighting circuit before and after the retrofit.</dd></div></dl>
-            <button type="button" id="download" class="button button-paper">Download decision note</button>
+            <dl class="tabular">
+              <div><dt>Selected evidence</dt><dd id="note-source">VKU · January–December 2024 · Reported campus totals</dd></div>
+              <div><dt>Modeled result</dt><dd id="note-result">3,200 kWh avoided · 2.109 t CO₂ avoided</dd></div>
+              <div><dt>On-site verification step</dt><dd id="note-verify">Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps.</dd></div>
+            </dl>
+            <div class="note-actions">
+              <button type="button" id="download" class="button button-dark">Download decision note (.txt)</button>
+              <a class="button button-paper" data-workspace-report href="./workspace.html#report?campus=vku">A4 Report &amp; Print PDF →</a>
+            </div>
           </article>
         </div>
+
         <div class="source-list">
-          <details><summary>Data boundaries and methods</summary>
-            <p><strong>VKU.</strong> Reported campus-wide totals for 2024. <strong>JNU.</strong> Reported Ara Lot 1 readings for January–August 2026. The address and meter boundary need confirmation. <strong>KMUTNB.</strong> Simulated three-building scenario in 2024.</p>
-            <p>Campus photographs show VKU, JNU Ara and KMUTNB. Image credits are listed separately. The 3D administration buildings are approximate, with references beside each model. Energy and temperature effects use assumptions you can edit. Reuse counts describe planned destinations. The full app also offers a roof validation lab with 114 OpenStreetMap reference outlines.</p>
-            <a href="./workspace.html#sources">View Synergy data sources</a> · <a href="./field/credits.html">Image and motion credits</a>
+          <details>
+            <summary>Data boundaries, forecast backtests, and attribution</summary>
+            <p><strong>VKU (Da Nang):</strong> 12 reported campus-wide monthly totals for 2024 (~15.2% WAPE across 10 chronological test months). <strong>JNU Ara (Jeju):</strong> 8 reported Ara Lot 1 monthly readings for Jan–Aug 2026 (~8.7% WAPE across 6 test months; Sep–Dec 2026 remain explicit gaps and are never annualized; two street addresses share one lot ID). <strong>KMUTNB (Bangkok):</strong> Simulated 3-building scenario for 2024 (~19.3% WAPE across 10 simulated test months).</p>
+            <p>3D administration building models are schematic approximations paired with official university references. Rooftop screening includes 114 OpenStreetMap building outlines (ODbL 1.0) requiring field survey before engineering procurement. Local AI Advisor runs 100% offline by default, with explicit payload disclosure before optional Gemini API queries.</p>
+            <p><a href="./workspace.html#sources">Workspace data sources</a> · <a href="./field/credits.html">Image &amp; motion credits</a> · <a href="./workspace.html#case">VKU retrofit case study</a></p>
           </details>
         </div>
       </div>
     </section>
   </main>
-  <footer class="site-foot"><div class="frame foot-inner">
-    <a class="wordmark" href="#"><img src="./field/assets/synergy.svg" alt="" width="26" height="26"><strong>Synergy</strong></a>
-    <p>Team 06 · Global Net-Zero AI Co-Lab &amp; Hackathon 2026</p>
-    <a href="https://github.com/vlqm2008/synergy">Project source</a>
-  </div></footer>
-  <noscript><p class="noscript">Enable JavaScript to use the chart and scenario controls. You can still open the Synergy workspace.</p></noscript>
+
+  <footer class="site-foot">
+    <div class="frame foot-inner">
+      <a class="wordmark" href="#landing"><img src="./field/assets/synergy.svg" alt="" width="24" height="24"><strong>Synergy</strong><span>Team 06</span></a>
+      <p>Global Net-Zero AI Co-Lab &amp; Hackathon 2026 · VKU · JNU · KMUTNB</p>
+      <div class="foot-links">
+        <a href="./workspace.html#tools">Explore tools</a>
+        <a href="./field/credits.html">Image credits</a>
+        <a href="https://github.com/vlqm2008/synergy">GitHub source</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Honest Guest / Planned Supabase Auth Status Dialog -->
+  <dialog id="auth-dialog" role="dialog" aria-modal="true" class="lc-auth-dialog" aria-labelledby="auth-dialog-title">
+    <h2 id="auth-dialog-title">Workspace Session &amp; Authentication Status</h2>
+    <p>Synergy runs cleanly in your browser with zero mandatory login or hidden telemetry.</p>
+    <div class="lc-auth-card">
+      <strong>Active now · Guest Session (Browser-Local)</strong>
+      <span>Scenario assumptions, imported session bills, and edited roof outlines are stored locally on this device (`localStorage` / session memory). No raw utility bills or roof coordinates leave your browser.</span>
+    </div>
+    <div class="lc-auth-card">
+      <strong>Planned roadmap · Supabase Auth + GitHub OAuth</strong>
+      <span>Cross-device Team 06 workspace sync is planned via Supabase Auth (GitHub OAuth provider with publishable URL/anon key and backend Row-Level Security policies). Not active on this public static GitHub Pages build.</span>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+      <button type="button" class="button button-cyan button-sm" id="auth-dialog-close">Got it</button>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Enable JavaScript to interact with the 3D Living Campus model and live assumption sliders. Baseline VKU monthly figures remain readable above, and you can open the Synergy workspace.</p></noscript>
 </body>
 </html>

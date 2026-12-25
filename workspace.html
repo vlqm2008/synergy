@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="synergy-release" content="field-suite-2">
-  <meta charset="utf-8" />
+    <meta name="synergy-release" content="living-campus-3">
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#12251d" />
-    <title>Synergy · Campus Energy &amp; Carbon Decision Support</title>
+    <meta name="theme-color" content="#0b1118" />
+    <title>Synergy · The Living Campus Decision Workspace</title>
+    <link rel="stylesheet" href="field/tokens.css?v=2" />
     <link rel="stylesheet" href="vendor/leaflet.css" />
     <link rel="stylesheet" href="style.css?v=30" />
     <link rel="stylesheet" href="planner.css?v=30" />
     <link rel="stylesheet" href="ai.css?v=31" />
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="public.css?v=6" />
-    <link rel="stylesheet" href="suite.css?v=2" />
+    <link rel="stylesheet" href="suite.css?v=11" />
   </head>
   <body data-page-shell="synergy">
     <div id="public-site" hidden></div>
@@ -25,6 +26,21 @@
     </main>
     <dialog id="modal" aria-modal="true"></dialog>
     <dialog id="drawer" class="drawer" aria-label="Evidence and assumptions"></dialog>
+    <dialog id="auth-dialog" role="dialog" aria-modal="true" class="lc-auth-dialog" aria-labelledby="ws-auth-title">
+      <h2 id="ws-auth-title">Workspace Session &amp; Authentication Status</h2>
+      <p>Synergy operates 100% locally in your browser with zero mandatory account wall.</p>
+      <div class="lc-auth-card">
+        <strong>Active mode · Guest Session (Browser-Local)</strong>
+        <span>Scenario assumptions, session electricity bills, and edited roof polygons stay on this device. Nothing is uploaded to external servers unless you explicitly opt in to Gemini Cloud in the Advisor.</span>
+      </div>
+      <div class="lc-auth-card">
+        <strong>Planned roadmap · Supabase Auth + GitHub OAuth</strong>
+        <span>Team 06 multi-device workspace sync is planned via Supabase Auth + GitHub OAuth (publishable project URL/anon key in client, Row-Level Security enforced on backend). Not enabled on this public GitHub Pages deployment.</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px">
+        <button type="button" id="auth-dialog-close" class="solid" onclick="document.getElementById('auth-dialog').close()">Close</button>
+      </div>
+    </dialog>
     <div role="status" aria-live="polite" id="toast"></div>
     <script src="icons.js"></script>
     <script src="data.js"></script>
@@ -33,16 +49,16 @@
     <script src="campuses.js?v=30"></script>
     <script src="geometry.js?v=30"></script>
     <script src="energy.js?v=31"></script>
-    <script src="roof.js?v=31"></script>
+    <script src="roof.js?v=32"></script>
     <script src="bills.js?v=30"></script>
-    <script src="planner.js?v=35"></script>
+    <script src="planner.js?v=37"></script>
     <script src="vision.js?v=32"></script>
     <script src="agent.js?v=30"></script>
-    <script src="field/campus-visuals.js?v=3"></script>
-    <script src="catalog.js?v=3"></script>
-    <script src="public.js?v=6"></script>
-    <script src="decision-context.js?v=1"></script>
-    <script src="decision.js?v=4"></script>
-    <script src="app.js?v=35"></script>
+    <script src="field/campus-visuals.js?v=4"></script>
+    <script src="catalog.js?v=6"></script>
+    <script src="public.js?v=10"></script>
+    <script src="decision-context.js?v=2"></script>
+    <script src="decision.js?v=6"></script>
+    <script src="app.js?v=37"></script>
   </body>
 </html>
