@@ -278,3 +278,17 @@ h1, h2, h3, h4,
 
 html, body, button, input, select, textarea, #public-site { font-family: var(--lc-font-sans); }
 body { font-synthesis: none; }
+
+/* CarbonFarm-inspired palette: emerald / forest / mint */
+:root {
+  --lc-cyan: #1ab385;
+  --lc-cyan-ink: #0b5a46;
+  --lc-cyan-bg: #d1f0e7;
+  --lc-bg-void: #06352a;
+  --lc-bg-midnight: #0a4a3b;
+  --lc-bg-stage: #0b5a46;
+  --lc-bg-stage-elevated: #11705a;
+  --lc-bg-arch: #d3f8e6;
+  --lc-bg-subtle: #e8f8f0;
+  --lc-bg-paper: #fdfdfd;
+}

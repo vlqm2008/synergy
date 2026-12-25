@@ -2033,3 +2033,21 @@ button.chart-slot.is-month .bar {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Stacked, rounded sections (CarbonFarm-style card-stack rhythm) */
+.story-section, .evidence, .lab, .field-views, .field-projects, .about {
+  position: relative;
+  margin-top: -3rem;
+  padding-top: calc(3rem + clamp(64px, 8vw, 116px));
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -8px 24px rgba(6, 53, 42, 0.12);
+}
+.story-section { z-index: 1; } .evidence { z-index: 2; } .lab { z-index: 3; }
+.field-views { z-index: 4; } .field-projects { z-index: 5; } .about { z-index: 6; }
+.site-head { border-radius: 0 0 1rem 1rem; }
+@media (prefers-reduced-motion: no-preference) { .site-head { transition: background-color .1s ease-in-out; } }
+
+/* Fix: don't cover the hero dataset strip; keep nav on one line */
+.story-section { margin-top: 0; padding-top: clamp(56px, 7vw, 96px); border-radius: 0; box-shadow: none; }
+.site-head nav a, .site-head .button { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1280px) { .site-head nav { gap: 14px; font-size: .88rem; } .wordmark span { display: none; } }
