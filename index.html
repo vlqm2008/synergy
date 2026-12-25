@@ -15,11 +15,11 @@
   <link rel="icon" href="./field/assets/synergy.svg">
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./field/tokens.css?v=11">
-  <link rel="stylesheet" href="./field/site.css?v=20">
+  <link rel="stylesheet" href="./field/site.css?v=21">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=4"></script>
-  <script type="module" src="./field/site.js?v=15"></script>
+  <script type="module" src="./field/site.js?v=16"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -67,7 +67,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i> Team 06 · Low-Carbon University Buildings in Vietnam</p>
           <h1 id="hero-title">AI-powered energy monitoring<br><em>for low-carbon campuses.</em></h1>
-          <p class="hero-lede">Monitor real electricity records for university buildings in Vietnam (VKU), benchmark against JNU Ara and KMUTNB, test operational changes, and export a traceable A4 decision brief.</p>
+          <p class="hero-lede">Built for university electricity managers in Vietnam (VKU, Da Nang). One question before every retrofit: <strong>What should we test before investing?</strong> Monitor monthly records, spot anomalies, simulate operational savings, and export a traceable A4 brief.</p>
           <div class="hero-actions">
             <a class="button button-cyan" data-workspace href="./workspace.html#home?campus=vku">Open Workspace →</a>
             <a class="button button-outline" href="#evidence">Explore Evidence</a>
@@ -303,6 +303,14 @@
                 </div>
               </div>
 
+              <div class="anomaly-card tabular" id="anomaly-card" aria-live="polite">
+                <div class="anomaly-head">
+                  <span class="lc-pill lc-pill-light-warn" id="anomaly-badge">Anomaly Check · VKU 2024</span>
+                  <strong id="anomaly-flag">May 2024 peak: 140,420 kWh (+21.1% vs avg)</strong>
+                </div>
+                <p id="anomaly-action">Suggested inspection: Check peak cooling schedules, AC setpoints, and midday loads before approving capital upgrades. Hourly anomaly detection is also demonstrated on <strong>CU-BEMS (Thailand)</strong> benchmark data in Workspace.</p>
+              </div>
+
               <p class="data-note" id="data-note">The meter boundary covers the whole institution. A room-level saving needs its own measurement.</p>
 
               <div class="evidence-footer-actions">
@@ -522,6 +530,12 @@
             <p class="eyebrow"><i aria-hidden="true"></i> Decision Governance</p>
             <h2 id="about-title">Make every number<br>traceable.</h2>
             <p>Every Synergy estimate carries its inputs, meter boundary, forecast WAPE, and physical verification protocol — ready for A4 PDF printing or CSV audit export.</p>
+            <ol class="netzero-roadmap" aria-label="Net-Zero rollout roadmap">
+              <li><strong>01 Survey</strong><span>Audit fixtures &amp; runtime</span></li>
+              <li><strong>02 Pilot</strong><span>Test 100 fixtures (~2.1 t CO₂/yr)</span></li>
+              <li><strong>03 Measure</strong><span>Verify metered kWh</span></li>
+              <li><strong>04 Scale</strong><span>Roll out 1,000+ (~21.1 t CO₂/yr)</span></li>
+            </ol>
             <div class="about-actions">
               <a class="button button-cyan" data-workspace-plan href="./workspace.html#plan?campus=vku">Open Scenario in Workspace #plan</a>
               <a class="button button-paper" href="./workspace.html#tools">Browse all 8 energy tools</a>

@@ -272,6 +272,18 @@ function setCampus(id) {
   const dailyAvg = Math.round(totalKwh / Math.max(1, totalDays));
   const maxVal = Math.max(...campus.load);
   const peakIdx = campus.load.indexOf(maxVal);
+  const avgMonthly = totalKwh / Math.max(1, campus.load.length);
+  const peakPct = ((maxVal - avgMonthly) / Math.max(1, avgMonthly)) * 100;
+  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = `Anomaly Check · ${campus.name} ${campus.year}`;
+  if ($("#anomaly-flag")) {
+    $("#anomaly-flag").textContent = `${fullMonths[peakIdx]} ${campus.year} peak: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% vs avg)`;
+  }
+  if ($("#anomaly-action")) {
+    $("#anomaly-action").innerHTML =
+      campus.id === "vku"
+        ? `Suggested inspection: Check peak cooling schedules, AC setpoints, and midday loads before approving capital upgrades. Hourly anomaly detection is also demonstrated on <strong>CU-BEMS (Thailand)</strong> benchmark data in Workspace.`
+        : `Suggested inspection: Compare ${fullMonths[peakIdx]} operating hours, occupancy, and cooling loads against the ${campus.name} monthly average (${number.format(Math.round(avgMonthly))} kWh/mo). Hourly interval anomaly method is demonstrated on <strong>CU-BEMS (Thailand)</strong> in Workspace.`;
+  }
   const fcVal = metadata.computeForecast(campus);
 
   $("#data-badge").textContent = metadata.badge;
@@ -377,7 +389,11 @@ function controlsMarkup() {
   const v = experiments[mode];
   if (mode === "lighting") {
     return (
-      rangeField("count", "Fixtures retrofitted", v.count, 0, 500, 5, "") +
+      `<div class="fixture-presets" role="group" aria-label="Quick fixture scale presets">
+        <button type="button" data-fixture-preset="100" aria-pressed="${v.count === 100}">100 fixtures (Pilot)</button>
+        <button type="button" data-fixture-preset="1000" aria-pressed="${v.count === 1000}">1,000 fixtures (Scale)</button>
+      </div>` +
+      rangeField("count", "Fixtures retrofitted", v.count, 0, 1500, 10, "") +
       rangeField("before", "Existing fixture power", v.before, 20, 80, 2, " W") +
       rangeField("after", "Retrofit LED power", v.after, 8, 40, 2, " W") +
       rangeField("hours", "Operating hours in period", v.hours, 0, 4000, 100, " h")
@@ -602,6 +618,21 @@ function renderExperiment() {
   });
   form.addEventListener("change", () => {
     $("#exp-announcement").textContent = summary.result;
+  });
+  form.querySelectorAll("[data-fixture-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const n = Number(btn.dataset.fixturePreset);
+      experiments.lighting.count = n;
+      const input = form.elements.count;
+      if (input) {
+        input.value = n;
+        $("#count-out").textContent = number.format(n);
+      }
+      form.querySelectorAll("[data-fixture-preset]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(Number(b.dataset.fixturePreset) === n))
+      );
+      updateExperiment(true);
+    });
   });
   $("#exp-reset").addEventListener("click", () => {
     experiments[mode] = { ...defaults[mode] };

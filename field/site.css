@@ -2314,3 +2314,90 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
+
+
+/* Anomaly Check card (#evidence) */
+.anomaly-card {
+  margin: 14px 0 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f0fbf5;
+  border: 1px solid #9adbc0;
+  color: #102a22;
+}
+.anomaly-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.anomaly-head strong {
+  font-size: 0.9rem;
+  color: #0b5a46;
+}
+.anomaly-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #213a32;
+}
+
+/* Quick fixture scale presets (#lab) */
+.fixture-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fixture-presets button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #9adbc0;
+  background: #f0fbf5;
+  color: #0b5a46;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fixture-presets button[aria-pressed="true"],
+.fixture-presets button:hover {
+  background: #0b5a46;
+  border-color: #0b5a46;
+  color: #ffffff;
+}
+
+/* 4-step Net-Zero rollout roadmap (#about) */
+.netzero-roadmap {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.netzero-roadmap li {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(211, 248, 230, 0.35);
+  border-radius: 12px;
+  padding: 10px 10px;
+  color: #ffffff;
+}
+.netzero-roadmap strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #d3f8e6;
+}
+.netzero-roadmap span {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: #eefcf5;
+  margin-top: 2px;
+}
+@media (max-width: 720px) {
+  .netzero-roadmap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
