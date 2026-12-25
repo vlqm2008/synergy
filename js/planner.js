@@ -149,7 +149,7 @@ function openEvidenceDrawer() {
         <div><dt>Coverage</dt><dd>${period(d)} (${d.load.length} months · ${_sum(d.days.slice(0, d.load.length))} days)</dd></div>
         <div><dt>Data status</dt><dd>${statusBadgeHtml(d)} — ${escapeHtml(d.kind)}</dd></div>
         <div><dt>Meter scope</dt><dd>${escapeHtml(d.scope)}</dd></div>
-        <div><dt>Spatial boundary</dt><dd>114 OpenStreetMap building footprints (14 VKU, 58 JNU, 42 KMUTNB; ODbL 1.0) are screening proxies, not surveyed roof plans or building sub-meters.</dd></div>
+        <div><dt>Spatial boundary</dt><dd>107 OpenStreetMap building footprints (12 VKU, 56 JNU, 39 KMUTNB; ODbL 1.0) are screening proxies, not surveyed roof plans or building sub-meters.</dd></div>
       </dl>
     </div>
 
@@ -282,7 +282,7 @@ function showPlanner() {
     home: ["#audit", "Energy Audit"],
     audit: ["#plan", "Compare Actions"],
     plan: ["#report", "Decision Report"],
-    report: ["#solar", "Solar Map (114)"],
+    report: ["#solar", "Solar Map (107)"],
     solar: ["#plan", "Compare Actions"],
     agent: ["#report", "Decision Report"]
   }[page] || ["", ""];
@@ -354,9 +354,9 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
         <span>Test 100 × (40 − 24) W × 2,000 h = 3,200 kWh or custom facility schedules.</span>
       </a>
       <a class="ws-card lc-shortcut-card" href="#solar?campus=${active}">
-        <span class="sp-label">Spatial Lab · 114 OSM Roofs</span>
+        <span class="sp-label">Spatial Lab · 107 OSM Roofs</span>
         <strong>Solar Map &amp; Roof Validation →</strong>
-        <span>Inspect 114 building outlines, run CV detection, or edit corners manually.</span>
+        <span>Inspect 107 building outlines, run CV detection, or edit corners manually.</span>
       </a>
       <a class="ws-card lc-shortcut-card" href="#agent?campus=${active}">
         <span class="sp-label">Offline-First · Payload Disclosure</span>
@@ -999,7 +999,7 @@ function auditUI(d, s, r, fit, fc) {
         </div>
         <div class="controls" style="margin-top:12px">
           ${go("plan", "Configure actions in Scenario Planner", "arrow-right", true)}
-          ${go("solar", "Inspect 114 campus roofs")}
+          ${go("solar", "Inspect 107 campus roofs")}
         </div>
       </article>
     </div>
@@ -1506,7 +1506,7 @@ function onBuildingSearchInput(val) {
   const matches = searchCampusBuildings(val, active);
   box.hidden = false;
   if (!matches.length) {
-    box.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No matching building in the 114-roof reference pack. Try campus code, local/English name or OSM way ID.</div>`;
+    box.innerHTML = `<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No matching building in the 107-roof reference pack. Try campus code, local/English name or OSM way ID.</div>`;
     return;
   }
   box.innerHTML = matches
@@ -1523,14 +1523,14 @@ function onBuildingSearchInput(val) {
 function solarUI(d, s, r) {
   const isMap = roofMode === "map";
   const countTxt = roofRefPack
-    ? `${roofRefPack.counts[active.toUpperCase()]} ${d.title} roofs (114 total OSM references)`
-    : "114 OSM references (14 VKU · 58 JNU · 42 KMUTNB)";
+    ? `${roofRefPack.counts[active.toUpperCase()]} ${d.title} roofs (107 total OSM references)`
+    : "107 OSM references (12 VKU · 56 JNU · 39 KMUTNB)";
 
   return `
     <div class="solar-toolbar">
       <div class="bldg-search-wrap">
         <span class="search-ico">${I("scan-line")}</span>
-        <input id="bldgSearch" type="search" aria-label="Search 114 OSM campus buildings by name or way ID" placeholder="Search 114 OSM roofs by name or #way ID…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
+        <input id="bldgSearch" type="search" aria-label="Search 107 OSM campus buildings by name" placeholder="Search 107 OSM roofs by name…" onfocus="onBuildingSearchInput(this.value)" oninput="onBuildingSearchInput(this.value)" />
         <div id="bldgResults" class="bldg-results" hidden></div>
       </div>
       <div class="controls">
@@ -1602,7 +1602,7 @@ function solarUI(d, s, r) {
               </div>
               <p>Place the cross at the new position, then choose which corner to move.</p>
             </details>
-            <small id="mapwarn" style="display:block;margin-top:6px">Outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>). Reference inventory does not provide 114 independent energy meters.</small>
+            <small id="mapwarn" style="display:block;margin-top:6px">Outlines © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>). Reference inventory does not provide 107 independent energy meters.</small>
             `
             : `<div style="margin-top:10px">${field("height")}</div>`
         }
@@ -1611,7 +1611,7 @@ function solarUI(d, s, r) {
       <div class="inspector-stack">
         <article class="panel">
           <h2>Selected reference building</h2>
-          <div id="bldgMetaBox" style="margin-top:8px"><p>Loading 114 OSM reference outlines…</p></div>
+          <div id="bldgMetaBox" style="margin-top:8px"><p>Loading 107 OSM reference outlines…</p></div>
         </article>
 
         ${

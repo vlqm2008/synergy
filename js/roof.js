@@ -124,11 +124,11 @@ async function loadRoofReferences() {
       counts,
       totalUnique: byWay.size,
       valid114:
-        features.length === 114 &&
-        byWay.size === 114 &&
-        counts.VKU === 14 &&
-        counts.JNU === 58 &&
-        counts.KMUTNB === 42,
+        features.length === 107 &&
+        byWay.size === 107 &&
+        counts.VKU === 12 &&
+        counts.JNU === 56 &&
+        counts.KMUTNB === 39,
       northWing: wing,
     };
     return roofRefPack;
@@ -874,7 +874,7 @@ async function mountMap() {
   await loadRoofReferences().catch(() => {
     if ($("#mapwarn")) {
       $("#mapwarn").textContent =
-        "114-building OSM reference pack unavailable offline. Manual corner tracing and area input remain active.";
+        "107-building OSM reference pack unavailable offline. Manual corner tracing and area input remain active.";
     }
   });
   if (!host.isConnected) return;
@@ -914,7 +914,7 @@ async function mountMap() {
   tileLayer.on("tileerror", () => {
     if (host.isConnected && $("#mapwarn")) {
       $("#mapwarn").textContent =
-        "Satellite imagery host unreachable or blocked. You can still inspect the 114 OSM outlines, trace corners, or enter usable roof area manually.";
+        "Satellite imagery host unreachable or blocked. You can still inspect the 107 OSM outlines, trace corners, or enter usable roof area manually.";
     }
   });
 

@@ -127,7 +127,7 @@ function renderUnifiedShellHeader(d, fc, step, nextHref, nextLabel) {
     ["audit", "2 · Energy Audit"],
     ["plan", "3 · Compare Actions"],
     ["report", "4 · Decision Report"],
-    ["solar", "Solar Map (114)"],
+    ["solar", "Solar Map (107)"],
     ["agent", "AI Advisor"]
   ];
   return `<div class="lc-shell-strip no-print" role="region" aria-label="Workspace context bar">
@@ -366,7 +366,7 @@ function decisionPlan(d, s, r, fit, fc) {
         <div><dt>Audited formula</dt><dd><code id="live-aside-formula">—</code></dd></div>
       </dl>
       <a class="btn solid" href="#report" style="width:100%;justify-content:center;margin-top:12px">Open A4 Decision Report ${I("arrow-right")}</a>
-      <a class="btn" href="#solar" style="width:100%;justify-content:center;margin-top:8px">${I("sun")} Check 114 OSM roofs</a>
+      <a class="btn" href="#solar" style="width:100%;justify-content:center;margin-top:8px">${I("sun")} Check 107 OSM roofs</a>
     </aside>
   </div>
 
@@ -542,7 +542,7 @@ function decisionReport(d, s, r, fit, fc) {
     <div class="controls dc-export no-print" style="margin-top:14px">
       <button class="solid" type="button" onclick="window.print()">Print / Save A4 PDF</button>
       <button type="button" onclick="exportDecision()">${I("download")} Export Decision CSV</button>
-      <a class="btn" href="#solar">${I("sun")} Validate 114 Roofs</a>
+      <a class="btn" href="#solar">${I("sun")} Validate 107 Roofs</a>
       <a class="btn" href="#agent">${I("zap")} Ask AI Advisor</a>
     </div>
   </article>
