@@ -4,7 +4,7 @@
   <meta name="synergy-release" content="living-campus-3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0b1118">
+  <meta name="theme-color" content="#06352a">
   <script src="./field/legacy-entry.js"></script>
   <meta name="description" content="The Living Campus by Team 06: explore verified university electricity records, scrub a 3D GLSL building twin, test interventions with The Energy Shift, and export an A4 decision report.">
   <title>Synergy — The Living Campus · Campus Energy, Tested</title>
@@ -14,8 +14,8 @@
   <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/jnu-ara-photo.webp">
   <link rel="icon" href="./field/assets/synergy.svg">
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field/tokens.css?v=10">
-  <link rel="stylesheet" href="./field/site.css?v=16">
+  <link rel="stylesheet" href="./field/tokens.css?v=11">
+  <link rel="stylesheet" href="./field/site.css?v=19">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=4"></script>
@@ -27,35 +27,28 @@
 
   <header class="site-head">
     <div class="frame head-inner">
-      <a class="wordmark" href="#landing" aria-label="Synergy Living Campus home">
+      <a class="wordmark" href="#landing" aria-label="Synergy home">
         <img src="./field/assets/synergy.svg" alt="" width="28" height="28">
         <strong>Synergy</strong>
-        <span>The Living Campus</span>
       </a>
       <nav aria-label="Primary sections">
-        <a href="#story">Living 3D</a>
         <a href="#evidence">Evidence</a>
         <a href="#lab">Energy Shift</a>
+        <a href="#story">3D Story</a>
         <a href="#projects">Projects</a>
-        <a href="./workspace.html#tools">Explore tools</a>
       </nav>
       <div class="head-actions">
-        <button type="button" class="lc-auth-btn" id="auth-status-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="auth-dialog">
-          <span class="lc-auth-dot" aria-hidden="true"></span>
-          <span>Guest · Local</span>
-        </button>
         <a class="button button-cyan head-workspace" data-workspace-plan href="./workspace.html#plan?campus=vku">Open workspace</a>
       </div>
       <details class="field-menu">
         <summary>Menu</summary>
         <nav aria-label="Mobile site menu">
-          <a href="#story">Living 3D Story</a>
-          <a href="#evidence">Campus evidence</a>
-          <a href="#lab">The Energy Shift</a>
-          <a href="#projects">Campus projects</a>
-          <a href="./workspace.html#tools">Explore tools</a>
+          <a href="#evidence">Evidence</a>
+          <a href="#lab">Energy Shift</a>
+          <a href="#story">3D Story</a>
+          <a href="#projects">Projects</a>
           <a data-workspace href="./workspace.html#home?campus=vku">Open workspace</a>
-          <button type="button" class="mobile-auth-trigger" data-open-auth>Account: Guest (Local session)</button>
+          <button type="button" class="mobile-auth-trigger" data-open-auth>Session: Guest (Local)</button>
         </nav>
       </details>
     </div>
@@ -74,21 +67,12 @@
 
       <div class="frame hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><i aria-hidden="true"></i> Team 06 &nbsp;·&nbsp; The Living Campus &nbsp;·&nbsp; Net-Zero Co-Lab 2026</p>
-          <h1 id="hero-title">Campus energy,<br><em>tested in light.</em></h1>
-          <p class="hero-lede">Inspect reported and simulated electricity records across three Asian universities. Separate floors in 3D, scrub live assumptions, and carry a verifiable action plan straight into an A4 decision brief.</p>
+          <p class="eyebrow"><i aria-hidden="true"></i> Team 06 · Net-Zero Co-Lab 2026</p>
+          <h1 id="hero-title">Campus energy,<br><em>tested transparently.</em></h1>
+          <p class="hero-lede">Inspect verified university electricity records, test one operational change before spending, and export a traceable A4 decision brief.</p>
           <div class="hero-actions">
-            <a class="button button-cyan" href="#story">Explore Living 3D Story</a>
-            <a class="button button-outline" href="#lab">Try The Energy Shift</a>
-            <a class="hero-secondary" data-workspace href="./workspace.html#home?campus=vku">Open Workspace →</a>
-          </div>
-        </div>
-
-        <div class="hero-media-control">
-          <div class="hero-views" role="group" aria-label="Campus hero photography">
-            <button type="button" aria-pressed="true" data-hero-scene="jnu">JNU Ara</button>
-            <button type="button" aria-pressed="false" data-hero-scene="vku">VKU</button>
-            <button type="button" aria-pressed="false" data-hero-scene="kmutnb">KMUTNB</button>
+            <a class="button button-cyan" data-workspace href="./workspace.html#home?campus=vku">Open Workspace →</a>
+            <a class="button button-outline" href="#evidence">Explore Evidence</a>
           </div>
         </div>
       </div>
@@ -601,9 +585,13 @@
       <a class="wordmark" href="#landing"><img src="./field/assets/synergy.svg" alt="" width="24" height="24"><strong>Synergy</strong><span>Team 06</span></a>
       <p>Global Net-Zero AI Co-Lab &amp; Hackathon 2026 · VKU · JNU · KMUTNB</p>
       <div class="foot-links">
+        <button type="button" class="lc-auth-btn foot-auth-btn" id="auth-status-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="auth-dialog">
+          <span class="lc-auth-dot" aria-hidden="true"></span>
+          <span>Guest · Local</span>
+        </button>
         <a href="./workspace.html#tools">Explore tools</a>
         <a href="./field/credits.html">Image credits</a>
-        <a href="https://github.com/vlqm2008/synergy">GitHub source</a>
+        <a href="https://github.com/vlqm2008/synergy">GitHub</a>
       </div>
     </div>
   </footer>

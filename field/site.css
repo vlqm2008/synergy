@@ -2068,6 +2068,222 @@ button.chart-slot.is-month .bar {
   .reel-beats span { white-space: normal; text-overflow: clip; }
 }
 
+/* ==================== CARBONFARM EDITORIAL POLISH (EMERALD / FOREST / MINT) ==================== */
+.site-head {
+  background: rgba(6, 53, 42, 0.94);
+  border-bottom: 1px solid rgba(211, 248, 230, 0.14);
+  border-radius: 0 0 16px 16px;
+}
+.site-head nav a:hover,
+.site-foot a:hover {
+  color: #d3f8e6;
+}
+.wordmark img {
+  filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(780%) hue-rotate(105deg) brightness(98%) contrast(94%);
+}
+.button-cyan {
+  background: #d3f8e6;
+  color: #06352a;
+  border-color: #d3f8e6;
+}
+.button-cyan:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+.button-outline {
+  color: #f3faf6;
+  background: rgba(6, 53, 42, 0.55);
+  border-color: rgba(211, 248, 230, 0.42);
+}
+.button-outline:hover {
+  border-color: #d3f8e6;
+  background: rgba(26, 179, 133, 0.22);
+}
+.button-dark {
+  background: #0b5a46;
+  border-color: #0b5a46;
+  color: #fdfdfd;
+}
+.button-dark:hover {
+  background: #06352a;
+  border-color: #06352a;
+}
+
+/* CarbonFarm Hero focus: clean centered-left editorial hierarchy */
+.hero {
+  background: #06352a;
+}
+.hero-visual {
+  inset: 0;
+}
+.hero-visual::after {
+  background:
+    linear-gradient(90deg, rgba(6, 53, 42, 0.92) 0%, rgba(6, 53, 42, 0.72) 48%, rgba(6, 53, 42, 0.28) 100%),
+    linear-gradient(0deg, rgba(6, 53, 42, 0.95) 0%, rgba(6, 53, 42, 0.14) 38%, rgba(6, 53, 42, 0.48) 100%);
+}
+.hero h1 em {
+  color: #d3f8e6;
+  font-style: italic;
+}
+
+/* CarbonFarm Band Rhythm: rounded overlapping card-stack with generous breath */
+.story-section {
+  background: #0b5a46;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+}
+.evidence {
+  background: #d3f8e6;
+  border-radius: 24px 24px 0 0;
+}
+.evidence-panel {
+  background: #fdfdfd;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 10px 32px rgba(6, 53, 42, 0.08);
+}
+.lab {
+  background: #0f7a5b;
+  color: #ffffff;
+  border-radius: 24px 24px 0 0;
+}
+.lab .eyebrow,
+.lab .section-title > p {
+  color: #e8fbf2;
+}
+.lab .eyebrow i {
+  background: #d3f8e6;
+}
+.lab .shift-stage-card,
+.lab .experiment {
+  background: #fdfdfd;
+  color: #16231e;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(6, 53, 42, 0.14);
+}
+.lab .shift-stage-card .shift-metrics-strip,
+.lab .experiment p,
+.lab .experiment label,
+.lab .experiment span {
+  color: #21302a;
+}
+/* High-contrast Before/After badges, KPI cards, and no drag text highlight */
+.lab .shift-tag-before {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #f59e0b;
+}
+.lab .shift-tag-after {
+  background: #d1fae5;
+  color: #064e3b;
+  border: 1px solid #10b981;
+}
+.lab .shift-viewport {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lab .shift-kpi-card {
+  background: rgba(6, 36, 28, 0.9);
+  border-color: rgba(211, 248, 230, 0.25);
+  color: #f3faf6;
+}
+.lab .shift-kpi-card .shift-big-num {
+  color: #ffffff;
+}
+.lab .shift-kpi-before .shift-pane-eyebrow {
+  color: #fde68a;
+}
+.lab .shift-kpi-after .shift-pane-eyebrow {
+  color: #6ee7b7;
+}
+.lab .shift-kpi-card .shift-pane-sub {
+  color: #d3f8e6;
+}
+.field-views {
+  background: #f4fbf7;
+  border-radius: 24px 24px 0 0;
+}
+.field-place {
+  background: #fdfdfd;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(6, 53, 42, 0.07);
+}
+.field-projects {
+  background: #fdfdfd;
+  border-radius: 24px 24px 0 0;
+}
+.field-project {
+  background: #f4fbf7;
+  border: 0;
+  border-radius: 24px;
+}
+
+/* CarbonFarm Signature Centered Emerald CTA Band */
+.about {
+  background: #fdfdfd;
+  border-radius: 24px 24px 0 0;
+}
+.about-grid {
+  background: #0f7a5b;
+  color: #ffffff;
+  padding: clamp(28px, 4vw, 52px);
+  border-radius: 28px;
+  box-shadow: 0 16px 40px rgba(11, 90, 70, 0.16);
+}
+.about-grid .eyebrow,
+.about-grid header > p:not(.eyebrow),
+#about .about-grid header p {
+  color: #eefcf5;
+}
+.about-grid .eyebrow i {
+  background: #d3f8e6;
+}
+.about-grid .decision-note {
+  background: #fdfdfd;
+  color: #16231e;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(6, 53, 42, 0.1);
+}
+.about-grid .decision-note .eyebrow {
+  color: #0b5a46;
+}
+.about-grid .decision-note .eyebrow i {
+  background: #1ab385;
+}
+
+/* Footer: Deep Forest Green with underlined links (CarbonFarm style) */
+.site-foot {
+  background: #0b5a46;
+  color: #ebfff5;
+  border-top: none;
+}
+.site-foot a:not(.wordmark) {
+  color: #ebfff5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.foot-auth-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(211, 248, 230, 0.3);
+  color: #ebfff5;
+  padding: 6px 12px;
+  min-height: 36px;
+}
+
+/* Quiet noisy overlays inside 3D stage */
+.approx-badge {
+  opacity: 0.78;
+}
+.model {
+  border: 1px solid rgba(211, 248, 230, 0.14);
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(6, 53, 42, 0.55);
+}
+
 /* Headings: Playfair Display 600 (overrides per-section weight/tracking) */
 h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evidence-stat h3, .plot h3,
 .suite-content h1, .suite-content h2, .suite-content h3, .suite-content h4 {

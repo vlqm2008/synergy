@@ -1046,3 +1046,36 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
+
+
+/* YouTube-new-inspired calm dark sidebar with tree connector lines */
+#side {
+  background: #062920;
+  border-right: 1px solid rgba(211, 248, 230, 0.1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(211, 248, 230, 0.25) transparent;
+}
+#side .link {
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-inline: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+#side .link:hover {
+  background: rgba(211, 248, 230, 0.08);
+  color: #f3faf6;
+}
+#side .link.on {
+  background: rgba(26, 179, 133, 0.22);
+  color: #d3f8e6;
+}
+#side .nav-secondary .link {
+  position: relative;
+  margin-left: 20px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(211, 248, 230, 0.18);
+  border-radius: 0 10px 10px 0;
+}
+#side .nav-secondary .link:hover {
+  border-left-color: #1ab385;
+}
