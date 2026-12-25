@@ -214,3 +214,123 @@
   color: #78350f;
   font-size: 0.8rem;
 }
+
+
+/* Sleek Account Popover Menu (inspired by modern circular-avatar dropdown) */
+.syn-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.syn-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #0b5a46;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.syn-avatar-lg {
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+  background: #0b5a46;
+}
+.syn-account-menu {
+  position: fixed;
+  z-index: 200;
+  width: 276px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #102a22;
+  border: 1px solid #d5ece1;
+  box-shadow: 0 18px 48px rgba(6, 53, 42, 0.22);
+  font-family: "Poppins", "Be Vietnam Pro", system-ui, sans-serif;
+}
+.syn-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6f3ec;
+}
+.syn-menu-head strong {
+  display: block;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  color: #102a22;
+}
+.syn-menu-head small {
+  display: block;
+  font-size: 0.76rem;
+  color: #4f6b60;
+  overflow-wrap: anywhere;
+}
+.syn-role-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e6f7ef;
+  color: #0b5a46;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.syn-menu-label {
+  margin: 12px 6px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b877b;
+}
+.syn-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #18322a;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.syn-menu-item:hover {
+  background: #eefaf4;
+  color: #0b5a46;
+}
+.syn-menu-item svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.syn-menu-sep {
+  height: 1px;
+  background: #e6f3ec;
+  margin: 8px 0;
+}
+.syn-menu-logout {
+  color: #dc2626;
+}
+.syn-menu-logout:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}

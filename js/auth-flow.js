@@ -260,25 +260,111 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  function closeAccountMenu() {
+    document.getElementById("syn-account-menu")?.remove();
+  }
+
+  function toggleAccountMenu(anchorEl) {
+    const existing = document.getElementById("syn-account-menu");
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    const session = getSession();
+    if (!session) return openAuth("signin", false, true);
+    const campus = (getDraft()?.campus || session.defaultCampus || "vku");
+    const initial = (session.name || session.email || "U").trim().charAt(0).toUpperCase();
+    const isWs = /workspace\.html/i.test(location.pathname);
+    const prefix = isWs ? "" : "./workspace.html";
+
+    const menu = document.createElement("div");
+    menu.id = "syn-account-menu";
+    menu.className = "syn-account-menu";
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = `
+      <div class="syn-menu-head">
+        <span class="syn-avatar syn-avatar-lg" aria-hidden="true">${escapeHtml(initial)}</span>
+        <div style="min-width:0">
+          <strong>${escapeHtml(session.name || "Synergy user")}</strong>
+          <small>${escapeHtml(session.email)}</small>
+          <span class="syn-role-pill">Campus Manager</span>
+        </div>
+      </div>
+      <p class="syn-menu-label">Account &amp; tools</p>
+      <button type="button" class="syn-menu-item" role="menuitem" data-syn-open-settings>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+        <span>Account settings</span>
+      </button>
+      <a class="syn-menu-item" role="menuitem" href="${prefix}#plan?campus=${encodeURIComponent(campus)}">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        <span>Saved scenario draft</span>
+      </a>
+      <a class="syn-menu-item" role="menuitem" href="${prefix}#solar?campus=${encodeURIComponent(campus)}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <span>Solar Map (107 roofs)</span>
+      </a>
+      <a class="syn-menu-item" role="menuitem" href="${prefix}#report?campus=${encodeURIComponent(campus)}">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span>A4 Decision Report</span>
+      </a>
+      <div class="syn-menu-sep"></div>
+      <button type="button" class="syn-menu-item syn-menu-logout" role="menuitem" data-syn-logout>
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Sign out</span>
+      </button>
+    `;
+    document.body.appendChild(menu);
+
+    const rect = anchorEl.getBoundingClientRect();
+    const mw = 276;
+    const left = Math.max(12, Math.min(window.innerWidth - mw - 12, rect.right - mw));
+    const top = rect.bottom + 8 + menu.offsetHeight > window.innerHeight - 12
+      ? Math.max(12, rect.top - menu.offsetHeight - 8)
+      : rect.bottom + 8;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+
+    menu.querySelector("[data-syn-open-settings]").addEventListener("click", () => {
+      closeAccountMenu();
+      openAuth("account", false, false);
+    });
+    menu.querySelector("[data-syn-logout]").addEventListener("click", () => {
+      closeAccountMenu();
+      writeJson(SESSION_KEY, null);
+      syncAuthTriggers();
+      if (/workspace\.html/i.test(location.pathname)) {
+        location.href = "./index.html#landing";
+      }
+    });
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeAccountMenu));
+  }
+
   function syncAuthTriggers() {
     const session = getSession();
     document.querySelectorAll("[data-syn-auth-btn], .foot-login-btn").forEach((el) => {
       if (session) {
-        el.innerHTML = `<span class="syn-account-dot" aria-hidden="true"></span>${escapeHtml(session.name || session.email)}`;
-        el.setAttribute("aria-label", "Open account settings");
+        const initial = (session.name || session.email || "U").trim().charAt(0).toUpperCase();
+        el.innerHTML = `<span class="syn-avatar" aria-hidden="true">${escapeHtml(initial)}</span><span>${escapeHtml(session.name || session.email)}</span>`;
+        el.setAttribute("aria-label", "Open account menu");
+        el.setAttribute("aria-haspopup", "menu");
         el.classList.add("syn-account-pill");
       } else {
         el.textContent = "Sign in";
         el.setAttribute("aria-label", "Sign in");
+        el.removeAttribute("aria-haspopup");
         el.classList.remove("syn-account-pill");
       }
     });
   }
 
-  window.SynergyAuth = { openAuth, getSession, getDraft, captureDraftFromLanding, syncAuthTriggers };
+  window.SynergyAuth = { openAuth, getSession, getDraft, captureDraftFromLanding, syncAuthTriggers, toggleAccountMenu };
 
   // Global delegation for buttons with [data-open-auth] or [data-save-draft-auth]
   document.addEventListener("click", (e) => {
+    const menu = document.getElementById("syn-account-menu");
+    if (menu && !e.target.closest("#syn-account-menu") && !e.target.closest("[data-open-auth], [data-syn-auth-btn]")) {
+      closeAccountMenu();
+    }
     const saveBtn = e.target.closest("[data-save-draft-auth]");
     if (saveBtn) {
       e.preventDefault();
@@ -288,7 +374,8 @@
     const authBtn = e.target.closest("[data-open-auth], [data-syn-auth-btn]");
     if (authBtn) {
       e.preventDefault();
-      openAuth(getSession() ? "account" : "signin", false, true);
+      if (getSession()) toggleAccountMenu(authBtn);
+      else openAuth("signin", false, true);
     }
   });
 
