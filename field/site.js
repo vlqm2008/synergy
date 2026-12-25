@@ -238,7 +238,7 @@ function setCampus(id) {
   if (profile) {
     $("#model-name").textContent = profile.name;
     $("#model-reference").textContent = `${profile.detail} Scenario layers use campus-level data.`;
-    $("#model-sources").replaceChildren(
+    $("#model-sources")?.replaceChildren(
       ...profile.sources.map(([label, url]) => {
         const link = document.createElement("a");
         link.href = url;
