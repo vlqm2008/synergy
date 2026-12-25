@@ -1037,3 +1037,12 @@ body[data-surface="workspace"] #side {
     scroll-behavior: auto !important;
   }
 }
+
+/* Headings: Playfair Display 600 (overrides per-section weight/tracking) */
+h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evidence-stat h3, .plot h3,
+.suite-content h1, .suite-content h2, .suite-content h3, .suite-content h4 {
+  font-family: var(--lc-font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
