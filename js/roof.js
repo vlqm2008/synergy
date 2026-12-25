@@ -100,6 +100,15 @@ async function loadRoofReferences() {
       p._names = extra;
       p._displayName = p.label || extra["name:en"] || extra.name || "";
     }
+    // Give unnamed buildings clean, readable sequential labels per campus (largest first)
+    for (const site of Object.keys(counts)) {
+      const unnamed = features
+        .filter((f) => f.properties?.site === site && !(f.properties._displayName || "").trim())
+        .sort((a, b) => (b.properties.area_m2 || 0) - (a.properties.area_m2 || 0));
+      unnamed.forEach((f, idx) => {
+        f.properties._seqLabel = `Building ${String(idx + 1).padStart(2, "0")}`;
+      });
+    }
     roofRefPack = {
       attribution: geo.attribution || "© OpenStreetMap contributors, ODbL 1.0",
       features,
@@ -125,7 +134,7 @@ async function loadRoofReferences() {
 function buildingDisplayName(prop) {
   if (!prop) return "Unselected roof";
   const name = (prop._displayName || prop.label || "").trim();
-  return name ? name : `Unnamed building (OSM way #${prop.osm_way})`;
+  return name ? name : prop._seqLabel || "Campus building";
 }
 
 function validateBuildingForCampus(feature, campusKey = active) {
@@ -213,7 +222,7 @@ function selectReferenceBuilding(wayId, fitBounds = true) {
   const resultsBox = $("#bldgResults");
   if (resultsBox) resultsBox.hidden = true;
   const searchInput = $("#bldgSearch");
-  if (searchInput) searchInput.value = `${f.properties.site} · ${buildingDisplayName(f.properties)} (#${f.properties.osm_way})`;
+  if (searchInput) searchInput.value = `${f.properties.site} · ${buildingDisplayName(f.properties)}`;
 
   if (mapInstance && fitBounds) {
     if (f.properties.target_inside) {
@@ -314,7 +323,7 @@ function renderOsmLayer() {
         }
       });
       poly.bindTooltip(
-        `${buildingDisplayName(f.properties)} · #${f.properties.osm_way} (${fmt(f.properties.area_m2, 1)} m²)`,
+        `${buildingDisplayName(f.properties)} (${fmt(f.properties.area_m2, 1)} m²)`,
         { sticky: true, direction: "top" }
       );
       poly.addTo(osmLayer);

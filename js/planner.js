@@ -1513,7 +1513,7 @@ function onBuildingSearchInput(val) {
     .map((f) => {
       const p = f.properties;
       return `<button type="button" class="bldg-opt" onclick="selectReferenceBuilding(${p.osm_way}, true)">
-        <span><b>${p.site}</b> · ${escapeHtml(buildingDisplayName(p))} <small>(#${p.osm_way})</small></span>
+        <span><b>${p.site}</b> · ${escapeHtml(buildingDisplayName(p))}</span>
         <small>${fmt(p.area_m2, 0)} m²</small>
       </button>`;
     })
