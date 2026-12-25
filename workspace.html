@@ -27,21 +27,6 @@
     </main>
     <dialog id="modal" aria-modal="true"></dialog>
     <dialog id="drawer" class="drawer" aria-label="Evidence and assumptions"></dialog>
-    <dialog id="auth-dialog" role="dialog" aria-modal="true" class="lc-auth-dialog" aria-labelledby="ws-auth-title">
-      <h2 id="ws-auth-title">Workspace Session &amp; Authentication Status</h2>
-      <p>Synergy operates 100% locally in your browser with zero mandatory account wall.</p>
-      <div class="lc-auth-card">
-        <strong>Active mode · Guest Session (Browser-Local)</strong>
-        <span>Scenario assumptions, session electricity bills, and edited roof polygons stay on this device. Nothing is uploaded to external servers unless you explicitly opt in to Gemini Cloud in the Advisor.</span>
-      </div>
-      <div class="lc-auth-card">
-        <strong>Planned roadmap · Supabase Auth + GitHub OAuth</strong>
-        <span>Team 06 multi-device workspace sync is planned via Supabase Auth + GitHub OAuth (publishable project URL/anon key in client, Row-Level Security enforced on backend). Not enabled on this public GitHub Pages deployment.</span>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px">
-        <button type="button" id="auth-dialog-close" class="solid" onclick="document.getElementById('auth-dialog').close()">Close</button>
-      </div>
-    </dialog>
     <div role="status" aria-live="polite" id="toast"></div>
     <script src="js/icons.js"></script>
     <script src="js/data.js"></script>
