@@ -1,7 +1,7 @@
 body[data-surface="public"] {display:block;margin:0;background:#f8faf9;color:#102823}
 body[data-surface="public"] > :is(main,#side,#shade,.skip-link) {display:none}
 #public-site[hidden] {display:none}
-#public-site {--sp-ink:#102823;--sp-muted:#465d55;--sp-green:#11624e;--sp-line:#d7e4dc;--sp-paper:#fff;min-height:100vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}
+#public-site {--sp-ink:#102823;--sp-muted:#465d55;--sp-green:#11624e;--sp-line:#d7e4dc;--sp-paper:#fff;min-height:100vh;display:flex;flex-direction:column;font-family:var(--lc-font-sans)}
 #public-site * {box-sizing:border-box}
 #public-site a {text-decoration:none;color:inherit}
 #public-site :is(a,button,input):focus-visible {outline:3px solid #168664;outline-offset:4px}
