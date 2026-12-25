@@ -2401,3 +2401,22 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Subtle Sign in button in footer (opens honest auth status dialog) */
+.foot-login-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(211, 248, 230, 0.42);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ebfff5;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+.foot-login-btn:hover {
+  background: #d3f8e6;
+  border-color: #d3f8e6;
+  color: #06352a;
+}
