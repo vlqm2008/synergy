@@ -306,8 +306,8 @@ h2 {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #0b1118 2%, rgba(11, 17, 24, 0.82) 30%, rgba(11, 17, 24, 0.22) 68%),
-    linear-gradient(0deg, #0b1118 0%, rgba(11, 17, 24, 0.12) 34%, transparent 82%, rgba(11, 17, 24, 0.45) 100%);
+    linear-gradient(90deg, #0a4a3b 2%, rgba(10, 74, 59, 0.82) 30%, rgba(10, 74, 59, 0.22) 68%),
+    linear-gradient(0deg, #0a4a3b 0%, rgba(10, 74, 59, 0.12) 34%, transparent 82%, rgba(10, 74, 59, 0.45) 100%);
 }
 .hero-visual picture,
 .hero-visual img {
@@ -2051,3 +2051,19 @@ button.chart-slot.is-month .bar {
 .story-section { margin-top: 0; padding-top: clamp(56px, 7vw, 96px); border-radius: 0; box-shadow: none; }
 .site-head nav a, .site-head .button { white-space: nowrap; }
 @media (min-width: 981px) and (max-width: 1280px) { .site-head nav { gap: 14px; font-size: .88rem; } .wordmark span { display: none; } }
+
+/* Mobile clipping fixes */
+@media (max-width: 600px) {
+  .model-head, .model-foot, .shift-stage-head { flex-wrap: wrap; gap: 8px; }
+  .model-identity, .model-head-controls, .model-controls, .shift-stage-head > div { min-width: 0; max-width: 100%; }
+  .model-identity strong, .model-evidence p { overflow-wrap: anywhere; white-space: normal; }
+  .model-controls { flex-wrap: wrap; }
+  .model-head-controls select { max-width: 100%; }
+  .shift-stage-card { overflow: visible; }
+}
+@media (max-width: 600px) {
+  .model-identity { flex: 1 1 100%; flex-wrap: wrap; }
+  .model-head-controls { flex: 1 1 100%; flex-wrap: wrap; }
+  .reel-beats { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 0.64rem; }
+  .reel-beats span { white-space: normal; text-overflow: clip; }
+}
