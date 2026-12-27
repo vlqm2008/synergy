@@ -16,7 +16,7 @@
 
 ## [0:20 – 0:45] The Five-Step 3D Campus Story (`#story`)
 
-1. Scroll into **From building massing to traceable impact** and drag the five-stop rail from Campus to Workspace.
+1. Scroll into **From building massing to traceable impact** and scroll the five cards from Boundaries to Action. Drag the building to look around it.
 2. Point out each step:
    - **ARCHITECTURE:** VKU Administrative Building grounded in its campus plaza (*Approximate model*).
    - **REVEAL ENERGY:** Floors separate vertically, and window panes light up amber (`3,801 kWh/day`, May peak `140,420 kWh`).
@@ -30,11 +30,11 @@
    - `100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000 = 3,200 kWh` (`2.109 t CO₂`).
    - Slide fixtures from `100` to `150` (`4,800 kWh`) or click **Reset assumptions** (`3,200 kWh`), then click **Sync to Workspace #plan →**.
 
-## [1:15 – 1:45] Workspace `#plan` → `#report` A4 PDF & `#solar` 114 OSM Roofs
+## [1:15 – 1:45] Workspace `#plan` → `#report` A4 PDF & `#solar` 107 OSM Roofs
 
 1. In **`workspace.html#plan`**, point out the **Synced from The Living Campus Energy Shift** banner and the sticky **Live Impact Ledger** on the right.
 2. Click **Open A4 Decision Report →** (`#report`): show the one-page Executive Decision Brief with formula, grid factor (`0.6592 kg CO₂/kWh`), forecast WAPE, and 14-day pilot circuit M&V protocol. Click **Print / Save A4 PDF** or **Export Decision CSV**.
-3. Click **Solar Map (114)** in the unified step rail (`#solar`): show the **5-state roof workflow** across 114 OSM building footprints (`14 VKU`, `58 JNU`, `42 KMUTNB`), manual corner undo/reset, and **AI Advisor** (`#agent`) with local-first deterministic tools + explicit Gemini JSON payload disclosure.
+3. Click **Solar Map (107)** in the unified step rail (`#solar`): show the **3-step roof workflow** across 107 named OSM building footprints (`12 VKU`, `56 JNU`, `39 KMUTNB`), manual corner editing and undo, and **AI Advisor** (`#agent`) with local-first deterministic tools + explicit Gemini JSON payload disclosure.
 
 ## [1:45 – 2:00] Closing Takeaway
 

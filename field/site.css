@@ -2949,119 +2949,6 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 .story-topbar {
   margin-bottom: 22px;
 }
-/* The five stops sit at the centres of five equal columns, so the track is inset by half a column. */
-.step-rail {
-  --step: 0;
-  --thumb: 26px;
-  position: relative;
-  border-top: 1px solid rgba(211, 248, 230, 0.14);
-}
-.step-track {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: calc(10% - var(--thumb) / 2);
-  right: calc(10% - var(--thumb) / 2);
-  height: 44px;
-  pointer-events: none;
-}
-.step-track::before,
-.step-fill {
-  content: "";
-  position: absolute;
-  top: 20px;
-  left: calc(var(--thumb) / 2);
-  height: 4px;
-  border-radius: 999px;
-}
-.step-track::before {
-  right: calc(var(--thumb) / 2);
-  background: rgba(211, 248, 230, 0.24);
-}
-.step-fill {
-  width: calc((100% - var(--thumb)) * var(--step));
-  background: #1ab385;
-}
-.step-track input,
-.orbit-scale input {
-  -webkit-appearance: none;
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: pan-y;
-}
-.step-track input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: var(--thumb);
-  height: var(--thumb);
-  border: 6px solid #1ab385;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 5px rgba(26, 179, 133, 0.28), 0 4px 12px rgba(4, 28, 22, 0.35);
-  cursor: grab;
-}
-.step-track input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: var(--thumb);
-  height: var(--thumb);
-  border: 6px solid #1ab385;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 5px rgba(26, 179, 133, 0.28), 0 4px 12px rgba(4, 28, 22, 0.35);
-  cursor: grab;
-}
-.step-track input:active::-webkit-slider-thumb { cursor: grabbing; }
-.step-track input:active::-moz-range-thumb { cursor: grabbing; }
-.step-track input:focus-visible,
-.orbit-scale input:focus-visible {
-  outline: 2px solid #d3f8e6;
-  outline-offset: 2px;
-  border-radius: 999px;
-}
-.step-stops {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.step-stops a {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 14px;
-  padding: 14px 2px 8px;
-  color: #c4e6d8;
-  font-size: 0.92rem;
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-}
-.step-stops i {
-  position: relative;
-  z-index: 1;
-  width: 16px;
-  height: 16px;
-  border: 3px solid #6fae98;
-  border-radius: 50%;
-  background: #0b5a46;
-}
-.step-stops .is-passed i {
-  border-color: #1ab385;
-  background: #1ab385;
-}
-.step-stops a:hover,
-.step-stops a[aria-current="step"] {
-  color: #ffffff;
-}
-.step-stops a[aria-current="step"] {
-  font-weight: 600;
-}
-
 .story-layout {
   grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.3fr);
 }
@@ -3105,16 +2992,14 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 }
 
 .model {
-  grid-template-rows: auto clamp(230px, calc(100vh - 412px), 560px) auto auto auto;
+  grid-template-rows: auto clamp(230px, calc(100vh - 370px), 580px) auto auto;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, #5fb497 0%, #1d765c 52%, #0a4a3b 100%);
 }
 .model-stage {
   max-height: none;
 }
 .model-head,
-.model-foot,
-.step-rail,
-.orbit {
+.model-foot {
   background: rgba(6, 42, 33, 0.88);
 }
 .model-identity {
@@ -3146,60 +3031,113 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   font-weight: 600;
 }
 
+/* The arc is the parabola y = 4t(1 - t) in both the SVG path and the handle position, so they always meet. */
 .orbit {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 3.2em;
-  align-items: center;
-  gap: 14px;
-  padding: 2px 16px;
-  color: #d3f8e6;
-  font-size: 0.88rem;
-  border-top: 1px solid rgba(211, 248, 230, 0.14);
+  --turn: 0;
+  --drop: 34px;
+  position: relative;
+  height: 78px;
+  margin: 0 clamp(40px, 12%, 110px);
 }
-.orbit[hidden] {
+.orbit[hidden],
+.orbit-hint[hidden] {
   display: none;
 }
-.orbit output {
-  text-align: right;
-  color: #ffffff;
-  font-weight: 600;
+.orbit > svg {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 100%;
+  height: var(--drop);
+  overflow: visible;
+  fill: none;
+  stroke: rgba(230, 250, 241, 0.6);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
-.orbit-scale {
-  position: relative;
-  height: 40px;
+.orbit path {
+  vector-effect: non-scaling-stroke;
 }
-.orbit-scale input {
-  --turn: 0;
-}
-.orbit-scale input::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #1ab385 calc(var(--turn) * 100%), rgba(211, 248, 230, 0.24) 0);
-}
-.orbit-scale input::-moz-range-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #1ab385 calc(var(--turn) * 100%), rgba(211, 248, 230, 0.24) 0);
-}
-.orbit-scale input::-webkit-slider-thumb {
+/* The native slider sits invisibly on top; its thumb is as wide as the handle, so both share one travel. */
+.orbit input {
   -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: -9px;
-  border: 5px solid #1ab385;
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: -22px;
+  width: calc(100% + 44px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.orbit input:active {
+  cursor: grabbing;
+}
+.orbit input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 78px;
+}
+.orbit input::-moz-range-thumb {
+  width: 44px;
+  height: 78px;
+  border: 0;
+}
+.orbit-handle {
+  position: absolute;
+  top: calc(16px + 4 * var(--turn) * (1 - var(--turn)) * var(--drop));
+  left: calc(var(--turn) * 100%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   border-radius: 50%;
   background: #ffffff;
-  cursor: ew-resize;
+  color: #0b5a46;
+  box-shadow: 0 6px 18px rgba(4, 28, 22, 0.42);
 }
-.orbit-scale input::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 22px;
-  height: 22px;
-  border: 5px solid #1ab385;
-  border-radius: 50%;
-  background: #ffffff;
-  cursor: ew-resize;
+.orbit input:hover ~ .orbit-handle {
+  background: #d3f8e6;
 }
+.orbit input:focus-visible ~ .orbit-handle {
+  outline: 3px solid #d3f8e6;
+  outline-offset: 3px;
+}
+.orbit output {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 22px;
+  text-shadow: 0 1px 4px rgba(4, 28, 22, 0.7);
+}
+.orbit-hint {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(6, 40, 32, 0.78);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 @media (max-width: 1100px) {
   .model-hud-overlay .hud-chip-dim {
     display: none; /* the Impact card repeats it; here it would cover the building */
@@ -3216,20 +3154,13 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   .story-chapters {
     order: 2;
   }
-  .is-stepped .story-chapter:not(.is-active) {
-    display: none;
-  }
   .model {
-    grid-template-rows: auto clamp(280px, 50vh, 460px) auto auto auto;
+    grid-template-rows: auto clamp(280px, 50vh, 460px) auto auto;
   }
 }
 @media (max-width: 600px) {
-  .step-stops a {
-    font-size: 0.68rem;
-    padding-inline: 0;
-  }
   .model {
-    grid-template-rows: auto clamp(280px, 80vw, 380px) auto auto auto;
+    grid-template-rows: auto clamp(280px, 80vw, 380px) auto auto;
   }
   .model-hud-overlay .hud-chip {
     padding: 6px 10px;
@@ -3242,10 +3173,6 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   }
   #model-campus {
     flex: 1 1 100%;
-  }
-  .orbit {
-    gap: 10px;
-    padding-inline: 12px;
   }
 }
 

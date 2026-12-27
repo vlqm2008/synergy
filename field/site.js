@@ -774,50 +774,19 @@ let storyStep = 0;
 function showStep(index) {
   storyStep = index;
   $$(".story-chapter").forEach((el, i) => el.classList.toggle("is-active", i === index));
-  $$("[data-chapter-link]").forEach((link, i) => {
-    link.classList.toggle("is-passed", i < index);
-    if (i === index) link.setAttribute("aria-current", "step");
-    else link.removeAttribute("aria-current");
-  });
-  const label = $(`[data-chapter-link="${index}"]`).textContent.trim();
-  $("#step-slider").setAttribute("aria-valuetext", `${index + 1} / 5 · ${label}`);
-  $("#story-beat-pill").textContent = `0${index + 1} · ${label}`;
-  $("#model-stage").dataset.step = String(index);
+  $("#story-beat-pill").textContent = $(".story-chapter.is-active .chapter-num").textContent;
   model?.setStep(index);
 }
 
-/**
- * Five round stops on one rail under the 3D stage: click a stop, drag the thumb, or use the arrow keys.
- * On desktop the stage is pinned while the chapter cards scroll past it, so the rail and the page scroll
- * drive each other. On narrow screens the rail swaps the single card shown below the stage.
- */
-function installStepRail() {
-  const rail = $("#step-rail");
-  const slider = $("#step-slider");
+/** The card being read decides what the 3D stage shows; on desktop the stage stays pinned beside the cards. */
+function installStoryScroll() {
   const stageCol = $(".story-stage-col");
   const layout = $(".story-layout");
+  const cards = $$(".story-chapter");
   const pinned = matchMedia("(min-width: 901px)");
-  const last = Number(slider.max);
-  let glide = null;
-  let holdUntil = 0; // while the rail moves the page, scroll events must not move the rail back
+  const last = cards.length - 1;
 
-  const place = (value) => {
-    slider.value = String(value);
-    rail.style.setProperty("--step", String(value / last));
-  };
-  const show = (index) => {
-    glide?.kill();
-    glide = null;
-    if (index !== storyStep) showStep(index);
-    if (!globalThis.gsap || reduced.matches) {
-      place(index);
-      return;
-    }
-    const state = { value: Number(slider.value) };
-    glide = gsap.to(state, { value: index, duration: 0.35, ease: "power3.out", onUpdate: () => place(state.value) });
-  };
-
-  // The steps are spread evenly over the distance the stage stays pinned, so every step keeps the rail in view.
+  // The steps are spread evenly over the distance the stage stays pinned, so each one is seen next to it.
   const pinRange = () => {
     const top = parseFloat(getComputedStyle(stageCol).top) || 0;
     return {
@@ -825,67 +794,30 @@ function installStepRail() {
       length: layout.offsetHeight - stageCol.offsetHeight
     };
   };
-  const scrollToStep = (value, behavior) => {
-    if (!pinned.matches) return;
-    const { start, length } = pinRange();
-    holdUntil = performance.now() + (behavior === "smooth" ? 1200 : 150);
-    window.scrollTo({ top: start + (length * value) / last, behavior });
-  };
-  const goTo = (index) => {
-    const target = Math.max(0, Math.min(last, index));
-    show(target);
-    scrollToStep(target, reduced.matches ? "instant" : "smooth");
+  const currentStep = () => {
+    if (pinned.matches) {
+      const { start, length } = pinRange();
+      return length > 0 ? Math.round(Math.max(0, Math.min(1, (scrollY - start) / length)) * last) : 0;
+    }
+    const passed = cards.filter((card) => card.getBoundingClientRect().top < innerHeight / 2).length;
+    return Math.max(0, passed - 1);
   };
 
   let frame = 0;
-  const followScroll = () => {
+  const follow = () => {
     frame = 0;
-    if (!pinned.matches || performance.now() < holdUntil) return;
-    const { start, length } = pinRange();
-    if (length <= 0) return;
-    const index = Math.round(Math.max(0, Math.min(1, (scrollY - start) / length)) * last);
-    if (index !== storyStep) show(index);
+    const index = currentStep();
+    if (index !== storyStep) showStep(index);
   };
-  window.addEventListener("scroll", () => { frame ||= requestAnimationFrame(followScroll); }, { passive: true });
-  window.addEventListener("scrollend", () => { holdUntil = 0; });
+  window.addEventListener("scroll", () => { frame ||= requestAnimationFrame(follow); }, { passive: true });
 
-  slider.addEventListener("input", () => {
-    glide?.kill();
-    const value = Number(slider.value);
-    rail.style.setProperty("--step", String(value / last));
-    const nearest = Math.round(value);
-    if (nearest !== storyStep) showStep(nearest);
-    scrollToStep(value, "instant");
-  });
-  slider.addEventListener("change", () => goTo(Math.round(Number(slider.value))));
-  slider.addEventListener("keydown", (event) => {
-    const target = {
-      ArrowRight: storyStep + 1, ArrowUp: storyStep + 1, PageUp: storyStep + 1,
-      ArrowLeft: storyStep - 1, ArrowDown: storyStep - 1, PageDown: storyStep - 1,
-      Home: 0, End: last
-    }[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    goTo(target);
-  });
-  $$("[data-chapter-link]").forEach((link, index) =>
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      history.replaceState(null, "", link.hash);
-      goTo(index);
-    })
-  );
-
-  $(".story-chapters").classList.add("is-stepped");
+  showStep(0);
+  // The browser puts a linked card at the top of the window; scroll to where that card is the active one.
   const linked = /^#chapter-([1-5])$/.exec(location.hash);
-  const initial = linked ? Number(linked[1]) - 1 : 0;
-  place(initial);
-  showStep(initial);
-  // The browser jumps to the chapter card on load; bring the matching step and the 3D stage into view instead.
-  if (linked) {
+  if (linked && pinned.matches) {
     window.addEventListener("load", () => requestAnimationFrame(() => {
-      if (pinned.matches) scrollToStep(initial, "instant");
-      else $("#model").scrollIntoView({ behavior: "instant" });
+      const { start, length } = pinRange();
+      window.scrollTo({ top: start + (length * (Number(linked[1]) - 1)) / last, behavior: "instant" });
     }), { once: true });
   }
 }
@@ -895,7 +827,7 @@ const HERO_CLIP_MS = 4500; // each clip runs 5.5 s, so it is still moving while 
 const HERO_PLAY_KEY = "syn-hero-play";
 
 /**
- * Hero background: one 3D campus clip after another, with previous/next arrows.
+ * Hero background: one aerial campus clip after another, with previous/next arrows.
  * Starts paused when the system asks for reduced motion; the visitor's own play/pause choice wins and is remembered.
  */
 function installHeroClips() {
@@ -962,7 +894,7 @@ function installHeroClips() {
 }
 
 function installStoryAndMotion() {
-  installStepRail();
+  installStoryScroll();
   installHeroClips();
   let scrollRaf = 0;
 
@@ -1052,16 +984,17 @@ async function loadModel() {
   const wire = $("#model-wire");
   const orbit = $("#orbit-slider");
   try {
-    const { createModel } = await import("./campus-model.js?v=8");
+    const { createModel } = await import("./campus-model.js?v=9");
     model = createModel($("#model-stage"), {
       motion: reduced,
       onAngle(degrees) {
         const value = Math.round(degrees) % 360;
         // 0 and 360 are the same view: leave the thumb at whichever end the user dragged it to.
         if (value !== Number(orbit.value) % 360) orbit.value = String(value);
-        orbit.style.setProperty("--turn", String(Number(orbit.value) / 360));
+        $("#orbit").style.setProperty("--turn", String(Number(orbit.value) / 360));
         $("#orbit-value").textContent = `${value}°`;
       },
+      onGrab: () => { $("#orbit-hint").hidden = true; },
       onAutoRotate: (on) => turn.setAttribute("aria-pressed", String(on)),
       onSpread: (on) => floors.setAttribute("aria-pressed", String(on))
     });
@@ -1078,7 +1011,10 @@ async function loadModel() {
   }
 
   const isPressed = (button) => button.getAttribute("aria-pressed") === "true";
-  orbit.addEventListener("input", () => model.setAngle(Number(orbit.value)));
+  orbit.addEventListener("input", () => {
+    $("#orbit-hint").hidden = true;
+    model.setAngle(Number(orbit.value));
+  });
   turn.addEventListener("click", () => model.setAutoRotate(!isPressed(turn)));
   floors.addEventListener("click", () => model.setSpread(!isPressed(floors)));
   wire.addEventListener("click", () => {
@@ -1086,6 +1022,7 @@ async function loadModel() {
     model.setWireframe(isPressed(wire));
   });
   $("#orbit").hidden = false;
+  $("#orbit-hint").hidden = false;
   $(".model-controls").hidden = false;
 }
 

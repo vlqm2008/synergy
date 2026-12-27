@@ -4,6 +4,7 @@ import { modelProfiles } from "./model-profiles.js";
 
 const TAU = Math.PI * 2;
 const AUTO_ROTATE_SPEED = 0.32; // radians per second
+const GLIDE_DECAY = 3.2; // how quickly the spin left by a drag fades, per second
 const ELEVATION = { min: 0.06, max: 1.25, rest: 0.34 };
 const SUN_OFFSET = new THREE.Vector3(-38, 62, 58);
 const LIT_SHARE = 0.55; // share of panes that take the scenario colour
@@ -55,6 +56,7 @@ function createEnvironment(renderer) {
 /**
  * Orbit stage for the campus buildings.
  * options.motion: reduced-motion media query. options.onAngle(degrees) follows every rotation.
+ * options.onGrab() fires when the visitor takes hold of the model.
  * options.onAutoRotate(on) and options.onSpread(on) mirror state the stage changes by itself.
  */
 export function createModel(stage, options = {}) {
@@ -103,6 +105,7 @@ export function createModel(stage, options = {}) {
   let cues = { mode: "lighting", count: 0 };
   let autoRotate = false;
   let drag = null;
+  let glide = 0; // radians per second, left over from the last drag
   let width = 0;
   let height = 0;
   let distance = 60;
@@ -237,8 +240,11 @@ export function createModel(stage, options = {}) {
   function paint(now) {
     frame = 0;
     if (disposed || lost || !active || !width || !height) return;
-    if (autoRotate && !drag) {
-      view.angle += Math.min(0.05, (now - lastTick) / 1000) * AUTO_ROTATE_SPEED;
+    if ((autoRotate || glide) && !drag) {
+      const seconds = Math.min(0.05, Math.max(0, now - lastTick) / 1000);
+      view.angle += seconds * (autoRotate ? AUTO_ROTATE_SPEED : glide);
+      glide *= Math.exp(-GLIDE_DECAY * seconds);
+      if (Math.abs(glide) < 0.03) glide = 0;
       reportAngle();
     }
     lastTick = now;
@@ -250,7 +256,7 @@ export function createModel(stage, options = {}) {
     camera.lookAt(focus);
     renderer.render(scene, camera);
     stage.dataset.ready = "true";
-    if (autoRotate) queue();
+    if (autoRotate || glide) queue();
   }
 
   function reportAngle() {
@@ -258,6 +264,7 @@ export function createModel(stage, options = {}) {
   }
 
   function setAutoRotate(on) {
+    glide = 0;
     if (autoRotate === on) return;
     autoRotate = on;
     angleTween?.kill();
@@ -296,12 +303,14 @@ export function createModel(stage, options = {}) {
     if (event.button !== 0) return;
     setAutoRotate(false);
     angleTween?.kill();
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: view.angle, elevation: view.elevation };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: view.angle, elevation: view.elevation, moves: [] };
+    options.onGrab?.();
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
     if (drag?.id !== event.pointerId) return;
-    view.angle = drag.angle - (event.clientX - drag.x) * 0.0085;
+    view.angle = drag.angle - ((event.clientX - drag.x) / width) * TAU; // a full-width drag is one full turn
+    drag.moves = [...drag.moves.filter((move) => event.timeStamp - move.time < 100), { time: event.timeStamp, angle: view.angle }];
     if (event.pointerType !== "touch") {
       view.elevation = THREE.MathUtils.clamp(drag.elevation + (event.clientY - drag.y) * 0.005, ELEVATION.min, ELEVATION.max);
       fitCamera();
@@ -309,9 +318,18 @@ export function createModel(stage, options = {}) {
     reportAngle();
     queue();
   });
-  const endDrag = () => { drag = null; };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
+  // Letting go mid-swing keeps the building turning for a moment, like a turntable.
+  canvas.addEventListener("pointerup", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const [first] = drag.moves;
+    const swing = event.timeStamp - (first?.time ?? 0);
+    const paused = event.timeStamp - (drag.moves.at(-1)?.time ?? 0) > 60;
+    if (!paused && swing > 0) glide = THREE.MathUtils.clamp(((view.angle - first.angle) / swing) * 1000, -4, 4);
+    drag = null;
+    lastTick = performance.now();
+    queue();
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();

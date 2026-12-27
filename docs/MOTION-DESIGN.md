@@ -9,7 +9,7 @@ Every animation in **The Living Campus** serves diagnostic comprehension: reveal
 
 ## 2. Five-Step Story (`field/site.js` + `field/campus-model.js`)
 
-A rail with five round stops sits under the 3D view and selects the step by click, drag or arrow keys. On desktop the 3D stage is pinned while the five chapter cards scroll beside it: scrolling moves the rail, and the rail scrolls the page. At 900 px and below, the rail swaps the single card shown under the stage. The step never changes the viewing angle.
+On desktop the 3D stage is pinned while the five chapter cards scroll beside it, and the card being read selects the step. At 900 px and below, the cards follow under the stage. The step never changes the viewing angle.
 
 | Step | Building | Window panes |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ A rail with five round stops sits under the 3D view and selects the step by clic
 | **03 · Intervene** / **04 · Impact** | Whole | Follow the active scenario: lighting, warmer month or reuse |
 | **05 · Workspace** | Whole | Natural colors |
 
-The 0–360° slider, the Rotate button and dragging the model all control the same angle. With reduced motion, changes apply without a transition.
+The model turns like a car viewer: drag it and it keeps swinging briefly after release. The curved 0–360° slider, the Rotate button and dragging the model all control the same angle. With reduced motion, changes apply without a transition.
 
 ## 4. Custom GLSL Shaders
 
