@@ -1,5 +1,7 @@
 # Synergy 2.0 — Phase 2 & Phase 3 Browser Audit & Test Results (`TEST-RESULTS.md`)
 
+> **Note:** These results were recorded before the Solar Map was simplified. The app now shows 107 named roofs (12 VKU, 56 JNU, 39 KMUTNB) and no longer offers automatic roof detection.
+
 ## 1. Test Methodology & Environment
 
 - **Execution Environment:** Live Chromium browser automation against `index.html` and `workspace.html` + Node v24 deterministic math verification across `campuses.js` and `energy.js`.

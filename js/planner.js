@@ -432,7 +432,7 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
       <a class="ws-card lc-shortcut-card" href="#solar?campus=${active}">
         <span class="sp-label">Spatial Lab · 107 OSM Roofs</span>
         <strong>Solar Map &amp; Roof Validation →</strong>
-        <span>Inspect 107 building outlines, run CV detection, or edit corners manually.</span>
+        <span>Inspect 107 building outlines, edit roof corners, and estimate usable PV area.</span>
       </a>
       <a class="ws-card lc-shortcut-card" href="#agent?campus=${active}">
         <span class="sp-label">Offline-First · Payload Disclosure</span>
@@ -1700,7 +1700,7 @@ function solarUI(d, s, r) {
               <button type="button" onclick="draft=[];draftProvenance='Cleared';getLabRecord().editedPoints=[];outline()">Clear / Manual trace</button>
               <button type="button" class="solid" id="applyRoof" disabled onclick="applyRoof()">Confirm and apply usable area</button>
             </div>
-            <p id="roof-map-keys" class="roof-map-keys">Focus the map and use the arrow keys to pan, or + and − to zoom. The center cross marks the target for detection and manual corners.</p>
+            <p id="roof-map-keys" class="roof-map-keys">Focus the map and use the arrow keys to pan, or + and − to zoom. The center cross marks where the next corner is placed.</p>
             <details class="roof-corner-tools">
               <summary>Move a corner without dragging</summary>
               <div class="controls">
@@ -1728,10 +1728,9 @@ function solarUI(d, s, r) {
             <article class="panel">
               <details id="roofLabDetails" ${roofLabOpen ? "open" : ""} ontoggle="roofLabOpen=this.open">
                 <summary style="padding:0;font-size:14px">Compare outlines · Roof Validation Lab</summary>
-                <p style="margin-top:6px">Independent WGS84 metric evaluation on unshifted polygons. Reference assistance never counts as a CV detection.</p>
+                <p style="margin-top:6px">Compare your edited outline with the reference. OSM outlines are proxies, not field surveys.</p>
                 <div class="layer-toggles">
                   <label><input type="checkbox" ${layerVis.osm ? "checked" : ""} onchange="toggleRoofLayer('osm',this.checked)"/> OSM footprint</label>
-                  <label><input type="checkbox" ${layerVis.raw ? "checked" : ""} onchange="toggleRoofLayer('raw',this.checked)"/> Raw CV prediction</label>
                   <label><input type="checkbox" ${layerVis.edited ? "checked" : ""} onchange="toggleRoofLayer('edited',this.checked)"/> Edited outline</label>
                   <label><input type="checkbox" ${layerVis.alt ? "checked" : ""} onchange="toggleRoofLayer('alt',this.checked)"/> Split / verified survey</label>
                 </div>

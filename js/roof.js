@@ -1,4 +1,4 @@
-// Geospatial Rooftop Explorer & Roof Validation Lab (114 OSM Reference Outlines + WGS84 Metric Comparison)
+// Geospatial Rooftop Explorer & Roof Validation Lab (107 Named OSM Reference Outlines + WGS84 Metric Comparison)
 let mapInstance = null,
   disposeScene = null,
   roofMode = "map",
@@ -265,23 +265,7 @@ function adoptOsmFootprintAsDraft() {
   rec.draftProvenance = draftProvenance;
   layerVis.edited = true;
   outline();
-  toast("Copied reference outline as editable draft (excluded from CV detection scores)");
-}
-
-function resetDraftToRawCv() {
-  const rec = getLabRecord();
-  if (!rec.rawPoints.length) {
-    draft = [];
-    draftProvenance = "Cleared";
-    rec.editedPoints = [];
-    outline();
-    return;
-  }
-  draft = rec.rawPoints.map((p) => p.slice());
-  draftProvenance = `Raw CV (${rec.rawMethod})`;
-  rec.editedPoints = draft.map((p) => p.slice());
-  rec.draftProvenance = draftProvenance;
-  outline();
+  toast("Copied reference outline as editable draft");
 }
 
 function fitSelectedBuilding() {
@@ -617,7 +601,7 @@ function renderInspectorMeta() {
     ${
       isVkuDorm
         ? `<div class="callout warn-box" style="margin-top:8px">
-            <strong>Development case · Multi-wing dormitory (#1044449889):</strong> OSM polygon covers all 3 connected wings (5,958.8 m²), whereas default CV scan frames the north wing (~1,948 m²). Whole-complex vs 1-wing is flagged <b>Different extent</b> and excluded from aggregate IoU.
+            <strong>Development case · Multi-wing dormitory (#1044449889):</strong> OSM polygon covers all 3 connected wings (5,958.8 m²), so an outline of only the north wing covers a smaller area. Whole-complex vs 1-wing is flagged <b>Different extent</b> and excluded from aggregate IoU.
             <div class="controls" style="margin-top:6px">
               <button type="button" onclick="setRefMode('${refModeByCampus[active] === "north_wing" ? "osm" : "north_wing"}')">
                 ${refModeByCampus[active] === "north_wing" ? "Switch back to full OSM way (5,958.8 m²)" : "Use North Wing analyst split (1,971.3 m²)"}
@@ -636,7 +620,7 @@ function renderInspectorMeta() {
     ${
       isKmutnb40
         ? `<div class="callout warn-box" style="margin-top:8px">
-            <strong>Development case · Georeferencing offset (#158474996):</strong> Satellite tiles show ~18 m centroid displacement relative to OSM despite close gross area (~2,805 vs 2,946 m²). Check tile epoch, oblique angle and nearby roads; raw outline is never shifted artificially.
+            <strong>Development case · Georeferencing offset (#158474996):</strong> Satellite tiles show ~18 m centroid displacement relative to OSM despite close gross area (~2,805 vs 2,946 m²). Check tile epoch, oblique angle and nearby roads. Outlines are never shifted automatically.
           </div>`
         : ""
     }
@@ -705,7 +689,7 @@ function renderValidationLabMetrics() {
   if (activeCmp.status === "different_extent") {
     diagHtml = `<div class="callout warn-box"><strong>Different extent excluded:</strong> Candidate covers one wing (${fmt(activeCmp.candidateAreaM2, 1)} m²) while OSM way covers the connected complex (${fmt(activeCmp.referenceAreaM2, 1)} m²). Switch to the <b>North Wing analyst split</b> above for wing-level geometry check.</div>`;
   } else if (activeCmp.displacementFlag) {
-    diagHtml = `<div class="callout warn-box"><strong>Unresolved spatial displacement (${fmt(activeCmp.centroidOffsetM, 1)} m):</strong> Area agrees within ${fmt(activeCmp.absDiffPct, 1)}%, but polygon centroids differ by ${fmt(activeCmp.centroidOffsetM, 1)} m. Verify imagery registration, roof parallax and OSM edit epoch. Raw prediction is kept unshifted.</div>`;
+    diagHtml = `<div class="callout warn-box"><strong>Unresolved spatial displacement (${fmt(activeCmp.centroidOffsetM, 1)} m):</strong> Area agrees within ${fmt(activeCmp.absDiffPct, 1)}%, but polygon centroids differ by ${fmt(activeCmp.centroidOffsetM, 1)} m. Verify imagery registration, roof parallax and OSM edit epoch. Your outline is not shifted automatically.</div>`;
   } else if (activeCmp.status === "invalid_geometry") {
     diagHtml = `<div class="callout err-box"><strong>Geometry error:</strong> ${escapeHtml(activeCmp.exclusionReason)}. Drag corners to uncross edges.</div>`;
   }
@@ -729,14 +713,6 @@ function renderValidationLabMetrics() {
         </thead>
         <tbody>
           <tr>
-            <td><b>Raw CV</b></td>
-            <td class="num">${rec.rawPoints.length >= 3 ? fmt(rawCmp.candidateAreaM2, 1) : "—"}</td>
-            <td class="num">${fmtDiff(rawCmp)}</td>
-            <td class="num">${fmtIou(rawCmp)}</td>
-            <td class="num">${fmtOff(rawCmp)}</td>
-            <td>${statusBadge(rawCmp)}</td>
-          </tr>
-          <tr>
             <td><b>Edited / Draft</b></td>
             <td class="num">${draft.length >= 3 ? fmt(editCmp.candidateAreaM2, 1) : "—"}</td>
             <td class="num">${fmtDiff(editCmp)}</td>
@@ -749,7 +725,6 @@ function renderValidationLabMetrics() {
     </div>
     ${diagHtml}
     <div class="controls" style="margin-top:10px">
-      <button type="button" onclick="resetDraftToRawCv()" ${!rec.rawPoints.length ? "disabled" : ""}>Reset to raw CV</button>
       <button type="button" onclick="adoptOsmFootprintAsDraft()" ${!getSelectedFeature() ? "disabled" : ""}>Use reference footprint</button>
       <button type="button" onclick="exportRoofComparisonCsv()">${I("download")} Comparison CSV</button>
     </div>
@@ -870,7 +845,7 @@ async function mountMap() {
   await library("leaflet.js");
   if (!host || !host.isConnected) return;
 
-  // Load 114 OSM reference outlines asynchronously without blocking offline use
+  // Load OSM reference outlines asynchronously without blocking offline use
   await loadRoofReferences().catch(() => {
     if ($("#mapwarn")) {
       $("#mapwarn").textContent =

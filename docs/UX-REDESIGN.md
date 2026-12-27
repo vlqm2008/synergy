@@ -24,7 +24,7 @@ workspace.html (Unified Decision Suite)
       ├── #audit   Step 2: Monthly Consumption & Forecast SVG Chart, WAPE, Table, CSV Import/Export
       ├── #plan    Step 3: Desktop Split / Mobile Sticky Action Comparison (Synced from Landing Lab!)
       ├── #report  Step 4: One-Page A4 Executive Decision Report (Print PDF + Audited CSV + M&V)
-      ├── #solar   Spatial Lab: 114 OSM Roof Outlines, 5-State Workflow, CV Scan, Undo/Reset/Edit
+      ├── #solar   Spatial Lab: 107 Named OSM Roof Outlines, 3-Step Workflow, Undo/Clear/Edit
       └── #agent   Offline-First Deterministic Energy Advisor + Explicit Opt-In Gemini Disclosure
 ```
 
@@ -37,5 +37,5 @@ workspace.html (Unified Decision Suite)
 
 - **Consistent Orientation:** Users always see which campus is active (`VKU`, `JNU`, `KMUTNB`), its true data boundary (`Reported`, `Reported · Partial 8m`, `Simulated`), its chronological backtest accuracy (`~15.2%`, `~8.7%`, `~19.3% WAPE`), their current step (`1`–`4`), and the recommended **Next action**.
 - **Desktop Split vs. Mobile Sticky (`#plan`):** On viewports `≥ 1081px`, a sticky right-hand **Live Impact Ledger** tracks kWh saved, remaining grid imports, Scope-2 carbon, and formula proof alongside the inputs. On viewports `≤ 1080px`, a compact midnight **Sticky Result Bar** pins to the top below the app header so mobile facility managers see real-time impact while editing fields.
-- **5-State Solar Roof Bar (`#solar`):** Explicitly communicates `1 · Reference OSM proxy` → `2 · Detecting CV` → `3 · Raw CV candidate` → `4 · Manual edit` → `5 · Applied (Unverified proxy)`, paired with one-click `Undo corner`, `Reset to raw CV`, `Clear / Manual trace`, and `Edit OSM proxy`.
+- **3-Step Solar Roof Bar (`#solar`):** Explicitly communicates `1 · Select OSM building` → `2 · Adjust roof corners` → `3 · Apply usable area`, paired with one-click `Edit OSM outline`, `Undo corner`, and `Clear / Manual trace`.
 - **Honest Auth Disclosure:** Both headers display `Guest · Local`, opening a transparent modal detailing browser-local persistence today and the planned **Supabase Auth + GitHub OAuth** architecture for future cross-device sync.
