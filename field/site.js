@@ -186,28 +186,7 @@ function showCampusPhotos() {
   const visuals = getVisuals();
   const host = $("#field-places");
   if (!visuals || !host) return;
-  const extraPhotos = [
-    {
-      key: "jnu",
-      asset: "./field/assets/jnu-sara-photo.webp",
-      alt: "Jeju National University Sara Campus buildings and landscaped grounds in Jeju, South Korea.",
-      location: "Jeju, South Korea · Sara Campus",
-      name: "JNU Sara",
-      status: "CC BY-SA 4.0 · Wikimedia Commons (Nt)"
-    },
-    {
-      key: "kmutnb",
-      asset: "./field/assets/kmutnb-bkk-photo.webp",
-      alt: "King Mongkut's University of Technology North Bangkok campus buildings and courtyard in Bangkok, Thailand.",
-      location: "Bangkok, Thailand · Main Campus",
-      name: "KMUTNB",
-      status: "CC BY-SA 4.0 · Wikimedia Commons (Poonpun2016)"
-    }
-  ];
-  const cards = [
-    ...Object.entries(visuals).map(([key, photo]) => ({ key, ...photo })),
-    ...extraPhotos
-  ];
+  const cards = Object.entries(visuals).map(([key, photo]) => ({ key, ...photo }));
   host.innerHTML = cards
     .map(
       (photo) => `
