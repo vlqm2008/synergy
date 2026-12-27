@@ -220,8 +220,7 @@
   }
 
   function isVietnamese() {
-    try { return (globalThis.SynergyI18n?.getLang?.() || localStorage.getItem("syn-lang-1")) === "vi"; }
-    catch { return false; }
+    return document.documentElement.lang === "vi";
   }
 
   function syncAuthTriggers() {
