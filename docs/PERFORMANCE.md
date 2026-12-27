@@ -1,4 +1,4 @@
-# Synergy 2.0 — WebGL, Asset & Runtime Performance (`PERFORMANCE.md`)
+# Synergy — WebGL, Asset & Runtime Performance (`PERFORMANCE.md`)
 
 ## 1. Zero-Build Static Efficiency
 

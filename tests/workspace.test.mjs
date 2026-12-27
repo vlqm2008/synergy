@@ -85,3 +85,55 @@ for (const [width, height] of [[1440, 900], [375, 812]]) {
     await page.until(() => location.pathname.endsWith("/index.html") && document.querySelector(".hero"));
   }));
 }
+
+const pick = (campus) => document.querySelector(`[name="compile-campus"][value="${campus}"]`).click();
+const compiled = () => [...document.querySelectorAll("[data-compiled-campus]")].map((el) => el.dataset.compiledCampus);
+
+test("the compiled report puts one to three campuses on one A4 page", () => onWorkspace("report?campus=vku", {}, async (page) => {
+  await page.run(() => document.querySelector('.dc-export a[href="#report?view=compile"]').click());
+  await page.until(() => document.querySelector(".cr-sheet"));
+
+  const check = async (campuses) => {
+    assert.deepEqual(await page.run(compiled), campuses);
+    const cut = await page.run(() => [".cr-sheet", ".cr-campus", ".cr-body", ".cr-chart", ".cr-details", ".cr-bar"].flatMap((selector) =>
+      [...document.querySelectorAll(selector)].filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map(() => selector)));
+    assert.deepEqual(cut, [], `content is cut off with ${campuses.join(", ")}`);
+    const pdf = (await page.pdf()).toString("latin1");
+    assert.equal(pdf.match(/\/Type\s*\/Page\b/g).length, 1, `pages with ${campuses.join(", ")}`);
+    const [width, height] = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/).slice(1).map(Number);
+    assert.ok(Math.abs(width - 595) < 2 && Math.abs(height - 842) < 2, `page is ${width} x ${height} pt, not A4`);
+  };
+  await check(["vku", "jnu", "kmutnb"]);
+  // The fullest report: every campus also has a hotter month and an equipment reuse plan.
+  await page.run(() => {
+    for (const campus of Object.keys(network)) withCampus(campus, () => {
+      const data = decisionContextData();
+      data.heat = { enabled: true, month: 0, delta: 2, sensitivity: 45 };
+      data.reuse = { enabled: true, retained: 60, reused: 20, recycled: 20, disposed: 0, unknown: 0 };
+    });
+    render();
+  });
+  await check(["vku", "jnu", "kmutnb"]);
+  await page.run(pick, "jnu");
+  await check(["vku", "kmutnb"]);
+  await page.run(pick, "vku");
+  await check(["kmutnb"]);
+  await page.run(pick, "kmutnb");
+  assert.deepEqual(await page.run(compiled), []);
+  assert.equal(await page.run(() => document.querySelector(".cr-picker button").disabled), true);
+}));
+
+test("the compiled report shows the same figures as each campus report", () => onWorkspace("report?view=compile", {}, async (page) => {
+  await page.until(() => document.querySelector(".cr-sheet"));
+  const saved = await page.run(() => Object.fromEntries([...document.querySelectorAll("[data-compiled-campus]")].map((el) => [el.dataset.compiledCampus, el.querySelector(".is-saving strong").innerText.match(/[\d,.]+ kWh/)[0]])));
+  for (const campus of ["vku", "jnu", "kmutnb"]) {
+    await page.run((next) => { location.hash = `report?campus=${next}`; }, campus);
+    const single = await page.until((next) => document.querySelector(`[data-report-campus="${next}"] .nz-card-green strong`)?.innerText, campus);
+    assert.ok(single.includes(saved[campus]), `${campus}: ${saved[campus]} is not in "${single}"`);
+  }
+}));
+
+test("the compiled report fits a phone screen", () => onWorkspace("report?view=compile", { width: 375, height: 812 }, async (page) => {
+  await page.until(() => document.querySelector(".cr-sheet"));
+  assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth));
+}));

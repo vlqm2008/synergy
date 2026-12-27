@@ -1,4 +1,4 @@
-# Synergy 2.0 — Asset, Dataset & Third-Party Credits (`ASSET-CREDITS.md`)
+# Synergy — Asset, Dataset & Third-Party Credits (`ASSET-CREDITS.md`)
 
 ## 1. Campus Photography (`field/assets/` & `field/credits.html`)
 

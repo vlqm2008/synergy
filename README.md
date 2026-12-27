@@ -10,7 +10,7 @@
     <img src="assets/synergy-logo.png" alt="Synergy logo" width="80" height="80">
   </a>
 
-  <h3 align="center">Synergy 2.0</h3>
+  <h3 align="center">Synergy</h3>
 
   <p align="center">
     AI-powered energy monitoring and decision support for low-carbon campuses, built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.

@@ -1,4 +1,4 @@
-# Synergy 2.0 — UX Redesign Architecture (`UX-REDESIGN.md`)
+# Synergy — UX Redesign Architecture (`UX-REDESIGN.md`)
 
 ## 1. End-to-End Information Architecture
 

@@ -9,7 +9,7 @@ node --test "tests/*.test.mjs"
 | File | Checks |
 |---|---|
 | `landing.test.mjs` | Header alignment, screen sizes in both languages, hero videos and campus cards, mouse wheel on the 3D building, logos |
-| `workspace.test.mjs` | Sidebar buttons, top bar alignment, every page, the home page button |
+| `workspace.test.mjs` | Sidebar buttons, top bar alignment, every page, the home page button, the compiled A4 report |
 | `files.test.mjs` | Links to missing files, texts missing in one language |
 
 - Set `CHROME_PATH` if Chrome is not found.

@@ -96,6 +96,11 @@ export async function startBrowser() {
             await new Promise((resolve) => setTimeout(resolve, 50));
           }
         },
+        /** Prints the page the way "Save as PDF" does. */
+        async pdf() {
+          const { data } = await call("Page.printToPDF", { preferCSSPageSize: true });
+          return Buffer.from(data, "base64");
+        },
         mouse: (type, x, y, extra = {}) => call("Input.dispatchMouseEvent", { type, x, y, ...extra }),
         close: async () => {
           listeners.delete(listen);

@@ -552,6 +552,23 @@ function bindDecisionPlan(d, s, r) {
   updateStickyAside();
 }
 
+const decisionMvSteps = {
+  lighting: [
+    "Verify physical fixture count, nameplate wattage, and operating hours.",
+    "Sub-meter the pilot lighting circuit across 14 matched occupied teaching days before and after lamp replacement."
+  ],
+  schedule: [
+    "Confirm occupancy schedule and thermal comfort thresholds with building users.",
+    "Compare interval meter readings across 14 matched operating days before and after schedule curtailment."
+  ]
+};
+
+function decisionTariff(est, s) {
+  return s.rate === "" || s.rate == null
+    ? "Tariff unset — enter local tariff in Advanced Planner to compute financial payback."
+    : `${fmt(est.savedKwh * Number(s.rate), 0)} ${currency()} avoided at ${fmt(Number(s.rate), 2)} ${currency()}/kWh`;
+}
+
 function decisionReport(d, s, r, fit, fc) {
   if (!Object.hasOwn(decisionNames, decisionData().selected)) {
     decisionData().selected = "lighting";
@@ -572,21 +589,9 @@ function decisionReport(d, s, r, fit, fc) {
       '<section class="ws-card"><h2>Confirm action inputs to generate the report</h2><p>One or more inputs need review before printing.</p><a class="btn solid" href="#plan">Return to Compare Actions</a></section><p class="dc-secondary"><a href="#report?view=detail">Advanced scenario report</a></p>'
     );
   }
-  const mvSteps =
-    choice === "lighting"
-      ? [
-          "Verify physical fixture count, nameplate wattage, and operating hours.",
-          "Sub-meter the pilot lighting circuit across 14 matched occupied teaching days before and after lamp replacement."
-        ]
-      : [
-          "Confirm occupancy schedule and thermal comfort thresholds with building users.",
-          "Compare interval meter readings across 14 matched operating days before and after schedule curtailment."
-        ];
+  const mvSteps = decisionMvSteps[choice];
   const factor = est.emissions.available ? est.ef.label : "No national grid factor configured (emissions omitted rather than guessed).";
-  const tariffSummary =
-    s.rate === "" || s.rate == null
-      ? "Tariff unset — enter local tariff in Advanced Planner to compute financial payback."
-      : `${fmt(est.savedKwh * Number(s.rate), 0)} ${currency()} avoided at ${fmt(Number(s.rate), 2)} ${currency()}/kWh`;
+  const tariffSummary = decisionTariff(est, s);
 
   const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
   const savedShare = Math.min(100, Math.max(1.5, est.savingsPct));
@@ -599,7 +604,7 @@ function decisionReport(d, s, r, fit, fc) {
       <div class="report-brand-block">
         ${brand ? `<img src="${brand.logo}" alt="${d.title} official crest" class="report-campus-crest">` : ""}
         <div>
-          <p class="sp-label" style="margin:0">SYNERGY 2.0 · TEAM 06 EXECUTIVE DECISION BRIEF</p>
+          <p class="sp-label" style="margin:0">SYNERGY · TEAM 06 EXECUTIVE DECISION BRIEF</p>
           <h2 style="margin:3px 0 5px">${decisionNames[choice]} · ${escapeHtml(d.name)} (${d.title})</h2>
           <div class="report-palette-meta">
             ${typeof renderCampusSwatches === "function" ? renderCampusSwatches(active) : ""}
@@ -685,6 +690,7 @@ function decisionReport(d, s, r, fit, fc) {
 
     <div class="controls dc-export no-print" style="margin-top:14px">
       <button class="solid" type="button" onclick="window.print()">Print / Save A4 PDF</button>
+      <a class="btn" href="#report?view=compile">${I("clipboard-check")} Compile 1–3 campuses</a>
       <button type="button" onclick="exportDecision()">${I("download")} Export Decision CSV</button>
       <a class="btn" href="#solar">${I("sun")} Validate 107 Roofs</a>
       <a class="btn" href="#agent">${I("zap")} Ask AI Advisor</a>

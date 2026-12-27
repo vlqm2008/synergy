@@ -1,4 +1,4 @@
-# Synergy 2.0 — Design System (`DESIGN-SYSTEM.md`)
+# Synergy — Design System (`DESIGN-SYSTEM.md`)
 
 ## 1. Visual Identity: "The Living Campus"
 

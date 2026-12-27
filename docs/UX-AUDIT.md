@@ -1,8 +1,8 @@
-# Synergy 2.0 — Live UX & Technical Audit (`UX-AUDIT.md`)
+# Synergy — Live UX & Technical Audit (`UX-AUDIT.md`)
 
 ## 1. Executive Summary
 
-Prior to **The Living Campus** redesign, Synergy 2.0 possessed strong deterministic math (`energy.js`), verified multi-campus datasets (**VKU**, **JNU Ara**, **KMUTNB**), 114 OpenStreetMap roof footprints (`data/buildings.geojson`), and offline-first tooling. However, a live audit surfaced critical visual, narrative, and structural gaps preventing an Awwwards-grade first impression and seamless two-minute judge evaluation.
+Prior to **The Living Campus** redesign, Synergy possessed strong deterministic math (`energy.js`), verified multi-campus datasets (**VKU**, **JNU Ara**, **KMUTNB**), 114 OpenStreetMap roof footprints (`data/buildings.geojson`), and offline-first tooling. However, a live audit surfaced critical visual, narrative, and structural gaps preventing an Awwwards-grade first impression and seamless two-minute judge evaluation.
 
 ## 2. Live Audit Findings & Root Causes
 

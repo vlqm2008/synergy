@@ -1,4 +1,4 @@
-// Synergy 2.0 Primary Decision Flow: Overview -> Energy Audit -> Scenario Planner -> Decision Report (+ Solar Map)
+// Synergy Primary Decision Flow: Overview -> Energy Audit -> Scenario Planner -> Decision Report (+ Solar Map)
 const escapeHtml = (v) =>
   String(v ?? "")
     .replaceAll("&", "&amp;")
@@ -260,11 +260,11 @@ function showPlanner() {
     $("#page").innerHTML = renderWorkspaceStart(d, s, r, fit, fc);
     return;
   }
-  const guidedView = { audit: decisionAudit, plan: decisionPlan, report: decisionReport }[page];
+  const guidedView = { audit: decisionAudit, plan: decisionPlan, report: reportCompile ? compileReport : decisionReport }[page];
   if (guidedView && !decisionDetail) {
     actionSlot.innerHTML =
       page === "report"
-        ? `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>`
+        ? `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>${reportCompile ? "" : '<a class="btn" href="#report?view=compile">Compile report</a><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>'}`
         : `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = guidedView(d, s, r, fit, fc);
     if (page === "plan") bindDecisionPlan(d, s, r);

@@ -1,4 +1,4 @@
-# Synergy 2.0 — Motion & 3D Choreography (`MOTION-DESIGN.md`)
+# Synergy — Motion & 3D Choreography (`MOTION-DESIGN.md`)
 
 ## 1. Motion Philosophy
 

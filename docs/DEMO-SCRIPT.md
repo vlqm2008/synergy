@@ -1,4 +1,4 @@
-# Synergy 2.0 — 2-Minute Judge & Facility Manager Demo Script (`DEMO-SCRIPT.md`)
+# Synergy — 2-Minute Judge & Facility Manager Demo Script (`DEMO-SCRIPT.md`)
 
 **Presenter:** Vo Le Quang Minh · Team 06 (Global Net-Zero AI Co-Lab & Hackathon 2026)
 **Live URL:** `https://vlqm2008.github.io/synergy/`

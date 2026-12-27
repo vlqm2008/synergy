@@ -1,4 +1,4 @@
-// Synergy 2.0 Application Shell, Navigation & Reference Lab Views
+// Synergy Application Shell, Navigation & Reference Lab Views
 const $ = (s) => document.querySelector(s),
   I = (k) => icons[k] || "",
   fmt = (x, n = 2) =>
@@ -85,6 +85,7 @@ document.addEventListener("keydown", event => {
 
 let workspaceDetail = false;
 let decisionDetail = false;
+let reportCompile = false;
 
 function navigate() {
   const [rawHash, query] = location.hash.slice(1).split("?");
@@ -129,6 +130,7 @@ function navigate() {
   shell.replaceChildren();
   workspaceDetail = rawHash === "home" && options.get("view") === "detail";
   decisionDetail = options.get("view") === "detail";
+  reportCompile = options.get("view") === "compile";
   page = nav.find((r) => r[0] === rawHash)?.[0] || "home";
   document.body.classList.remove("open");
   render();
@@ -155,7 +157,6 @@ function render() {
       <a class="logo" href="./index.html">
         <img src="assets/synergy-logo.png" alt="" />
         <span class="side-logo-text">Synergy</span>
-        <span class="side-ver-pill">2.0</span>
       </a>
       <button type="button" class="side-close-btn" aria-label="Close navigation menu" onclick="toggleMenu(false)">×</button>
     </div>
@@ -259,7 +260,7 @@ function render() {
   if (page === "sources") {
     $("#page").insertAdjacentHTML(
       "afterbegin",
-      `<article class="panel copy" style="margin-bottom:16px"><h2>Campus Decision Datasets · Synergy 2.0</h2>` +
+      `<article class="panel copy" style="margin-bottom:16px"><h2>Campus Decision Datasets · Synergy</h2>` +
         Object.values(network).map(notes).join('<hr style="border:0;border-top:1px solid var(--edge-quiet);margin:12px 0">') +
         `</article>`
     );
@@ -624,7 +625,7 @@ function sources() {
   return (
     heading(
       "Data sources, attribution & licenses",
-      "Synergy 2.0 · Global Net-Zero AI Co-Lab & Hackathon 2026 · Team 06 (VKU · JNU · KMUTNB)"
+      "Synergy · Global Net-Zero AI Co-Lab & Hackathon 2026 · Team 06 (VKU · JNU · KMUTNB)"
     ) +
     `<article class="panel copy">
       <h2>107 Campus Building Outlines · OpenStreetMap (ODbL 1.0)</h2>
