@@ -11,7 +11,7 @@
       "nav.projects": "Projects",
       "nav.workspace": "Open workspace",
       "hero.eyebrow": "Team 06 · Low-Carbon University Buildings in Vietnam",
-      "hero.title": "AI-powered energy monitoring<br><em>for low-carbon campuses.</em>",
+      "hero.title": "AI-powered energy monitoring and decision support<br><em>for low-carbon campuses.</em>",
       "hero.lede": "Decision support for university facility managers: review reported electricity use and peaks, check forecast accuracy, track <strong>Scope-2</strong> emissions with sourced national factors, and test <strong>potential what-if savings</strong> before investing.",
       "hero.ctaPrimary": "Open Workspace →",
       "hero.ctaSecondary": "Explore Evidence",

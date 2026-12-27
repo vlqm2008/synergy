@@ -424,13 +424,15 @@ h2 {
 
 .campus-rail {
   position: relative;
-  background: rgba(13, 21, 31, 0.94);
-  border-top: 1px solid var(--lc-border-dark);
-  border-bottom: 1px solid var(--lc-border-dark);
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  padding-bottom: 18px;
 }
 .rail-inner {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 .rail-campus {
   display: flex;
@@ -3147,4 +3149,25 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 
 .is-campus-switching {
   animation: campusSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Rounded top corners for the second section (.evidence) for visual consistency */
+.evidence {
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+/* Distinct per-month colors for the monthly energy chart */
+#chart .chart-slot[data-month] .bar {
+  background: var(--bar-color);
+  opacity: 0.9;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#chart .chart-slot[data-month]:hover .bar,
+#chart .chart-slot[data-month][aria-pressed="true"] .bar {
+  opacity: 1;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--bar-color) 45%, transparent);
 }

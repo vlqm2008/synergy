@@ -398,13 +398,19 @@ function setCampus(id) {
   const totalCols = campus.load.length === 12 ? 13 : 12;
   $("#chart").style.setProperty("--cols", String(totalCols));
 
+  const monthColors = [
+    "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7",
+    "#ec4899", "#f43f5e", "#f97316", "#f59e0b",
+    "#eab308", "#0ea5e9", "#0284c7", "#7c3aed"
+  ];
+
   for (let i = 0; i < 12; i++) {
     if (i < campus.load.length) {
       const val = campus.load[i];
       const isPeak = i === peakIdx;
       const ratio = Math.max(0.03, Math.min(1, val / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
+        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${monthColors[i % monthColors.length]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
       );
     } else if (i === campus.load.length) {
       // Immediate next-month forecast slot for partial-year series (JNU Sep 2026)
