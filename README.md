@@ -7,7 +7,7 @@
 <br />
 <div align="center">
   <a href="https://github.com/vlqm2008/synergy">
-    <img src="assets/logo.svg" alt="Synergy logo" width="80" height="80">
+    <img src="assets/synergy-logo.png" alt="Synergy logo" width="80" height="80">
   </a>
 
   <h3 align="center">Synergy 2.0</h3>
@@ -53,7 +53,6 @@
         <li><a href="#hourly-benchmarks">Hourly Benchmarks</a></li>
       </ul>
     </li>
-    <li><a href="#authentication">Authentication</a></li>
     <li><a href="#documentation">Documentation</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
@@ -112,7 +111,6 @@ University facility managers often have past electricity bills but no clear view
 .
 ├── index.html              # landing page (Synergy Field Lab)
 ├── workspace.html          # campus decision workspace
-├── login.html              # sign-in page (needs Supabase configuration)
 ├── field/                  # landing page scripts, styles, 3D models, and media
 ├── js/                     # workspace logic
 │   ├── energy.js           # energy, forecast, and carbon calculations
@@ -123,7 +121,7 @@ University facility managers often have past electricity bills but no clear view
 │   ├── meter.js            # hourly meter import and next-day forecast
 │   ├── agent.js            # deterministic and Gemini advisor
 │   └── i18n.js             # Vietnamese / English interface
-├── css/                    # workspace and sign-in styles
+├── css/                    # workspace styles
 ├── data/                   # roof outlines and sample data
 ├── docs/                   # design, testing, and handoff notes
 ├── supabase/               # schema and row-level security policies
@@ -242,14 +240,6 @@ Day-ahead forecasts on two separate hourly datasets. These are not KMUTNB or JNU
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Authentication
-
-Synergy works in **guest mode** without an account, and workspace data stays in the browser. The code includes optional Supabase sign-in (email, Google, Microsoft) with Cloudflare Turnstile, but no provider is configured in this repository.
-
-To enable it, follow the [authentication setup guide (VI)](docs/AUTH-SETUP.md). Put only public keys in `js/auth-config.js`; never commit a `service_role` key or an OAuth client secret.
-
-<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
-
 ## Documentation
 
 | Topic | Documents |
@@ -270,7 +260,6 @@ To enable it, follow the [authentication setup guide (VI)](docs/AUTH-SETUP.md). 
 - [x] 3D building story and Vietnamese / English interface
 - [ ] Check roof outlines against field surveys
 - [ ] Add measured KMUTNB data and building-level meters
-- [ ] Configure and test account sign-in
 
 See the [open issues](https://github.com/vlqm2008/synergy/issues) for a full list of proposed features and known issues.
 

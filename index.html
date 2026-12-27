@@ -4,7 +4,7 @@
   <meta name="synergy-release" content="living-campus-3">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#06352a">
+  <meta name="theme-color" content="#0D2614">
   <script src="./field/legacy-entry.js"></script>
   <meta name="description" content="The Living Campus by Team 06: explore reported university electricity records, scrub a 3D GLSL building twin, test interventions with The Energy Shift, and export an A4 decision report.">
   <title>Synergy</title>
@@ -12,19 +12,18 @@
   <meta property="og:title" content="Synergy · The Living Campus — Campus Energy, Tested">
   <meta property="og:description" content="Explore three university energy datasets, reveal floor-by-floor energy flows in 3D, and estimate potential savings before on-site verification.">
   <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/vku-facade.webp">
-  <link rel="icon" href="./field/assets/synergy.svg">
-  <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" href="./field/assets/synergy-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="preload" href="./field/assets/hero/vku.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="./field/tokens.css?v=12">
-  <link rel="stylesheet" href="./field/site.css?v=34">
-  <link rel="stylesheet" href="./css/auth-flow.css?v=4">
+  <link rel="stylesheet" href="./field/tokens.css?v=25">
+  <link rel="stylesheet" href="./field/site.css?v=51">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
-  <script defer src="./field/campus-visuals.js?v=4"></script>
-  <script defer src="./js/i18n.js?v=9"></script>
-  <script defer src="./js/auth-config.js?v=1"></script>
-  <script defer src="./js/auth-flow.js?v=8"></script>
-  <script type="module" src="./field/site.js?v=26"></script>
+  <script defer src="./field/campus-visuals.js?v=6"></script>
+  <script defer src="./js/i18n.js?v=10"></script>
+  <script type="module" src="./field/site.js?v=41"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -32,7 +31,7 @@
   <header class="site-head">
     <div class="frame head-inner">
       <a class="wordmark" href="#landing" aria-label="Synergy home">
-        <img src="./field/assets/synergy.svg" alt="" width="28" height="28">
+        <img src="./field/assets/synergy-logo.png" alt="" width="34" height="34">
         <strong>Synergy</strong>
       </a>
       <nav aria-label="Primary sections">
@@ -41,7 +40,7 @@
         <a href="#story" data-i18n="nav.story">3D Story</a>
         <a href="#projects" data-i18n="nav.projects">Projects</a>
       </nav>
-      <div class="head-actions"><button type="button" class="foot-login-btn" data-open-auth>Sign in</button>
+      <div class="head-actions">
         <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch language to Vietnamese" aria-pressed="false">EN</button>
         <a class="button button-cyan head-workspace" data-workspace-plan data-i18n="nav.workspace" href="./workspace.html#plan?campus=vku">Open workspace</a>
       </div>
@@ -53,7 +52,7 @@
           <a href="#story" data-i18n="nav.story">3D Story</a>
           <a href="#projects" data-i18n="nav.projects">Projects</a>
           <a data-workspace data-i18n="nav.workspace" href="./workspace.html#home?campus=vku">Open workspace</a>
-          <button type="button" class="mobile-lang-trigger" data-open-auth>Sign in</button><button type="button" class="mobile-lang-trigger" data-lang-toggle>EN</button>
+          <button type="button" class="mobile-lang-trigger" data-lang-toggle>EN</button>
         </nav>
       </details>
     </div>
@@ -98,16 +97,16 @@
       <div class="campus-rail">
         <div class="frame rail-inner" aria-label="Participating campus datasets and backtest boundaries">
           <button type="button" class="rail-campus" data-rail-campus="vku" aria-pressed="true">
-            <div class="rail-top"><strong>VKU · Da Nang</strong><span class="lc-pill lc-pill-reported">Reported 2024</span></div>
-            <div class="rail-metrics tabular">1,391,056 kWh &nbsp;·&nbsp; ~15.2% WAPE (10m)</div>
+            <div class="rail-top"><span class="campus-brand-inline"><img src="./assets/logos/vku-logo.png" alt="" class="campus-mini-logo"><strong>VKU · Da Nang</strong></span><span class="lc-pill lc-pill-reported">Reported 2024</span></div>
+            <div class="rail-metrics tabular"><span class="nz-val-green">1,391,056 kWh</span> &nbsp;·&nbsp; <span class="nz-val-amber">~15.2% WAPE (10m)</span></div>
           </button>
           <button type="button" class="rail-campus" data-rail-campus="jnu" aria-pressed="false">
-            <div class="rail-top"><strong>JNU Ara · Jeju</strong><span class="lc-pill lc-pill-partial">Partial · 8 mo</span></div>
-            <div class="rail-metrics tabular">1,897,838 kWh &nbsp;·&nbsp; ~8.7% WAPE (6m)</div>
+            <div class="rail-top"><span class="campus-brand-inline"><img src="./assets/logos/jnu-logo.png" alt="" class="campus-mini-logo"><strong>JNU Ara · Jeju</strong></span><span class="lc-pill lc-pill-partial">Partial · 8 mo</span></div>
+            <div class="rail-metrics tabular"><span class="nz-val-green">1,897,838 kWh</span> &nbsp;·&nbsp; <span class="nz-val-amber">~8.7% WAPE (6m)</span></div>
           </button>
           <button type="button" class="rail-campus" data-rail-campus="kmutnb" aria-pressed="false">
-            <div class="rail-top"><strong>KMUTNB · Bangkok</strong><span class="lc-pill lc-pill-simulated">Simulated</span></div>
-            <div class="rail-metrics tabular">900,331 kWh &nbsp;·&nbsp; ~19.3% WAPE (10m)</div>
+            <div class="rail-top"><span class="campus-brand-inline"><img src="./assets/logos/kmutnb-logo.png" alt="" class="campus-mini-logo"><strong>KMUTNB · Bangkok</strong></span><span class="lc-pill lc-pill-simulated">Simulated</span></div>
+            <div class="rail-metrics tabular"><span class="nz-val-amber">900,331 kWh</span> &nbsp;·&nbsp; <span class="nz-val-red">~19.3% WAPE (10m)</span></div>
           </button>
         </div>
       </div>
@@ -144,15 +143,15 @@
 
           <div class="campus-switch" role="group" aria-label="Campus dataset switcher">
             <button type="button" data-campus="vku" aria-pressed="true">
-              <div class="switch-top"><strong>VKU</strong><span class="lc-pill lc-pill-light-reported">Reported · 2024</span></div>
+              <div class="switch-top"><span class="campus-brand-inline"><img src="./assets/logos/vku-logo.png" alt="" class="campus-mini-logo"><strong>VKU</strong></span><span class="lc-pill lc-pill-light-reported">Reported · 2024</span></div>
               <span class="switch-sub">Da Nang, Vietnam · ~15.2% WAPE / 10m</span>
             </button>
             <button type="button" data-campus="jnu" aria-pressed="false">
-              <div class="switch-top"><strong>JNU Ara</strong><span class="lc-pill lc-pill-light-warn">Partial · 8 mo</span></div>
+              <div class="switch-top"><span class="campus-brand-inline"><img src="./assets/logos/jnu-logo.png" alt="" class="campus-mini-logo"><strong>JNU Ara</strong></span><span class="lc-pill lc-pill-light-warn">Partial · 8 mo</span></div>
               <span class="switch-sub">Jeju, South Korea · ~8.7% WAPE / 6m</span>
             </button>
             <button type="button" data-campus="kmutnb" aria-pressed="false">
-              <div class="switch-top"><strong>KMUTNB</strong><span class="lc-pill lc-pill-light-warn">Simulated · 2024</span></div>
+              <div class="switch-top"><span class="campus-brand-inline"><img src="./assets/logos/kmutnb-logo.png" alt="" class="campus-mini-logo"><strong>KMUTNB</strong></span><span class="lc-pill lc-pill-light-warn">Simulated · 2024</span></div>
               <span class="switch-sub">Bangkok, Thailand · ~19.3% WAPE / 10m</span>
             </button>
           </div>
@@ -192,10 +191,10 @@
               </div>
 
               <div class="chart-legend" aria-hidden="true">
-                <span><i class="swatch-bar"></i> <b data-i18n="evidence.legRecorded" style="font-weight:500">Recorded kWh</b></span>
-                <span><i class="swatch-peak"></i> <b data-i18n="evidence.legPeak" style="font-weight:500">Peak month</b></span>
+                <span><i class="swatch-nz-green"></i> <b data-i18n="evidence.legLow" style="font-weight:500">Low-carbon load</b></span>
+                <span><i class="swatch-nz-yellow"></i> <b data-i18n="evidence.legMid" style="font-weight:500">Moderate / Watch</b></span>
+                <span><i class="swatch-nz-red"></i> <b data-i18n="evidence.legPeak" style="font-weight:500">Peak / High demand</b></span>
                 <span><i class="swatch-fc"></i> <b data-i18n="evidence.legFc" style="font-weight:500">Next-month forecast</b></span>
-                <span><i class="swatch-gap"></i> <b data-i18n="evidence.legGap" style="font-weight:500">Unrecorded gap</b></span>
               </div>
 
               <!-- Pre-rendered VKU 2024 bars guarantee chart is NEVER empty or zero even before JS executes -->
@@ -607,8 +606,7 @@
               <div><dt data-i18n="note.dtVerify">On-site verification step</dt><dd id="note-verify">Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps.</dd></div>
             </dl>
             <div class="note-actions">
-              <button type="button" class="button button-cyan" data-save-draft-auth data-i18n="about.saveSign">Save draft and Sign in</button>
-              <button type="button" id="download" class="button button-dark" data-i18n="about.download">Download decision note (.txt)</button>
+              <button type="button" id="download" class="button button-cyan" data-i18n="about.download">Download decision note (.txt)</button>
               <a class="button button-paper" data-workspace-report data-i18n="about.report" href="./workspace.html#report?campus=vku">A4 Report and Print PDF →</a>
             </div>
           </article>
@@ -702,7 +700,7 @@
     <div class="frame">
       <div class="foot-grid">
         <div class="foot-brand-col">
-          <a class="wordmark" href="#landing"><img src="./field/assets/synergy.svg" alt="" width="26" height="26"><strong>Synergy</strong></a>
+          <a class="wordmark" href="#landing"><img src="./field/assets/synergy-logo.png" alt="" width="32" height="32"><strong>Synergy</strong></a>
           <p data-i18n="foot.mission">AI-powered energy monitoring and decision support for low-carbon university buildings in Vietnam (VKU) with regional benchmarks (JNU Ara, KMUTNB).</p>
         </div>
         <div class="foot-col">
@@ -724,12 +722,11 @@
           </ul>
         </div>
         <div class="foot-col">
-          <h3 data-i18n="foot.colGov">Governance &amp; Account</h3>
+          <h3 data-i18n="foot.colGov">Governance</h3>
           <ul>
             <li><a href="./workspace.html#sources" data-i18n="foot.sources">Data sources</a></li>
             <li><a href="./field/credits.html" data-i18n="foot.credits">Image credits</a></li>
             <li><a href="https://github.com/vlqm2008/synergy" data-i18n="foot.github">GitHub</a></li>
-            <li><button type="button" class="foot-login-btn" data-open-auth>Sign in</button></li>
           </ul>
         </div>
       </div>
@@ -739,6 +736,16 @@
       </div>
     </div>
   </footer>
+
+  <button type="button" class="syn-backtop no-print" id="syn-backtop" aria-label="Back to top" title="Back to top">
+    <svg class="syn-backtop-ring" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="syn-backtop-track" cx="32" cy="32" r="28"></circle>
+      <circle class="syn-backtop-progress" cx="32" cy="32" r="28"></circle>
+    </svg>
+    <span class="syn-backtop-icon">
+      <img src="./field/assets/synergy-logo.png" alt="" width="30" height="30">
+    </span>
+  </button>
 
   <noscript><p class="noscript">Enable JavaScript to interact with the 3D Living Campus model and live assumption sliders. Baseline VKU monthly figures remain readable above, and you can open the Synergy workspace.</p></noscript>
 </body>

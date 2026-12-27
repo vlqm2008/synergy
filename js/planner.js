@@ -92,6 +92,7 @@ function effectiveCoolingSensitivity(s, fit) {
 function switchCampus(k) {
   if (!Object.hasOwn(network, k)) return;
   active = k;
+  document.body.dataset.campus = k;
   persist();
   render();
 }
@@ -220,25 +221,25 @@ function renderContextHeader(d, s, r, fc, fit) {
           : ""
       }
       <div class="kpi-strip">
-        <div class="kpi-item accent-teal">
-          <small>Observed electricity (${period(d)})</small>
+        <div class="kpi-item accent-red">
+          <small>Observed &amp; peak demand (${period(d)})</small>
           <strong>${fmt(r.base, 0)} kWh</strong>
-          <span>${fmt(avgDaily, 1)} kWh/day avg · Peak: ${months[fit.peak]} (${fmt(fit.daily[fit.peak], 0)} kWh/day)</span>
+          <span>${fmt(avgDaily, 1)} kWh/day avg · <b class="nz-inline-red">Peak: ${months[fit.peak]} (${fmt(fit.daily[fit.peak], 0)} kWh/day)</b></span>
         </div>
-        <div class="kpi-item accent-purple">
+        <div class="kpi-item accent-amber">
           <small>Next-month forecast (${fc.nextMonthLabel})</small>
           <strong>${fmt(fc.forecastKwh, 0)} kWh</strong>
           <span>${fc.isHistoricalReplay ? "Historical replay" : "Live forecast"} · ${fc.baselineWon ? "Baseline won" : "Daily-mean won"}${fc.scoresSuppressed ? " (naive)" : ` (MAE ${fmt(Math.min(fc.candidateMaeKwh, fc.baselineMaeKwh), 0)} kWh)`}</span>
         </div>
-        <div class="kpi-item accent-blue">
+        <div class="kpi-item accent-green">
           <small>Scenario grid imports (${period(d)})</small>
           <strong>${fmt(r.grid, 0)} kWh</strong>
-          <span>−${fmt(r.avoid, 0)} kWh (−${fmt(r.pct, 1)}% vs ${s.goal}% target)</span>
+          <span class="nz-inline-green">−${fmt(r.avoid, 0)} kWh (−${fmt(r.pct, 1)}% vs ${s.goal}% target)</span>
         </div>
-        <div class="kpi-item accent-amber">
+        <div class="kpi-item accent-campus">
           <small>Operational emissions (Scope 2)</small>
           <strong>${em.available ? `${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}` : "Factor unset"}</strong>
-          <span>${em.available ? `Avoids ${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas} · ${efMeta.short}` : `Select ${d.country} grid factor or enter manual EF`}</span>
+          <span class="nz-inline-green">${em.available ? `Avoids −${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas} · ${efMeta.short}` : `Select ${d.country} grid factor or enter manual EF`}</span>
         </div>
       </div>
     </div>
@@ -326,9 +327,9 @@ function renderMissingEfPrompt(d) {
   const whyNote = d.isSynthetic
     ? "Left unset by default so synthetic B001–B003 building loads are not automatically counted as official Thailand campus Scope-2 inventory until you confirm a grid factor."
     : "Select an official national grid factor matching the country and billing reference year, or enter a documented manual factor.";
-  return `<div class="callout warn-box no-print" style="margin:8px 0 0">
+  return `<div class="callout warn-box no-print" style="margin:10px 0 0">
     <strong>Grid emission factor unset (Scope-2 purchased electricity):</strong>
-    <p style="margin:4px 0 6px;font-size:12px">${whyNote}</p>
+    <p style="margin:4px 0 8px;font-size:0.8rem">${whyNote}</p>
     <div class="controls">
       ${presets
         .map(
@@ -370,8 +371,8 @@ function renderForecastHorizonBridge(d, fc) {
       ? "Short series — naive repeat shown."
       : `Method: <b>${escapeHtml(fc.winnerLabel)}</b> · <b>${fmt(fc.selectedWapePct, 1)}% WAPE</b> (MAE <b>${fmt(winMae, 0)} kWh</b>, ${fc.sampleCount} held-out mo)${fc.baselineWon ? " — simpler baseline won" : ""}.`;
   return `
-    <div class="callout forecast-bridge no-print" role="region" aria-label="Forecasting resolution and 24-hour ML benchmark bridge">
-      <div class="line" style="gap:8px;align-items:flex-start">
+    <div class="callout forecast-bridge no-print" role="region" aria-label="Forecasting resolution and 24-hour ML benchmark bridge" style="margin-top:16px">
+      <div class="line" style="gap:8px;align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
           <strong>Forecast scope (Monthly campus meter vs. 24h Day-Ahead ML):</strong>
           ${escapeHtml(d.title)} provides monthly utility totals, forecasting <b>${fmt(fc.forecastKwh, 0)} kWh/month</b> (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day for ${fc.nextMonthLabel}). ${accuracySummary}
@@ -381,9 +382,9 @@ function renderForecastHorizonBridge(d, fc) {
           <a class="btn" href="#import">${I("cloud-upload")} Test your 24h CSV</a>
         </div>
       </div>
-      <details style="margin-top:6px">
+      <details style="margin-top:8px">
         <summary>Why day-ahead (24h) ML forecasting runs on separate reference meters</summary>
-        <p style="margin-top:4px">One-day-ahead machine-learning forecasting requires sub-hourly or hourly interval meters. Rather than fabricating daily readings from monthly campus bills, Synergy benchmarks 24-hour Gradient Boosting &amp; Ridge regression on reported interval datasets — reporting honestly where ML wins (SeoulTech: 15.84% vs. 18.53% WAPE) and where a historical profile baseline beats ML (CU-BEMS: 39.05% vs. 44.95% WAPE).</p>
+        <p style="margin-top:5px">One-day-ahead machine-learning forecasting requires sub-hourly or hourly interval meters. Rather than fabricating daily readings from monthly campus bills, Synergy benchmarks 24-hour Gradient Boosting &amp; Ridge regression on reported interval datasets — reporting honestly where ML wins (SeoulTech: 15.84% vs. 18.53% WAPE) and where a historical profile baseline beats ML (CU-BEMS: 39.05% vs. 44.95% WAPE).</p>
       </details>
     </div>
   `;
@@ -399,30 +400,80 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
   const shellBar = typeof renderUnifiedShellHeader === "function"
     ? renderUnifiedShellHeader(d, fc, "home", "#audit", "Energy Audit")
     : "";
+  const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
+  const wapeShort = fc.scoresSuppressed || fc.selectedWapePct == null
+    ? "Naive baseline"
+    : `~${fmt(fc.selectedWapePct, 1)}% WAPE · ${escapeHtml(fc.winnerLabel)}`;
   return `
     ${shellBar}
-    <header class="ws-heading suite-ws-head"><div>
-      <div class="ws-context">${statusBadgeHtml(d)} ${typeof wapePillHtml === "function" ? wapePillHtml(fc) : ""} <span class="tabular">${period(d)}</span></div>
-      <h1>${d.title} · Campus Energy &amp; Scope-2 Overview</h1>
-      <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
-      </div>${campusMedia(active)}
+    <header class="ws-heading suite-ws-head campus-personalized-hero" data-campus-hero="${active}">
+      <div>
+        <div class="ws-context">
+          ${brand ? `<img src="${brand.logo}" alt="${d.title} logo" class="ws-hero-crest">` : ""}
+          ${typeof renderCampusSwatches === "function" ? renderCampusSwatches(active) : ""}
+          ${statusBadgeHtml(d)}
+          <span class="tabular ws-period-label">${period(d)}</span>
+        </div>
+        <h1>${d.title} · Campus Energy &amp; Scope-2 Overview</h1>
+        <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
+      </div>
+      ${campusMedia(active)}
     </header>
+
+    <div class="ws-exec-kpis tabular" aria-label="Key campus energy indicators">
+      <article class="ws-kpi-tile tile-campus">
+        <span class="sp-label">${d.isSynthetic ? "Simulated Electricity Load" : "Reported Electricity"}</span>
+        <strong>${fmt(r.base, 0)} <small>kWh</small></strong>
+        <span class="tile-sub">${d.load.length} ${d.load.length === 1 ? "month" : "months"} · ${fmt(dailyAvg, 0)} kWh/day avg</span>
+      </article>
+      <article class="ws-kpi-tile tile-red">
+        <span class="sp-label">Peak Demand Month</span>
+        <strong>${months[fit.peak]} ${d.year}</strong>
+        <span class="tile-sub">${fmt(d.load[fit.peak], 0)} kWh · ${fmt(fit.daily[fit.peak], 0)} kWh/day</span>
+      </article>
+      <article class="ws-kpi-tile tile-amber">
+        <span class="sp-label">Next-Month Forecast (${fc.nextMonthLabel})</span>
+        <strong>${fmt(fc.forecastKwh, 0)} <small>kWh</small></strong>
+        <span class="tile-sub">${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day · ${wapeShort}</span>
+      </article>
+      <article class="ws-kpi-tile tile-green">
+        <span class="sp-label">Scope-2 Carbon Baseline</span>
+        <strong>${emBase.available ? `${fmt(emBase.baselineTonnes, 1)} <small>t ${efMeta.gas}</small>` : "Factor Unset"}</strong>
+        <span class="tile-sub">${emBase.available ? escapeHtml(efMeta.label) : `Select ${d.country} preset in Audit`}</span>
+      </article>
+    </div>
+
     <div class="ws-grid">
-      <section class="ws-card ws-period-card tabular" aria-labelledby="ws-period-title">
-        <h2 id="ws-period-title">Electricity, Forecast &amp; Scope-2 Snapshot</h2>
-        <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
-        <p>${d.isSynthetic ? "Simulated electricity load" : "Reported electricity"} across <strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} (<strong>${fmt(dailyAvg, 0)} kWh/day</strong> avg · Peak: <strong>${months[fit.peak]}</strong> at ${fmt(fit.daily[fit.peak], 0)} kWh/day)</p>
-        <p class="ws-coverage"><strong>Next-month forecast (${fc.nextMonthLabel}):</strong> ${fmt(fc.forecastKwh, 0)} kWh (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day) · ${fc.scoresSuppressed || fc.selectedWapePct == null ? "Naive baseline" : `${escapeHtml(fc.winnerLabel)} · ${fmt(fc.selectedWapePct, 1)}% WAPE`}</p>
-        <p class="ws-coverage"><strong>Scope-2 baseline:</strong> ${emBase.available ? `<strong>${fmt(emBase.baselineTonnes, 1)} t ${efMeta.gas}</strong> (${escapeHtml(efMeta.label)})` : `Factor unset (${d.country} preset available in Audit)`} · <strong>What-if (potential, not verified):</strong> 5% = −${fmt(pot5Kwh, 0)} kWh${emBase.available ? ` (−${fmt((pot5Kwh * efMeta.value) / 1000, 2)} t)` : ""} · 10% = −${fmt(pot10Kwh, 0)} kWh${emBase.available ? ` (−${fmt((pot10Kwh * efMeta.value) / 1000, 2)} t)` : ""}</p>
+      <section class="ws-card tabular" aria-labelledby="ws-targets-title">
+        <div class="line" style="margin-bottom:8px">
+          <h2 id="ws-targets-title" style="margin:0">What-If Screening Targets (Potential, Not Verified)</h2>
+          <span class="lc-pill lc-pill-light-reported">Scope-2 Purchased Electricity</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted)">Reference 5% and 10% reduction benchmarks across ${d.title}’s ${period(d)} baseline (${fmt(r.base, 0)} kWh) before on-site Measurement &amp; Verification (M&amp;V):</p>
+        <div class="ws-target-pair">
+          <div class="ws-target-box">
+            <span class="sp-label">5% What-If Scenario</span>
+            <strong class="nz-inline-green">Est. −${fmt(pot5Kwh, 0)} kWh</strong>
+            <span>${emBase.available ? `Est. −${fmt((pot5Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas} (potential)` : "Configure grid EF in Audit"}</span>
+          </div>
+          <div class="ws-target-box">
+            <span class="sp-label">10% What-If Scenario</span>
+            <strong class="nz-inline-green">Est. −${fmt(pot10Kwh, 0)} kWh</strong>
+            <span>${emBase.available ? `Est. −${fmt((pot10Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas} (potential)` : "Configure grid EF in Audit"}</span>
+          </div>
+        </div>
       </section>
+
       <section class="ws-card ws-next" aria-labelledby="ws-next">
-        <p class="sp-label" style="margin-bottom:6px">Step 2 of 4 · Recommended Next Action</p>
+        <p class="sp-label" style="margin-bottom:4px">Step 2 of 4 · Recommended Next Action</p>
         <h2 id="ws-next">Inspect trend, peak &amp; forecast error</h2>
         <p>Review monthly consumption shifts, peak demand periods, Scope-2 factor sources, and WAPE/MAE backtest scores before selecting interventions.</p>
         <a class="btn solid" href="#audit?campus=${active}">Open Energy Audit ${I("arrow-right")}</a>
       </section>
     </div>
+
     ${renderForecastHorizonBridge(d, fc)}
+
     <div class="lc-home-shortcuts">
       <a class="ws-card lc-shortcut-card" href="#plan?campus=${active}">
         <span class="sp-label">Step 3 · Interventions</span>
@@ -440,7 +491,8 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
         <span>Run allowlisted calculations locally or opt in with full outbound JSON preview.</span>
       </a>
     </div>
-    <details class="ws-more">
+
+    <details class="ws-more" style="margin-top:16px">
       <summary>Session data, CSV import &amp; advanced dashboard</summary>
       <div class="controls" style="margin-top:8px">
         <button type="button" onclick="billDialog()">${I("upload")} Import / edit session bills</button>
@@ -517,7 +569,7 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
   // Dashed forecast extension from last observed (n-1) to immediate next month (fcSlot)
   const fcExtension = `M${x(n - 1).toFixed(1)} ${y(d.load[n - 1]).toFixed(1)} L${x(fcSlot).toFixed(1)} ${y(fc.forecastKwh).toFixed(1)}`;
 
-  // Optional Hotter-Month stressed curve
+  // Optional Hotter-Month stressed curve (Net-Zero Red Alert)
   let heatPath = "";
   if (heat.active && heat.valid && heat.coolingSensKwhPerDayC != null) {
     const hPts = d.load.map((v, i) => {
@@ -526,7 +578,7 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
     });
     const nextAdd = s.heatDeltaC * heat.coolingSensKwhPerDayC * fc.nextMonthDays;
     hPts.push(`L${x(fcSlot).toFixed(1)} ${y(Math.min(niceTop, fc.forecastKwh + nextAdd)).toFixed(1)}`);
-    heatPath = `<path d="${hPts.join(" ")}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4"/>`;
+    heatPath = `<path d="${hPts.join(" ")}" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 4"/>`;
   }
 
   // Shaded unrecorded gap region when n < 12 (e.g. JNU Oct–Dec 2026)
@@ -534,48 +586,63 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
   if (n < 12 && fcSlot < 11) {
     const gx = (x(fcSlot) + x(fcSlot + 1)) / 2;
     gapRect = `
-      <rect x="${gx.toFixed(1)}" y="${padT}" width="${(W - padR - gx).toFixed(1)}" height="${plotH}" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="3 3"/>
-      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#64748b" style="font-size:10.5px;font-weight:600">Unrecorded gap</text>
-      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2 + 14).toFixed(1)}" text-anchor="middle" fill="#64748b" style="font-size:10px">(not annualized)</text>
+      <rect x="${gx.toFixed(1)}" y="${padT}" width="${(W - padR - gx).toFixed(1)}" height="${plotH}" fill="rgba(243, 248, 244, 0.75)" stroke="#94a3b8" stroke-dasharray="3 3"/>
+      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="#475569" style="font-size:10.5px;font-weight:600">Unrecorded gap</text>
+      <text x="${((gx + W - padR) / 2).toFixed(1)}" y="${(padT + plotH / 2 + 14).toFixed(1)}" text-anchor="middle" fill="#475569" style="font-size:10px">(not annualized)</text>
     `;
   }
 
+  const maxLoad = Math.max(...d.load);
+  const obsArea = `${obsPath} L${x(n - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L${x(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
   return `
-    <div class="ts-chart">
-      <div class="legend" style="margin:4px 0 6px">
-        <span>Observed (${d.isSynthetic ? "Simulated" : "Reported"})</span>
-        <span class="pred">Next-month forecast (${fc.nextMonthLabel})</span>
-        <span class="base-line">Last-month baseline</span>
-        ${heat.active && heat.valid ? `<span class="heat-line">Hotter (+${s.heatDeltaC} °C)</span>` : ""}
+    <div class="ts-chart nz-ts-chart">
+      <div class="legend" style="margin:4px 0 8px">
+        <span class="nz-leg-green">Low-carbon load</span>
+        <span class="nz-leg-amber">Moderate / Forecast (${fc.nextMonthLabel})</span>
+        <span class="nz-leg-red">Peak / High demand</span>
+        ${heat.active && heat.valid ? `<span class="heat-line">Heat stress (+${s.heatDeltaC} °C)</span>` : ""}
         <small style="margin-left:auto">Unit: kWh / month</small>
       </div>
-      <svg role="img" aria-label="Monthly electricity consumption, last-month baseline and next-month forecast in kWh" viewBox="0 0 ${W} ${H}">
+      <svg role="img" aria-label="Monthly electricity consumption, Net-Zero intensity tiers and next-month forecast in kWh" viewBox="0 0 ${W} ${H}">
+        <defs>
+          <linearGradient id="nzAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#16a34a" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#16a34a" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
         ${Array.from({ length: 5 }, (_, k) => {
           const val = (k * niceTop) / 4;
           const py = y(val);
-          return `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+          return `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" stroke="#dce6de" stroke-dasharray="3 3"/>
                   <text class="suite-axis-value" x="${padL - 6}" y="${(py + 4).toFixed(1)}" text-anchor="end">${val >= 1000 ? fmt(val / 1000, 0) + "k" : val}</text>`;
         }).join("")}
         ${gapRect}
-        <path d="${basePts.join(" ")}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="2 4"/>
+        <path d="${obsArea}" fill="url(#nzAreaGrad)"/>
+        <path d="${basePts.join(" ")}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="2 4"/>
         ${heatPath}
-        <path d="${obsPath}" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="${fcExtension}" fill="none" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <path d="${obsPath}" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="${fcExtension}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="6 4"/>
         ${d.load
-          .map(
-            (v, i) => `
-          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === fit.peak ? 4.8 : 3.5}" fill="${i === fit.peak ? "#0f766e" : "#ffffff"}" stroke="#0f766e" stroke-width="2">
-            <title>${labels[i]}: ${fmt(v, 0)} kWh (${fmt(v / d.days[i], 1)} kWh/day)</title>
-          </circle>`
-          )
+          .map((v, i) => {
+            const isPeak = i === fit.peak;
+            const isHigh = isPeak || v >= maxLoad * 0.86;
+            const isLow = v <= maxLoad * 0.7;
+            const dotColor = isHigh ? "#dc2626" : isLow ? "#16a34a" : "#f59e0b";
+            return `
+          ${isPeak ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="8.5" fill="rgba(220, 38, 38, 0.18)"/>` : ""}
+          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${isPeak ? 5.2 : 4}" fill="${dotColor}" stroke="#ffffff" stroke-width="1.8">
+            <title>${labels[i]}: ${fmt(v, 0)} kWh (${fmt(v / d.days[i], 1)} kWh/day)${isPeak ? " · Peak Alert" : ""}</title>
+          </circle>`;
+          })
           .join("")}
-        <circle cx="${x(fcSlot).toFixed(1)}" cy="${y(fc.forecastKwh).toFixed(1)}" r="5" fill="#6d28d9" stroke="#ffffff" stroke-width="2">
+        <circle cx="${x(fcSlot).toFixed(1)}" cy="${y(fc.forecastKwh).toFixed(1)}" r="5.5" fill="#fa9628" stroke="#ffffff" stroke-width="2">
           <title>Forecast ${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh (${fc.winnerLabel})</title>
         </circle>
         ${labels
           .map(
             (lb, i) =>
-              `<text class="suite-axis-month ${i===fcSlot || (i%3===0 && Math.abs(i-fcSlot)>1) ? "" : "suite-axis-skip"}" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#6d28d9;font-weight:700" : ""}">${lb}</text>`
+              `<text class="suite-axis-month ${i===fcSlot || (i%3===0 && Math.abs(i-fcSlot)>1) ? "" : "suite-axis-skip"}" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#d97706;font-weight:700" : i === fit.peak ? "fill:#dc2626;font-weight:700" : ""}">${lb}</text>`
           )
           .join("")}
       </svg>
@@ -1906,12 +1973,18 @@ function reportUI(d, s, r, fit, fc) {
     pEff = balance(d, s, 0),
     pSol = balance(d, s, Math.floor(s.roof / 2), 0);
 
+  const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
   return `
-    <article class="panel exec-report">
+    <article class="panel exec-report campus-personalized-report" data-report-campus="${active}">
+      <div class="campus-report-ribbon" aria-hidden="true"></div>
       <div class="line">
-        <div>
-          <h1>Executive Decision Summary · ${escapeHtml(d.title)} (${escapeHtml(d.name)})</h1>
-          <p>${escapeHtml(d.area)} · Evidence window: <b>${period(d)}</b> · Status: <b>${escapeHtml(d.kind)}</b> · Boundary: Scope-2 purchased electricity</p>
+        <div class="report-brand-block">
+          ${brand ? `<img src="${brand.logo}" alt="${d.title} crest" class="report-campus-crest">` : ""}
+          <div>
+            <h1>Executive Decision Summary · ${escapeHtml(d.title)} (${escapeHtml(d.name)})</h1>
+            <p>${escapeHtml(d.area)} · Evidence window: <b>${period(d)}</b> · Status: <b>${escapeHtml(d.kind)}</b> · Boundary: Scope-2 purchased electricity</p>
+            <div class="report-palette-meta">${typeof renderCampusSwatches === "function" ? renderCampusSwatches(active) : ""}<span>${brand ? brand.paletteName : ""}</span></div>
+          </div>
         </div>
         <div class="controls no-print">
           <button type="button" onclick="exportDecisionSummaryCsv()">${I("download")} Decision CSV</button>

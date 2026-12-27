@@ -26,17 +26,17 @@ const sites = {
 // Primary 4-step facility manager journey + Spatial/AI tools + Secondary Reference Lab (preserves all URL hashes!)
 const nav = [
   ["home", "Overview", "layout-dashboard", "1"],
-  ["audit", "Energy audit", "file-chart-column", "2"],
-  ["plan", "Compare actions", "sliders-horizontal", "3"],
-  ["report", "Decision report", "clipboard-check", "4"],
-  ["solar", "Solar map", "sun", ""],
-  ["agent", "Gemini advisor", "zap", ""],
-  ["overview", "Meter history", "history", ""],
-  ["forecasts", "Hourly forecasts", "chart-no-axes-combined", ""],
-  ["actions", "Action center", "inbox", ""],
-  ["simulator", "EIU lighting lab", "sliders-horizontal", ""],
-  ["import", "Import meter CSV", "cloud-upload", ""],
-  ["sources", "Data sources", "database", ""],
+  ["audit", "Energy Audit", "file-chart-column", "2"],
+  ["plan", "Compare Actions", "sliders-horizontal", "3"],
+  ["report", "Decision Report", "clipboard-check", "4"],
+  ["solar", "Solar & Roof Map", "sun", ""],
+  ["agent", "AI Advisor", "zap", ""],
+  ["overview", "Meter History", "history", ""],
+  ["forecasts", "24h Forecasts", "chart-no-axes-combined", ""],
+  ["actions", "Action Log", "inbox", ""],
+  ["simulator", "EIU Lighting Lab", "sliders-horizontal", ""],
+  ["import", "Import 24h CSV", "cloud-upload", ""],
+  ["sources", "Data Provenance", "database", ""],
 ];
 
 let page,
@@ -117,6 +117,7 @@ function navigate() {
   const publicView = Object.hasOwn(publicPages, view);
   document.body.classList.remove("open");
   document.body.dataset.surface = publicView ? "public" : "workspace";
+  document.body.dataset.campus = active;
   const shell = document.getElementById("public-site");
   shell.hidden = !publicView;
   if (publicView) {
@@ -137,6 +138,7 @@ function navigate() {
 function render() {
   leavePlanner();
   document.body.dataset.page = page;
+  document.body.dataset.campus = active;
   const currentNav = nav.find((n) => n[0] === page) || nav[0];
   document.title = currentNav[1] + " · Synergy";
 
@@ -147,43 +149,75 @@ function render() {
   const isToolActive = tools.some(([id]) => id === page);
   const unreviewedCount = db.events.filter((_, j) => !log[j]).length;
 
+  const activeInfo = network[active] || network.vku;
   $("#side").innerHTML = `
-    <div class="side-top-row">
-      <a class="logo" href="./index.html"><img src="assets/logo.svg" alt="" />Synergy</a>
+    <div class="side-top-row side-brand-glass">
+      <a class="logo" href="./index.html">
+        <img src="assets/synergy-logo.png" alt="" />
+        <span class="side-logo-text">Synergy</span>
+        <span class="side-ver-pill">2.0</span>
+      </a>
       <button type="button" class="side-close-btn" aria-label="Close navigation menu" onclick="toggleMenu(false)">×</button>
     </div>
-    <div class="workspace-context">
-      <span>Active campus</span>
-      <a href="#choose">${active.toUpperCase()} · ${escapeHtml(network[active]?.badge || "Switch")}</a>
+
+    <div class="workspace-context lg-side-pod" data-ctx-campus="${active}">
+      <div class="ws-ctx-head">
+        <img src="assets/logos/${active}-logo.png" alt="" class="ws-ctx-logo" />
+        <div class="ws-ctx-meta">
+          <span class="ws-ctx-kicker">Active Campus</span>
+          <strong class="ws-ctx-name">${escapeHtml(activeInfo.title)} · ${escapeHtml(activeInfo.country)}</strong>
+          <span class="ws-ctx-badge">${escapeHtml(activeInfo.badge || activeInfo.kind)}</span>
+        </div>
+      </div>
+      <div class="side-campus-pills" role="group" aria-label="Quick campus switch">
+        ${Object.entries(network)
+          .map(
+            ([k, x]) =>
+              `<button type="button" class="${active === k ? "is-on" : ""}" aria-pressed="${active === k}" onclick="switchCampus('${k}')">${x.title}</button>`
+          )
+          .join("")}
+      </div>
+      <a class="ws-ctx-choose-link" href="#choose">Compare campus datasets →</a>
     </div>
-    <button type="button" class="mobile" data-open-auth>Sign in</button>
-    <div class="navlabel">Decision Flow</div>
-    ${primaryLinks
-      .map(
-        ([id, n, ic, stepNo]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}<span>${stepNo}. ${n}</span></a>`
-      )
-      .join("")}
-    <div class="navlabel" style="margin-top:10px">Spatial &amp; AI Labs</div>
-    ${toolLinks
-      .map(
-        ([id, n, ic]) =>
-          `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}</a>`
-      )
-      .join("")}
-    <details class="nav-secondary" ${refLinks.some(([id]) => id === page) ? "open" : ""}>
-      <summary>Reference benchmarks ${I("chevron-down")}</summary>
-      ${refLinks
+
+    <div class="side-nav-pod lg-side-pod">
+      <div class="navlabel">Decision Workflow</div>
+      ${primaryLinks
         .map(
-          ([id, n, ic]) =>
-            `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}${n}${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`
+          ([id, n, ic, stepNo]) =>
+            `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}<span class="side-link-label">${n}</span><em class="side-step-pill">0${stepNo}</em></a>`
         )
         .join("")}
+    </div>
+
+    <div class="side-nav-pod lg-side-pod">
+      <div class="navlabel">Spatial &amp; AI Labs</div>
+      ${toolLinks
+        .map(
+          ([id, n, ic]) =>
+            `<a class="link ${id === page ? "on" : ""}" href="#${id}?campus=${active}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}<span class="side-link-label">${n}</span><em class="side-meta-pill">${id === "solar" ? "107" : "Local"}</em></a>`
+        )
+        .join("")}
+    </div>
+
+    <details class="nav-secondary lg-side-pod" ${refLinks.some(([id]) => id === page) ? "open" : ""}>
+      <summary><span>Reference Benchmarks</span> ${I("chevron-down")}</summary>
+      <div class="nav-sec-list">
+        ${refLinks
+          .map(
+            ([id, n, ic]) =>
+              `<a class="link ${id === page ? "on" : ""}" href="#${id}" ${id === page ? 'aria-current="page"' : ""} onclick="document.body.classList.remove('open')">${I(ic)}<span class="side-link-label">${n}</span>${id === "actions" ? `<b>${unreviewedCount}</b>` : ""}</a>`
+          )
+          .join("")}
+      </div>
     </details>
+
     <div class="bottom">
-      <a class="link suite-library-link" href="#tools">${I("layout-dashboard")} Explore all tools</a>
-      <a class="link suite-library-link" href="./index.html#lab">${I("sun")} 3D Energy Shift Lab</a>
-      <div class="team">
+      <div class="side-quick-links lg-side-pod">
+        <a class="link suite-library-link" href="#tools">${I("layout-dashboard")} <span class="side-link-label">Tool Library</span></a>
+        <a class="link suite-library-link" href="./index.html#lab">${I("sun")} <span class="side-link-label">3D Shift Lab</span></a>
+      </div>
+      <div class="team lg-side-pod">
         <strong>06</strong>
         <div>Team Synergy<small>VKU · JNU · KMUTNB</small></div>
       </div>
@@ -195,15 +229,15 @@ function render() {
       <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")} <span>Menu</span></button>
       <div class="crumb">
         ${I("panels-top-left")}
-        <span class="crumb-root">${isPlanner() ? "Living Campus Workspace" : "Reference Benchmark Lab"}</span>
+        <span class="crumb-root">${isPlanner() ? "Campus Workspace" : "Benchmark Lab"}</span>
         <span class="crumb-root">${I("chevron-right")}</span>
         <b>${currentNav[1]}</b>
       </div>
     </div>
     <div class="right">
       <div class="bar-actions-slot" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="tag tag-assumption">Separate benchmark data</span>
-        <button type="button" onclick="exportPage()">${I("download")} ${page === "actions" ? "Export log" : "Export CSV"}</button>
+        <span class="lc-pill lc-pill-light-cyan">Reference Benchmark</span>
+        <button type="button" onclick="exportPage()">${I("download")} ${page === "actions" ? "Export Log" : "Export CSV"}</button>
       </div>
     </div>
   `;
@@ -294,15 +328,15 @@ function overview() {
   const stats = vn
     ? [
         ["zap", "green", "Annual energy", fmt(sum(a), 0), unit, "VKU 2024 total", a],
-        ["activity", "blue", "Monthly mean", fmt(sum(a) / 12, 0), unit, "12 months", a],
-        ["arrow-up-right", "orange", "Peak month", fmt(peak, 0), unit, months[a.indexOf(peak)] + " 2024", a],
-        ["layers", "purple", "Coverage", "12", "months", "Reported totals", a.map((_, i) => i + 1)],
+        ["activity", "amber", "Monthly mean", fmt(sum(a) / 12, 0), unit, "12 months", a],
+        ["arrow-up-right", "red", "Peak month", fmt(peak, 0), unit, months[a.indexOf(peak)] + " 2024", a],
+        ["layers", "green", "Coverage", "12", "months", "Reported totals", a.map((_, i) => i + 1)],
       ]
     : [
         ["zap", "green", th ? "Energy used" : "Mean load", fmt(sum(a) / (th ? 1 : 24)), unit, th ? "Floor 4 lighting · 24h" : "24 hourly values", a],
-        ["chart-spline", "purple", th ? "1h Forecast" : "Day-ahead mean", fmt(sum(b) / (th ? 1 : 24)), unit, th ? "One hour ahead" : "Day ahead", b],
-        ["activity", "blue", "Peak " + (th ? "usage" : "load"), fmt(peak), unit, "At " + pad(a.indexOf(peak)) + ":00", a],
-        ["target", "orange", "Forecast error", sum(a) ? fmt((100 * sum(err)) / sum(a), 1) : "—", sum(a) ? "%" : "", "Daily WAPE", err],
+        ["chart-spline", "amber", th ? "1h Forecast" : "Day-ahead mean", fmt(sum(b) / (th ? 1 : 24)), unit, th ? "One hour ahead" : "Day ahead", b],
+        ["activity", "red", "Peak " + (th ? "usage" : "load"), fmt(peak), unit, "At " + pad(a.indexOf(peak)) + ":00", a],
+        ["target", "amber", "Forecast error", sum(a) ? fmt((100 * sum(err)) / sum(a), 1) : "—", sum(a) ? "%" : "", "Daily WAPE", err],
       ];
   const ids = db.events.map((e, i) => i).filter((i) => db.events[i][0] === key),
     id = ids.find((i) => !log[i]) ?? ids[0];
@@ -637,6 +671,57 @@ function exportPage() {
   }
   downloadRows("synergy-" + page, data);
 }
+
+// Progressive color-deepening sliders across Workspace views
+const campusSliderHue = { vku: 355, jnu: 208, kmutnb: 18 };
+function syncWsRangeTone(input) {
+  if (!input || input.type !== "range") return;
+  const min = Number(input.min) || 0;
+  const max = Number(input.max) || 100;
+  const val = Number(input.value) || 0;
+  const ratio = max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0;
+  const hue = isPlanner() && campusSliderHue[active] ? campusSliderHue[active] : 136;
+  const sat = Math.round(48 + ratio * 28);
+  const light = Math.round(66 - ratio * 46);
+  input.style.setProperty("--range-pct", `${(ratio * 100).toFixed(2)}%`);
+  input.style.setProperty("--range-start", `hsl(${hue}, 48%, 76%)`);
+  input.style.setProperty("--range-end", `hsl(${hue}, ${sat}%, ${light}%)`);
+  input.style.setProperty("--range-glow", `hsla(${hue}, 64%, ${Math.max(20, light)}%, ${(0.16 + ratio * 0.32).toFixed(2)})`);
+}
+
+function syncAllWsRanges() {
+  document.querySelectorAll('input[type="range"]').forEach(syncWsRangeTone);
+}
+
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.type === "range") syncWsRangeTone(e.target);
+});
+
+const _origRender = render;
+render = function () {
+  _origRender();
+  requestAnimationFrame(syncAllWsRanges);
+};
+
+// Circular Scroll-Progress Back-to-Top Button
+(function initWsBackTop() {
+  const btn = document.getElementById("syn-backtop");
+  if (!btn) return;
+  const sync = () => {
+    const docEl = document.documentElement;
+    const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    btn.style.setProperty("--scroll-p", p.toFixed(4));
+    btn.classList.toggle("is-visible", window.scrollY > 120);
+  };
+  window.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("resize", sync, { passive: true });
+  window.addEventListener("hashchange", () => requestAnimationFrame(sync));
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  sync();
+})();
 
 window.onhashchange = navigate;
 navigate();

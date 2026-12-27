@@ -1,5 +1,7 @@
 # Hướng dẫn cấu hình xác thực cho Synergy (Supabase Auth · Google · Microsoft · Cloudflare Turnstile)
 
+> **Lưu ý:** Trang đăng nhập và các file `login.html`, `js/auth-config.js`, `js/auth-flow.js`, `css/auth-flow.css` đã được gỡ khỏi Synergy. Tài liệu này chỉ còn giá trị nếu khôi phục các file đó từ lịch sử Git (commit `11d007a`).
+
 Tài liệu này hướng dẫn cấu hình xác thực cho trang tĩnh **Synergy** chạy trên **GitHub Pages** (`https://vlqm2008.github.io/synergy/`).
 
 > **Nguyên tắc bảo mật bắt buộc**

@@ -1200,3 +1200,1917 @@ small {
 dialog {
   overscroll-behavior: contain;
 }
+
+
+/* ==========================================================================
+   SYNERGY WORKSPACE — OPTION 01 DEEP FOREST · LIQUID GLASS · CAMPUS PALETTES
+   ========================================================================== */
+
+/* 1. Core Option 01 Palette + Swiss Neo-Grotesque Typography + Architectural Grid */
+body[data-page-shell="synergy"] {
+  --bg: #F3F8F4;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-subtle: #E7F0E9;
+  --ink: #112215;
+  --ink-secondary: #1E4D2B;
+  --muted: #3C5A42;
+  --edge: rgba(30, 77, 43, 0.26);
+  --edge-quiet: rgba(76, 142, 67, 0.18);
+  --teal: #1E4D2B;
+  --teal-hover: #0D2614;
+  --teal-soft: rgba(76, 142, 67, 0.13);
+  --teal-border: rgba(76, 142, 67, 0.36);
+
+  /* Default campus accent variables (overridden per school below) */
+  --campus-c1: #1E4D2B;
+  --campus-c2: #FA9628;
+  --campus-c3: #4C8E43;
+  --campus-c4: #64748B;
+  --campus-soft: rgba(30, 77, 43, 0.08);
+  --campus-border: rgba(30, 77, 43, 0.28);
+  --campus-ribbon: linear-gradient(90deg, #0D2614, #4C8E43, #FA9628);
+
+  font-family: var(--lc-font-sans) !important;
+  color: var(--ink);
+  background-color: #F3F8F4;
+  background-image:
+    radial-gradient(circle at 86% 10%, var(--campus-soft), transparent 42%),
+    radial-gradient(circle at 18% 85%, rgba(76, 142, 67, 0.08), transparent 45%),
+    linear-gradient(to right, rgba(30, 77, 43, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 77, 43, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* 2. Personalized University Palettes Based on Official School Logos */
+/* VKU: Royal Navy Blue (#2B4C8C) · Crimson Red (#C81E2B) · Solar Yellow-Amber (#F5931E) */
+body[data-campus="vku"] {
+  --campus-c1: #2B4C8C;
+  --campus-c2: #C81E2B;
+  --campus-c3: #F5931E;
+  --campus-c4: #1E4D2B;
+  --campus-soft: rgba(43, 76, 140, 0.1);
+  --campus-border: rgba(43, 76, 140, 0.34);
+  --campus-ribbon: linear-gradient(90deg, #C81E2B 0%, #F5931E 50%, #2B4C8C 100%);
+}
+
+/* JNU: Cobalt Blue (#1E469B) · Sky Light Blue (#00A0E9) · Crest Grey (#7D8B96) · Leaf Green (#62B62F) */
+body[data-campus="jnu"] {
+  --campus-c1: #1E469B;
+  --campus-c2: #00A0E9;
+  --campus-c3: #62B62F;
+  --campus-c4: #7D8B96;
+  --campus-soft: rgba(0, 160, 233, 0.11);
+  --campus-border: rgba(30, 70, 155, 0.34);
+  --campus-ribbon: linear-gradient(90deg, #1E469B 0%, #00A0E9 34%, #7D8B96 67%, #62B62F 100%);
+}
+
+/* KMUTNB: Vermilion Orange (#E86328) · Slate Grey (#767A7E) · Kelly Green (#1E8E1E) */
+body[data-campus="kmutnb"] {
+  --campus-c1: #E86328;
+  --campus-c2: #767A7E;
+  --campus-c3: #1E8E1E;
+  --campus-c4: #475569;
+  --campus-soft: rgba(232, 99, 40, 0.11);
+  --campus-border: rgba(232, 99, 40, 0.36);
+  --campus-ribbon: linear-gradient(90deg, #E86328 0%, #767A7E 50%, #1E8E1E 100%);
+}
+
+/* Typography overrides: remove Playfair Display serif in Workspace */
+h1, h2, h3, h4,
+.suite-content h1, .suite-content h2, .suite-content h3, .suite-content h4,
+#page h1, #page h2, #page h3, #page h4 {
+  font-family: var(--lc-font-heading) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.034em !important;
+  line-height: 1.14 !important;
+}
+#page h3, #page h4, .ws-card h2 {
+  font-weight: 600 !important;
+  letter-spacing: -0.022em !important;
+}
+.sp-label,
+.lc-shell-kicker,
+#side .navlabel {
+  font-family: var(--lc-font-sans) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em !important;
+  font-weight: 600;
+}
+
+/* Unfilter Synergy Orange Star Logo (#FA9628) */
+.suite-brand img,
+#side .logo img {
+  filter: none !important;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+/* 3. Deep Forest Sidebar (#0D2614) & Top Public Header with Liquid Glass Context */
+#side {
+  background: linear-gradient(180deg, #0D2614 0%, #11301A 100%) !important;
+  border-right: 1px solid rgba(76, 142, 67, 0.28) !important;
+}
+#side .logo {
+  color: #FFFFFF !important;
+  border-bottom-color: rgba(76, 142, 67, 0.25) !important;
+}
+#side .link {
+  color: #D2E4D5 !important;
+}
+#side .link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+#side .link.on {
+  background: linear-gradient(135deg, rgba(250, 150, 40, 0.24), rgba(30, 77, 43, 0.65)) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(250, 150, 40, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+#side .workspace-context {
+  margin: 10px 8px 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+#side .workspace-context::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--campus-ribbon);
+}
+.ws-ctx-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ws-ctx-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 3px;
+  flex-shrink: 0;
+}
+#side .workspace-context a {
+  color: #FA9628 !important;
+  font-weight: 600;
+}
+
+#public-site .suite-top,
+.suite-footer {
+  background: rgba(13, 38, 20, 0.94) !important;
+  border-color: rgba(76, 142, 67, 0.3) !important;
+}
+#public-site .sp-primary,
+.solid,
+.btn.solid,
+button.solid,
+.primary {
+  background: linear-gradient(135deg, #FA9628 0%, #E58214 100%) !important;
+  color: #0D2614 !important;
+  border: 1px solid rgba(255, 225, 184, 0.7) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(250, 150, 40, 0.28);
+}
+#public-site .sp-primary:hover,
+.solid:hover:not(:disabled),
+.btn.solid:hover,
+button.solid:hover:not(:disabled),
+.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFAB4A 0%, #FA9628 100%) !important;
+  color: #0D2614 !important;
+  border-color: #FFFFFF !important;
+}
+
+/* 4. Liquid Glass UI Cards, Top Bar, Context Strip & Campus Picker */
+#bar {
+  background: rgba(243, 248, 244, 0.76) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid rgba(76, 142, 67, 0.2) !important;
+}
+
+.lc-shell-strip,
+.ws-card,
+.panel,
+.stat,
+article.chart,
+article.table,
+article.focus,
+.ctx-bar,
+.suite-campus-option {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 100%) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(76, 142, 67, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 30px rgba(13, 38, 20, 0.06) !important;
+  border-radius: 18px !important;
+}
+
+.lc-shell-strip {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--campus-border) !important;
+}
+.lc-shell-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--campus-ribbon);
+}
+
+.pill-campus-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #FFFFFF;
+  padding: 1px;
+}
+.pills button[aria-pressed="true"] {
+  background: var(--campus-c1) !important;
+  border-color: var(--campus-c1) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px var(--campus-soft);
+}
+
+.campus-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(17, 34, 21, 0.12);
+}
+.campus-swatches i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.suite-campus-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.suite-campus-crest,
+.ws-hero-crest {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 4px;
+  border: 1px solid rgba(17, 34, 21, 0.12);
+  box-shadow: 0 4px 10px rgba(13, 38, 20, 0.08);
+  flex-shrink: 0;
+}
+.suite-campus-option[data-campus-card="vku"]:has(input:checked) {
+  border-color: #2B4C8C !important;
+  box-shadow: 0 0 0 2px #2B4C8C, 0 14px 32px rgba(43, 76, 140, 0.14) !important;
+}
+.suite-campus-option[data-campus-card="jnu"]:has(input:checked) {
+  border-color: #00A0E9 !important;
+  box-shadow: 0 0 0 2px #00A0E9, 0 14px 32px rgba(0, 160, 233, 0.14) !important;
+}
+.suite-campus-option[data-campus-card="kmutnb"]:has(input:checked) {
+  border-color: #E86328 !important;
+  box-shadow: 0 0 0 2px #E86328, 0 14px 32px rgba(232, 99, 40, 0.14) !important;
+}
+
+/* 5. Net-Zero Red · Green · Yellow Metrics, KPI Cards & Graphs */
+.nz-inline-green { color: #15803D !important; font-weight: 600; }
+.nz-inline-amber { color: #B45309 !important; font-weight: 600; }
+.nz-inline-red { color: #B91C1C !important; font-weight: 600; }
+.nz-val-red { color: #B91C1C; }
+
+.nz-cell-low { color: #15803D; font-weight: 600; }
+.nz-cell-mid { color: #B45309; font-weight: 600; }
+.nz-cell-high { color: #B91C1C; font-weight: 700; }
+
+.kpi-item.accent-green,
+.stat.green {
+  border-left: 4px solid #16A34A !important;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.09), rgba(255, 255, 255, 0.85)) !important;
+}
+.kpi-item.accent-green strong,
+.stat.green .value { color: #15803D !important; }
+
+.kpi-item.accent-amber,
+.stat.amber,
+.stat.orange {
+  border-left: 4px solid #FA9628 !important;
+  background: linear-gradient(135deg, rgba(250, 150, 40, 0.11), rgba(255, 255, 255, 0.85)) !important;
+}
+.kpi-item.accent-amber strong,
+.stat.amber .value,
+.stat.orange .value { color: #B45309 !important; }
+
+.kpi-item.accent-red,
+.stat.red {
+  border-left: 4px solid #DC2626 !important;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08), rgba(255, 255, 255, 0.85)) !important;
+}
+.kpi-item.accent-red strong,
+.stat.red .value { color: #B91C1C !important; }
+
+.kpi-item.accent-campus {
+  border-left: 4px solid var(--campus-c1) !important;
+  background: linear-gradient(135deg, var(--campus-soft), rgba(255, 255, 255, 0.85)) !important;
+}
+.kpi-item.accent-campus strong { color: var(--campus-c1) !important; }
+
+/* Reference Lab & Time-Series SVG Chart Net-Zero Colors */
+article.chart svg path.actual {
+  stroke: #16A34A !important;
+  stroke-width: 2.6;
+}
+article.chart svg path.forecast {
+  stroke: #FA9628 !important;
+  stroke-width: 2.4;
+}
+.nz-ts-chart .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.nz-ts-chart .legend .nz-leg-green::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16A34A;
+}
+.nz-ts-chart .legend .nz-leg-amber::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FA9628;
+}
+.nz-ts-chart .legend .nz-leg-red::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #DC2626;
+}
+.lc-live-big {
+  color: #15803D !important;
+}
+
+/* 6. Personalized University Report Styling (#report & #report?view=detail) */
+.campus-personalized-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--campus-border) !important;
+  border-radius: 20px;
+  padding: 20px 22px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), var(--campus-soft)) !important;
+  backdrop-filter: blur(18px);
+}
+.campus-personalized-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: var(--campus-ribbon);
+}
+.campus-personalized-hero h1 {
+  color: var(--campus-c1) !important;
+}
+
+.campus-personalized-report {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--campus-border) !important;
+  background:
+    radial-gradient(circle at 96% 4%, var(--campus-soft), transparent 36%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.88)) !important;
+}
+.campus-report-ribbon {
+  height: 7px;
+  margin: -20px -22px 18px;
+  background: var(--campus-ribbon);
+}
+.report-brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.report-campus-crest {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #FFFFFF;
+  padding: 6px;
+  border: 1px solid var(--campus-border);
+  box-shadow: 0 6px 16px var(--campus-soft);
+  flex-shrink: 0;
+}
+.campus-personalized-report h1,
+.campus-personalized-report h2 {
+  color: var(--campus-c1) !important;
+}
+.campus-personalized-report .sp-label {
+  color: var(--campus-c2) !important;
+}
+.report-palette-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.report-meta-right {
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: grid;
+  gap: 3px;
+}
+
+/* Net-Zero Balance Bar & Personalized Metric Trio inside Reports */
+.nz-balance-meter {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(243, 248, 244, 0.85);
+  border: 1px solid var(--campus-border);
+}
+.nz-balance-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.nz-tag-green { color: #15803D; }
+.nz-tag-yellow { color: #B45309; }
+.nz-tag-red { color: #B91C1C; }
+
+.nz-balance-track {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #E2E8F0;
+  gap: 2px;
+}
+.nz-seg-green {
+  background: linear-gradient(90deg, #16A34A, #22C55E);
+  border-radius: 999px 0 0 999px;
+}
+.nz-seg-campus {
+  background: var(--campus-ribbon);
+  opacity: 0.82;
+  border-radius: 0 999px 999px 0;
+}
+
+.campus-personalized-report .dc-metrics .nz-card-green {
+  border: 1px solid rgba(22, 163, 74, 0.38) !important;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.1), #FFFFFF) !important;
+}
+.campus-personalized-report .dc-metrics .nz-card-green strong {
+  color: #15803D !important;
+}
+.campus-personalized-report .dc-metrics .nz-card-yellow {
+  border: 1px solid rgba(245, 158, 11, 0.42) !important;
+  background: linear-gradient(135deg, rgba(250, 150, 40, 0.12), #FFFFFF) !important;
+}
+.campus-personalized-report .dc-metrics .nz-card-yellow strong {
+  color: #B45309 !important;
+}
+.campus-personalized-report .dc-metrics .nz-card-campus {
+  border: 1px solid var(--campus-border) !important;
+  background: linear-gradient(135deg, var(--campus-soft), #FFFFFF) !important;
+}
+.campus-personalized-report .dc-metrics .nz-card-campus strong {
+  color: var(--campus-c3) !important;
+}
+
+.campus-personalized-report .decision-ledger {
+  border: 1px solid var(--campus-border) !important;
+  border-top: 3px solid var(--campus-c1) !important;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+}
+.campus-personalized-report .decision-ledger:nth-child(2) {
+  border-top-color: var(--campus-c3) !important;
+}
+.campus-personalized-report .ledger-row.highlight {
+  background: var(--campus-soft) !important;
+  color: var(--campus-c1) !important;
+}
+
+@media print {
+  .campus-report-ribbon,
+  .nz-seg-green,
+  .nz-seg-campus,
+  .campus-swatches i {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+
+/* ==========================================================================
+   FORMAL SYMMETRY & FULL UNIVERSITY PALETTES ACROSS ALL TECHNICAL REPORTS
+   ========================================================================== */
+
+/* 1. Formal, Dignified Crest Protections & Symmetrical Centered Headers */
+#side .logo {
+  justify-content: flex-start;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#side .logo img,
+.suite-brand img {
+  width: 34px !important;
+  height: 34px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  flex-shrink: 0;
+}
+img.ws-ctx-logo {
+  width: 36px !important;
+  height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  padding: 4px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+img.pill-campus-logo {
+  width: 22px !important;
+  height: 22px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  padding: 2px !important;
+  background: #FFFFFF !important;
+}
+img.suite-campus-crest,
+img.ws-hero-crest {
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  padding: 6px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--campus-border) !important;
+}
+img.report-campus-crest {
+  width: 64px !important;
+  height: 64px !important;
+  max-width: 64px !important;
+  max-height: 64px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+  padding: 7px !important;
+  background: #FFFFFF !important;
+  border: 2px solid var(--campus-border) !important;
+  box-shadow: inset 0 0 0 2px #F3F8F4, 0 6px 16px var(--campus-soft) !important;
+}
+
+/* Centered, Balanced Technical Page Intro & Public Intro */
+#public-site .suite-intro {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: auto;
+}
+#public-site .suite-intro h1,
+#public-site .suite-intro .sp-intro {
+  margin-inline: auto !important;
+}
+#public-site .suite-form-end {
+  justify-content: center;
+}
+
+.dc-campus-tech-head {
+  text-align: center !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 78ch;
+  margin: 6px auto 18px !important;
+  gap: 6px;
+}
+.dc-head-medallion {
+  width: 62px;
+  height: 62px;
+  border-color: var(--campus-border);
+  box-shadow: inset 0 0 0 3px #F3F8F4, 0 8px 20px var(--campus-soft);
+  margin-bottom: 2px;
+}
+.dc-head-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--campus-c1);
+}
+.dc-campus-tech-head h1 {
+  color: var(--campus-c1) !important;
+  margin: 2px 0 !important;
+}
+.dc-campus-tech-head p {
+  margin: 0 auto !important;
+  max-width: 68ch;
+}
+
+/* Align two-column form fields cleanly on the same baseline (#plan) */
+.dc-fields label {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* 2. Apply Each University's Brand Palette Across ALL Technical Reports & Cards */
+body[data-surface="workspace"] .lc-shell-next .btn.solid,
+body[data-surface="workspace"] .dc-option button.solid,
+body[data-surface="workspace"] .lc-plan-live-aside .btn.solid,
+body[data-surface="workspace"] .ws-next .btn.solid,
+body[data-surface="workspace"] .campus-personalized-report button.solid {
+  background: linear-gradient(135deg, var(--campus-c1) 0%, color-mix(in srgb, var(--campus-c1) 76%, #09150d) 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid color-mix(in srgb, var(--campus-c1) 65%, #ffffff) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px var(--campus-soft) !important;
+}
+body[data-surface="workspace"] .lc-shell-next .btn.solid:hover,
+body[data-surface="workspace"] .dc-option button.solid:hover:not(:disabled),
+body[data-surface="workspace"] .lc-plan-live-aside .btn.solid:hover,
+body[data-surface="workspace"] .ws-next .btn.solid:hover,
+body[data-surface="workspace"] .campus-personalized-report button.solid:hover {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--campus-c1) 86%, #ffffff) 0%, var(--campus-c1) 100%) !important;
+  color: #FFFFFF !important;
+  border-color: var(--campus-c3) !important;
+}
+
+/* Technical Cards, Active Scenario Cards, Synced Callout & What-If Benchmarks */
+body[data-surface="workspace"] .ws-card,
+body[data-surface="workspace"] .panel {
+  border-color: var(--campus-border) !important;
+}
+body[data-surface="workspace"] .ws-card h2,
+body[data-surface="workspace"] .ws-card h3,
+body[data-surface="workspace"] .panel h2,
+body[data-surface="workspace"] .panel h3 {
+  color: var(--campus-c1);
+}
+
+.campus-sync-callout {
+  border: 1.5px solid var(--campus-c2) !important;
+  border-left: 5px solid var(--campus-c1) !important;
+  background: linear-gradient(90deg, var(--campus-soft), rgba(255, 255, 255, 0.88)) !important;
+  color: var(--ink) !important;
+}
+.campus-sync-callout strong {
+  color: var(--campus-c1);
+}
+
+.dc-option {
+  position: relative;
+  overflow: hidden;
+}
+.dc-option.is-selected-action {
+  border: 2px solid var(--campus-c1) !important;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 14px 32px var(--campus-soft) !important;
+}
+.dc-option.is-selected-action::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: var(--campus-ribbon);
+}
+.dc-option [data-selected-pill].lc-pill-light-reported {
+  background: color-mix(in srgb, var(--campus-c3) 16%, #ffffff) !important;
+  color: color-mix(in srgb, var(--campus-c3) 78%, #0b1a10) !important;
+  border-color: color-mix(in srgb, var(--campus-c3) 48%, transparent) !important;
+}
+.dc-option output.dc-result {
+  background: linear-gradient(135deg, var(--campus-soft), rgba(255, 255, 255, 0.9)) !important;
+  border: 1px solid var(--campus-border) !important;
+}
+.dc-option output.dc-result strong {
+  color: var(--campus-c1) !important;
+}
+
+.campus-whatif-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid var(--campus-border) !important;
+}
+.campus-whatif-5 {
+  border-left: 4px solid var(--campus-c3) !important;
+}
+.campus-whatif-5 strong {
+  color: color-mix(in srgb, var(--campus-c3) 82%, #111) !important;
+}
+.campus-whatif-10 {
+  border-left: 4px solid var(--campus-c2) !important;
+}
+.campus-whatif-10 strong {
+  color: color-mix(in srgb, var(--campus-c2) 86%, #111) !important;
+}
+
+/* Live Scenario Estimate Aside (#plan right column — clean centered crest + single-line KPI) */
+.campus-tech-aside {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--campus-border) !important;
+}
+.campus-tech-aside .campus-report-ribbon {
+  margin: -18px -18px 14px;
+}
+.aside-crest-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--campus-border);
+  margin-bottom: 12px;
+}
+.aside-medallion {
+  width: 56px;
+  height: 56px;
+  border-color: var(--campus-border);
+  margin-bottom: 4px;
+}
+.campus-tech-aside .lc-live-big {
+  font-size: clamp(1.38rem, 1.95vw, 1.78rem) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.035em !important;
+  text-align: center;
+  white-space: nowrap;
+  color: #15803D !important;
+  margin: 4px 0 !important;
+}
+.aside-carbon-line {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--campus-c1) !important;
+  margin: 0 0 12px !important;
+}
+
+/* Technical Tables Across #audit, #plan?view=detail, #report?view=detail, #solar */
+body[data-surface="workspace"] table thead th,
+body[data-surface="workspace"] .dc-table thead th {
+  background: var(--campus-soft) !important;
+  color: var(--campus-c1) !important;
+  border-bottom: 2px solid var(--campus-border) !important;
+}
+body[data-surface="workspace"] .syn-backtop-progress {
+  stroke: var(--campus-c3, #FA9628);
+}
+
+
+/* ==========================================================================
+   EXECUTIVE WORKSPACE UX/UI REFINEMENT — CLARITY, BALANCE & TYPOGRAPHY
+   ========================================================================== */
+
+/* 1. Centered, Generously Spaced Main Workspace Container */
+body[data-surface="workspace"] #page {
+  max-width: 1260px;
+  margin-inline: auto;
+  padding: clamp(18px, 2.4vw, 30px) clamp(16px, 2.8vw, 34px) 44px;
+}
+
+/* Single-Row Balanced Context Bar (.lc-shell-strip) */
+.lc-shell-strip {
+  padding: 12px 16px !important;
+  margin-bottom: 18px !important;
+}
+.lc-shell-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 16px !important;
+  flex-wrap: wrap;
+}
+.lc-shell-campus,
+.lc-shell-next {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap;
+}
+.lc-shell-period {
+  font-size: 0.83rem !important;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Refined Page Header Hierarchy */
+.dc-campus-tech-head {
+  margin: 4px auto 22px !important;
+  gap: 6px !important;
+}
+.dc-campus-tech-head h1 {
+  font-size: clamp(1.75rem, 2.6vw, 2.32rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.036em !important;
+  line-height: 1.12 !important;
+}
+.dc-campus-tech-head p {
+  font-size: 0.96rem !important;
+  color: var(--muted) !important;
+  line-height: 1.5 !important;
+}
+
+/* 2. Overview (#home) — 4-Card Executive Metric Grid & Screening Targets */
+.ws-period-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ws-exec-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+@media (max-width: 980px) {
+  .ws-exec-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .ws-exec-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+.ws-kpi-tile {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72));
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--campus-border);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 26px rgba(13, 38, 20, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ws-kpi-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--campus-c1);
+}
+.ws-kpi-tile.tile-red::before { background: #DC2626; }
+.ws-kpi-tile.tile-amber::before { background: #FA9628; }
+.ws-kpi-tile.tile-green::before { background: #16A34A; }
+
+.ws-kpi-tile strong {
+  font-size: clamp(1.38rem, 2vw, 1.72rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: #112215;
+}
+.ws-kpi-tile.tile-campus strong { color: var(--campus-c1); }
+.ws-kpi-tile.tile-red strong { color: #B91C1C; }
+.ws-kpi-tile.tile-amber strong { color: #B45309; }
+.ws-kpi-tile.tile-green strong { color: #15803D; }
+
+.ws-kpi-tile strong small {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ws-kpi-tile .tile-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.ws-target-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .ws-target-pair {
+    grid-template-columns: 1fr;
+  }
+}
+.ws-target-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(243, 248, 244, 0.78);
+  border: 1px solid rgba(22, 163, 74, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ws-target-box strong {
+  font-size: 1.28rem;
+  letter-spacing: -0.03em;
+}
+.ws-target-box span:last-child {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* 3. Energy Audit (#audit) — Structured Diagnostic Tiles & Backtest Mini-Table */
+.audit-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.audit-hl-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 34, 21, 0.12);
+}
+.audit-hl-box.hl-red {
+  border-left: 4px solid #DC2626;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.07), #FFFFFF);
+}
+.audit-hl-box.hl-amber {
+  border-left: 4px solid #FA9628;
+  background: linear-gradient(135deg, rgba(250, 150, 40, 0.1), #FFFFFF);
+}
+.audit-hl-box span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.audit-hl-box strong {
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #112215;
+}
+.audit-hl-box.hl-red strong { color: #B91C1C; }
+.audit-hl-box.hl-amber strong { color: #B45309; }
+.audit-hl-box small {
+  font-size: 0.76rem !important;
+  color: var(--muted);
+}
+
+.audit-backtest-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(243, 248, 244, 0.72);
+  border: 1px solid var(--campus-border);
+  margin-bottom: 10px;
+}
+.audit-mini-table {
+  width: 100%;
+  font-size: 0.81rem !important;
+}
+.audit-mini-table th,
+.audit-mini-table td {
+  padding: 6px 8px !important;
+}
+.audit-mini-table tr.is-win-row td {
+  font-weight: 700;
+  color: var(--campus-c1);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.audit-scope-chip {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--edge-quiet);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  display: grid;
+  gap: 2px;
+}
+.audit-scope-chip span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--campus-c1);
+}
+.audit-scope-chip strong {
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+/* 4. Compare Actions (#plan) — Crisp What-If Cards & Live Summary Polish */
+.campus-whatif-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+}
+.whatif-big {
+  font-size: 1.26rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  display: block;
+}
+.aside-verify-note {
+  font-size: 0.77rem;
+  color: var(--muted);
+  text-align: center;
+  margin: 10px 0 4px;
+  line-height: 1.4;
+}
+
+/* 5. Executive Decision Report (#report) — 2-Column Spec Grid & M&V Box */
+.exec-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+@media (max-width: 680px) {
+  .exec-spec-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.exec-spec-item {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(243, 248, 244, 0.65);
+  border: 1px solid rgba(30, 77, 43, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.exec-spec-item strong {
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: #112215;
+  line-height: 1.35;
+}
+.exec-spec-item small {
+  font-size: 0.8rem !important;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.exec-mv-box {
+  margin-top: 14px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--campus-soft), rgba(255, 255, 255, 0.92));
+  border: 1px solid var(--campus-border);
+  display: grid;
+  gap: 12px;
+}
+.exec-formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(17, 34, 21, 0.1);
+}
+.exec-formula-row code {
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--campus-border);
+  color: var(--campus-c1);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.exec-mv-steps ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+  color: #112215;
+  line-height: 1.48;
+}
+
+/* 6. Compact Horizon Strip & Balanced Bottom Utility Bar */
+.ws-horizon-strip {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(76, 142, 67, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+.ws-horizon-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 240px;
+}
+.ws-utility-bar {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .exec-spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .exec-spec-item,
+  .exec-mv-box {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    padding: 8px 10px !important;
+    break-inside: avoid;
+  }
+}
+
+/* Keep sticky top bar above sticky plan live aside when scrolling */
+#bar {
+  position: sticky;
+  top: 0;
+  z-index: 35 !important;
+}
+.lc-plan-live-aside {
+  top: 74px !important;
+  z-index: 4;
+}
+
+
+/* ==========================================================================
+   VKU PRIMARY RED PALETTE · BALANCED LIVE IMPACT · LIQUID GLASS SIDEBAR
+   ========================================================================== */
+
+/* 1. VKU Primary Color = Crimson Red (#C81E2B), paired with Navy (#2B4C8C) & Solar Gold (#F5931E) */
+body[data-campus="vku"] {
+  --campus-c1: #C81E2B !important;
+  --campus-c2: #2B4C8C !important;
+  --campus-c3: #F5931E !important;
+  --campus-c4: #1E4D2B !important;
+  --campus-soft: rgba(200, 30, 43, 0.09) !important;
+  --campus-border: rgba(200, 30, 43, 0.32) !important;
+  --campus-ribbon: linear-gradient(90deg, #C81E2B 0%, #F5931E 52%, #2B4C8C 100%) !important;
+}
+.suite-campus-option[data-campus-card="vku"]:has(input:checked) {
+  border-color: #C81E2B !important;
+  box-shadow: 0 0 0 2px #C81E2B, 0 14px 32px rgba(200, 30, 43, 0.16) !important;
+}
+
+/* 2. Symmetrical, Balanced Step 3 Live Impact Panel (.lc-plan-live-aside) */
+@media (min-width: 981px) {
+  .lc-plan-split {
+    grid-template-columns: minmax(0, 1.38fr) minmax(334px, 0.92fr) !important;
+    gap: 20px !important;
+    align-items: start;
+  }
+}
+
+.campus-tech-aside {
+  padding: 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.campus-tech-aside .campus-report-ribbon {
+  margin: -20px -20px 16px !important;
+}
+.aside-crest-head {
+  padding-bottom: 12px !important;
+  margin-bottom: 14px !important;
+  border-bottom: 1px solid rgba(17, 34, 21, 0.1) !important;
+}
+
+/* Centered Hero Impact Showcase Box inside Live Impact */
+.aside-impact-hero {
+  padding: 15px 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(22, 163, 74, 0.1) 0%, rgba(255, 255, 255, 0.92) 100%);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  box-shadow: inset 0 1px 0 #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.aside-hero-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #15803D;
+}
+.aside-impact-hero .lc-live-big {
+  font-size: clamp(1.48rem, 2.05vw, 1.86rem) !important;
+  font-weight: 700 !important;
+  color: #15803D !important;
+  margin: 0 !important;
+}
+.aside-impact-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.aside-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.aside-chip-carbon {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--campus-c1);
+  border: 1px solid var(--campus-border);
+}
+.aside-chip-share {
+  background: rgba(22, 163, 74, 0.14);
+  color: #14532D;
+  border: 1px solid rgba(22, 163, 74, 0.32);
+}
+
+/* Horizontal Space-Between Ledger Rows */
+.lc-live-dl.aside-balanced-dl {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  gap: 0 !important;
+  margin-bottom: 12px;
+}
+.lc-live-dl.aside-balanced-dl div {
+  display: flex !important;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px dashed rgba(17, 34, 21, 0.13);
+}
+.lc-live-dl.aside-balanced-dl div:last-child {
+  border-bottom: 0;
+}
+.lc-live-dl.aside-balanced-dl dt {
+  font-size: 0.81rem;
+  font-weight: 550;
+  color: var(--muted);
+  text-align: left;
+}
+.lc-live-dl.aside-balanced-dl dd {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #112215;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Centered Full-Width Formula Card */
+.aside-formula-box {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: rgba(243, 248, 244, 0.86);
+  border: 1px solid var(--campus-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+}
+.aside-formula-box code {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 34, 21, 0.1);
+  color: var(--campus-c1);
+  font-size: 0.78rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+.aside-verify-note {
+  margin: 12px 0 !important;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(243, 248, 244, 0.65);
+  border: 1px solid rgba(17, 34, 21, 0.08);
+  font-size: 0.76rem !important;
+  line-height: 1.45 !important;
+  color: var(--muted);
+  text-align: center;
+}
+.aside-cta-stack {
+  display: grid;
+  gap: 8px;
+}
+.aside-cta-stack .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* 3. Professional Liquid Glass Sidebar (#side) */
+body[data-page-shell="synergy"] {
+  --side: 268px;
+}
+
+#side {
+  width: var(--side);
+  padding: 14px 12px !important;
+  gap: 10px;
+  background-color: #0A2011 !important;
+  background-image:
+    radial-gradient(circle at 16% 6%, rgba(250, 150, 40, 0.22), transparent 34%),
+    radial-gradient(circle at 88% 24%, color-mix(in srgb, var(--campus-c1) 32%, transparent), transparent 40%),
+    radial-gradient(circle at 20% 92%, rgba(76, 142, 67, 0.26), transparent 42%),
+    linear-gradient(180deg, rgba(13, 38, 20, 0.94) 0%, rgba(9, 28, 14, 0.97) 100%) !important;
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    10px 0 32px rgba(5, 18, 9, 0.18);
+}
+
+/* Brand Glass Row */
+.side-brand-glass {
+  padding: 4px 6px 6px;
+}
+#side .logo {
+  border-bottom: 0 !important;
+  padding: 4px !important;
+  font-size: 1.22rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.035em !important;
+}
+.side-ver-pill {
+  margin-left: 2px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FED7AA;
+  background: linear-gradient(135deg, rgba(250, 150, 40, 0.28), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(250, 150, 40, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Shared Sculpted Liquid Glass Pods inside Sidebar */
+#side .lg-side-pod {
+  margin: 0 !important;
+  padding: 10px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 10px 24px rgba(3, 12, 6, 0.26) !important;
+}
+
+/* Active Campus Switcher Pod */
+#side .workspace-context.lg-side-pod {
+  padding: 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#side .workspace-context::before {
+  height: 3.5px !important;
+}
+#side .ws-ctx-head {
+  align-items: center;
+  gap: 11px;
+}
+#side img.ws-ctx-logo {
+  width: 40px !important;
+  height: 40px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.ws-ctx-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ws-ctx-kicker {
+  font-size: 0.66rem !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: #A7C7AD !important;
+}
+.ws-ctx-name {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-ctx-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.69rem !important;
+  font-weight: 600;
+  color: #FDE68A !important;
+  background: rgba(250, 150, 40, 0.18);
+  border: 1px solid rgba(250, 150, 40, 0.36);
+}
+
+/* Inline 3-Button Frosted Quick Campus Switcher inside Sidebar */
+.side-campus-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(6, 20, 10, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.side-campus-pills button {
+  min-height: 28px !important;
+  padding: 4px 6px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #C7DEC9 !important;
+  font-size: 0.72rem !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+  transition: all 0.18s ease;
+}
+.side-campus-pills button:hover {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.side-campus-pills button.is-on {
+  background: linear-gradient(135deg, var(--campus-c1), color-mix(in srgb, var(--campus-c1) 72%, #08180c)) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.ws-ctx-choose-link {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #C8E2CC !important;
+  text-align: center;
+  padding-top: 2px;
+  opacity: 0.9;
+}
+.ws-ctx-choose-link:hover {
+  color: #FA9628 !important;
+  text-decoration: none !important;
+}
+
+/* Grouped Navigation Pods & Liquid Glass Active Capsules */
+.side-nav-pod {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#side .side-nav-pod .navlabel {
+  margin: 2px 6px 5px !important;
+  font-size: 0.68rem !important;
+  letter-spacing: 0.12em !important;
+  color: #9EC2A4 !important;
+}
+#side .link {
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  min-height: 38px !important;
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  color: #DCECE0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 530 !important;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#side .link:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  transform: translateX(2px);
+}
+#side .link.on {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(250, 150, 40, 0.22) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  color: #FFFFFF !important;
+  font-weight: 650 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 16px rgba(0, 0, 0, 0.24) !important;
+}
+.side-link-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.side-step-pill,
+.side-meta-pill {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #B8D8BE;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+#side .link.on .side-step-pill,
+#side .link.on .side-meta-pill {
+  background: #FA9628;
+  color: #0D2614;
+  border-color: #FED7AA;
+}
+
+/* Reference Benchmarks Glass Accordion */
+#side details.nav-secondary.lg-side-pod {
+  padding: 8px 10px !important;
+}
+#side details.nav-secondary summary {
+  padding: 4px 4px !important;
+  font-size: 0.69rem !important;
+  letter-spacing: 0.11em !important;
+  color: #B0D2B6 !important;
+}
+#side details.nav-secondary summary svg {
+  transition: transform 0.2s ease;
+}
+#side details.nav-secondary[open] summary svg {
+  transform: rotate(180deg);
+}
+#side .nav-sec-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#side .nav-secondary .link {
+  margin-left: 4px !important;
+  padding-left: 10px !important;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 0 10px 10px 0 !important;
+  min-height: 34px !important;
+  font-size: 0.8rem !important;
+}
+
+/* Sidebar Bottom Pods */
+#side .bottom {
+  margin-top: auto;
+  padding-top: 4px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.side-quick-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px !important;
+}
+#side .side-quick-links .link {
+  padding: 7px 8px !important;
+  min-height: 34px !important;
+  font-size: 0.75rem !important;
+  justify-content: center;
+  text-align: center;
+}
+#side .team.lg-side-pod {
+  border-top: 0 !important;
+  padding: 10px 12px !important;
+  color: #FFFFFF !important;
+}
+#side .team.lg-side-pod strong {
+  background: linear-gradient(135deg, #FA9628, #E58214) !important;
+  color: #0D2614 !important;
+  border: 1px solid #FED7AA !important;
+  border-radius: 8px !important;
+  font-weight: 800;
+}
+
+
+/* ==========================================================================
+   LIVE IMPACT TOP-ALIGNMENT FIX & GLOBAL ELEMENT STYLE HARMONIZATION
+   ========================================================================== */
+
+/* 1. Responsive Sidebar Variable Guard + Flush Top Alignment for Live Impact */
+@media (max-width: 1080px) {
+  body[data-page-shell="synergy"] {
+    --side: 0px !important;
+  }
+  #side {
+    width: 268px !important;
+  }
+}
+
+aside.lc-plan-live-aside {
+  position: sticky !important;
+  inset: auto !important;
+  top: 74px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  align-self: start !important;
+  overflow: visible !important;
+  z-index: 4 !important;
+}
+
+/* Now that Live Impact fills its full column width, chips sit side-by-side cleanly */
+.aside-impact-badges {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* 2. Fix .sp-label Color Inheritance (override public.css !important teal) */
+body[data-surface="workspace"] .sp-label {
+  color: var(--campus-c1) !important;
+}
+body[data-surface="public"] .sp-label {
+  color: #1E4D2B !important;
+}
+
+/* 3. Unified Liquid Glass Inputs, Selects, Textareas & Secondary Buttons */
+body[data-page-shell="synergy"] :is(
+  button:not(.syn-backtop):not(.side-close-btn):not([data-pill-campus]):not(.plain):not(.ghost),
+  .btn,
+  .select,
+  textarea,
+  label > select,
+  #page select,
+  #page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  #public-site input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  #public-site select
+) {
+  border-radius: 12px;
+  border: 1px solid rgba(30, 77, 43, 0.22);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 6px rgba(13, 38, 20, 0.04);
+  color: #112215;
+  font-family: var(--lc-font-sans);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+body[data-surface="workspace"] :is(
+  #page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+  #page select:focus,
+  #page textarea:focus,
+  .select:focus-within
+) {
+  border-color: var(--campus-c1) !important;
+  box-shadow: 0 0 0 3px var(--campus-soft), inset 0 1px 0 #FFFFFF !important;
+  outline: none;
+}
+
+body[data-surface="workspace"] :is(#page button:not(.solid):not(.primary):hover:not(:disabled), #page .btn:not(.solid):hover, #bar button:not(.solid):hover) {
+  border-color: var(--campus-c1);
+  background: #FFFFFF;
+}
+
+body[data-surface="workspace"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--campus-c1);
+}
+
+/* Keep Segmented Campus Switcher Pills Crisp & Pill-Shaped */
+.pills {
+  border-radius: 999px !important;
+  padding: 4px !important;
+  background: rgba(243, 248, 244, 0.92) !important;
+  border: 1px solid rgba(30, 77, 43, 0.18) !important;
+  gap: 4px !important;
+}
+.pills button {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 6px 13px !important;
+  min-height: 34px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pills button:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* 4. Unified Liquid Glass Accordions / Expandable Details (.dc-detail, .ws-more) */
+.dc-detail,
+details.ws-more {
+  border-radius: 16px !important;
+  border: 1px solid var(--campus-border) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(243, 248, 244, 0.68)) !important;
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 18px rgba(13, 38, 20, 0.04) !important;
+  padding: 12px 16px !important;
+  margin-top: 12px;
+}
+.dc-detail summary,
+details.ws-more > summary {
+  width: 100% !important;
+  font-weight: 650;
+  font-size: 0.9rem;
+  color: var(--campus-c1);
+  padding: 4px 0 !important;
+  cursor: pointer;
+}
+
+/* 5. Unified Capsule Tags & Status Pills (.tag, .pill, .suite-pill) */
+.tag,
+.pill,
+.suite-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.01em;
+}
+.tag-reported,
+.pill.done,
+.suite-pill-ok {
+  background: var(--nz-green-soft) !important;
+  color: var(--nz-green-ink) !important;
+  border: 1px solid var(--nz-green-border) !important;
+}
+.tag-simulated,
+.tag-assumption,
+.suite-pill-warn {
+  background: var(--nz-yellow-soft) !important;
+  color: var(--nz-yellow-ink) !important;
+  border: 1px solid var(--nz-yellow-border) !important;
+}
+.tag-forecast,
+.tag-map {
+  background: var(--campus-soft) !important;
+  color: var(--campus-c1) !important;
+  border: 1px solid var(--campus-border) !important;
+}
+
+/* 6. Unified Solar Roof Steps, AI Code Blocks, Modals & Public Discovery Cards */
+.lc-roof-states {
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--campus-border) !important;
+}
+.lc-roof-step.is-on {
+  background: var(--campus-soft) !important;
+  color: var(--campus-c1) !important;
+  border-color: var(--campus-c1) !important;
+}
+.dragpoint {
+  background: var(--campus-c1) !important;
+}
+#evidence,
+#payloadPreview {
+  font-family: var(--lc-font-mono) !important;
+  border-radius: 14px !important;
+  background: rgba(243, 248, 244, 0.85) !important;
+  border: 1px solid var(--campus-border) !important;
+}
+
+dialog#modal,
+dialog#drawer {
+  border-radius: 22px !important;
+  border: 1px solid var(--campus-border) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(243, 248, 244, 0.92)) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 24px 60px rgba(6, 20, 10, 0.28) !important;
+}
+dialog#modal::backdrop,
+dialog#drawer::backdrop {
+  background: rgba(13, 38, 20, 0.48);
+  backdrop-filter: blur(5px);
+}
+
+/* Public Discovery Views (#tools, #choose, #case) Liquid Glass Synchronization */
+#public-site .suite-discovery,
+#public-site .catalog-grid article,
+#public-site .suite-reference-links,
+#public-site .suite-case-evidence > div,
+#public-site .suite-case-verify {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(76, 142, 67, 0.24) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(13, 38, 20, 0.06) !important;
+}
+#public-site .catalog-grid article:hover {
+  border-color: #FA9628 !important;
+  transform: translateY(-3px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+#public-site .catalog-icon {
+  background: rgba(250, 150, 40, 0.16) !important;
+  color: #0D2614 !important;
+  border: 1px solid rgba(250, 150, 40, 0.36);
+  border-radius: 12px !important;
+}
+#public-site .suite-filters button {
+  border-radius: 999px !important;
+}
+#public-site .suite-filters button[aria-pressed="true"] {
+  background: #0D2614 !important;
+  color: #FFFFFF !important;
+  border-color: #0D2614 !important;
+}
+#public-site .catalog-grid a,
+#public-site .suite-form-end a:not(.sp-primary) {
+  color: #1E4D2B !important;
+  font-weight: 650;
+}
+
+/* Prevent flex shrinking of Liquid Glass pods when sidebar scrolls & keep sparklines clear of subtitles */
+#side > * {
+  flex-shrink: 0;
+}
+article.stat {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 16px;
+}
+article.stat svg.spark {
+  opacity: 0.42;
+  pointer-events: none;
+}

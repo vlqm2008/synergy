@@ -30,25 +30,25 @@ function decisionReuse() {
  });
 }
 function decisionCampusTable() {
- return `<details class="dc-detail"><summary>Compare data coverage across campuses</summary>
- <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>Campus</th><th>Coverage and source</th><th>kWh/day</th></tr></thead><tbody>
+ return `<details class="dc-detail"><summary>Compare data coverage across campuses (VKU · JNU · KMUTNB)</summary>
+ <div class="dc-table-wrap"><table class="dc-table tabular"><thead><tr><th>Campus</th><th>Coverage and source</th><th class="num">Total kWh</th><th class="num">kWh/day</th></tr></thead><tbody>
  ${Object.keys(network).map(key=>{
- const d=campusData(key), days=_sum(d.days.slice(0,d.load.length));
- return `<tr><th scope="row">${d.title}</th><td>${period(d)} · ${statusBadgeHtml(d)}</td><td>${days?fmt(_sum(d.load)/days,0):"—"}</td></tr>`;
+ const d=campusData(key), days=_sum(d.days.slice(0,d.load.length)), tot=_sum(d.load);
+ return `<tr><th scope="row">${d.title}</th><td>${period(d)} · ${statusBadgeHtml(d)}</td><td class="num">${fmt(tot,0)} kWh</td><td class="num">${days?fmt(tot/days,0):"—"}</td></tr>`;
  }).join("")}
  </tbody></table></div><p>Daily averages describe different sites and reporting periods. Use them to check coverage and scale.</p></details>`;
 }
 function decisionExtraForms(d) {
  const {heat,reuse}=decisionContextData();
  return `<div class="dc-extras">
- <details class="dc-detail" ${heat.enabled?"open":""}><summary>Hotter month scenario</summary>
+ <details class="dc-detail" ${heat.enabled?"open":""}><summary>Hotter month scenario (+°C)</summary>
   <form data-context="heat">
    <label class="dc-check"><input type="checkbox" name="enabled" ${heat.enabled?"checked":""}> Include in report</label>
    <p>Apply an assumed cooling sensitivity to one recorded month. This scenario is displayed separately from reporting-period savings.</p>
    <div class="dc-fields"><label>Recorded month <select name="month">${d.load.map((_,i)=>`<option value="${i}" ${heat.month===i?"selected":""}>${months[i]} ${d.year}</option>`).join("")}</select></label>
    ${decisionField("delta","Temperature increase (°C)",heat.delta)}
    ${decisionField("sensitivity","Cooling sensitivity (kWh/day/°C)",heat.sensitivity)}</div>
-   <output aria-live="polite" class="dc-result"></output>
+   <output aria-live="polite" class="dc-result tabular"></output>
   </form>
  </details>
  <details class="dc-detail" ${reuse.enabled?"open":""}><summary>Equipment reuse and destinations</summary>
@@ -56,7 +56,7 @@ function decisionExtraForms(d) {
    <label class="dc-check"><input type="checkbox" name="enabled" ${reuse.enabled?"checked":""}> Include in report with lighting</label>
    <p>Account for all original fixtures in the lighting option. Counts are planning assumptions. Reuse is tracked separately from electricity and carbon.</p>
    <div class="dc-fields">${Object.entries(reuseLabels).map(([key,label])=>decisionField(key,label,reuse[key],1)).join("")}</div>
-   <output aria-live="polite" class="dc-result"></output>
+   <output aria-live="polite" class="dc-result tabular"></output>
   </form>
  </details></div>`;
 }
