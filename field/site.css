@@ -3182,13 +3182,29 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     linear-gradient(90deg, rgba(6, 53, 42, 0.92) 0%, rgba(6, 53, 42, 0.74) 40%, rgba(6, 53, 42, 0.12) 78%),
     linear-gradient(0deg, rgba(6, 53, 42, 0.9) 0%, rgba(6, 53, 42, 0.08) 36%, rgba(6, 53, 42, 0.3) 100%);
 }
-.hero-arrows {
+/* Faint arrows at the left and right screen edges; they turn solid on hover or keyboard focus. */
+.hero-arrows .glass-arrow {
   position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 48px;
-  display: flex;
-  gap: 12px;
+  z-index: 3;
+  top: calc(50% - 56px);
+  opacity: 0.5;
+}
+.hero-arrows .glass-arrow:hover,
+.hero-arrows .glass-arrow:focus-visible {
+  opacity: 1;
+}
+#hero-prev {
+  left: clamp(10px, 1.6vw, 28px);
+}
+#hero-next {
+  right: clamp(10px, 1.6vw, 28px);
+}
+#hero-play {
+  /* Centred under the next arrow, clear of the campus cards at every width. */
+  top: calc(50% + 14px);
+  right: calc(clamp(10px, 1.6vw, 28px) + 6px);
+  width: 44px;
+  height: 44px;
 }
 .glass-arrow {
   position: relative;
@@ -3211,7 +3227,7 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     0 10px 26px rgba(4, 24, 19, 0.36);
   color: #ffffff;
   cursor: pointer;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, opacity 0.24s ease;
 }
 .glass-arrow svg {
   filter: drop-shadow(0 1px 2px rgba(4, 24, 19, 0.6));
@@ -3240,13 +3256,26 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     align-items: flex-start;
     gap: 20px;
   }
-  .hero-arrows {
-    position: static;
-    align-self: flex-end;
-  }
   .glass-arrow {
     width: 48px;
     height: 48px;
+  }
+}
+@media (max-width: 1000px) {
+  /* The headline fills the width here, so the arrows get their own row, still at the two edges. */
+  .hero-arrows {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 18px;
+  }
+  #hero-prev,
+  #hero-play,
+  #hero-next {
+    position: relative;
+    inset: auto;
   }
 }
 

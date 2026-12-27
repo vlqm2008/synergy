@@ -122,6 +122,7 @@ let campus = campusRecords[0];
 let mode = "lighting";
 let shiftPct = 50;
 let model = null;
+let heroClips = null; // set once the hero videos are wired up
 let summary = null;
 let resultTween = null;
 
@@ -259,6 +260,7 @@ function setCampus(id) {
     poster.hidden = false;
   }
   model?.setCampus(id);
+  heroClips?.show(id);
 
   const url = new URL(location.href);
   if (url.searchParams.has("campus") && url.searchParams.get("campus") !== id) {
@@ -872,17 +874,28 @@ const HERO_CLIP_MS = 4500; // each clip runs 5.5 s, so it is still moving while 
 
 const HERO_PLAY_KEY = "syn-hero-play";
 
+/** A campus card or arrow in the hero: select that campus and stay on its video. */
+function pickHeroCampus(id) {
+  heroClips?.hold();
+  setCampus(id);
+}
+
 /**
- * Hero background: one aerial campus clip after another, with previous/next arrows.
+ * Hero background: the aerial clip of the selected campus, so the video, the campus cards and the page data agree.
+ * It moves to the next campus by itself until the visitor picks one; pressing play again resumes the rotation.
  * Starts paused when the system asks for reduced motion; the visitor's own play/pause choice wins and is remembered.
  */
 function installHeroClips() {
   const clips = $$(".hero-clip");
   const playButton = $("#hero-play");
   const suffix = matchMedia("(max-width: 760px)").matches ? "-mobile" : "";
-  let current = 0;
+  const indexOf = (id) => clips.findIndex((clip) => clip.dataset.clip === id);
+  let current = indexOf(campus.id);
   let timer = 0;
   let onScreen = true;
+  let mostlyVisible = true;
+  let advancing = false;
+  let held = requestedCampuses.length > 0; // a shared ?campus= link keeps its campus
   let choice = null;
   try { choice = localStorage.getItem(HERO_PLAY_KEY); } catch { /* storage blocked: follow the system setting */ }
   const isPlaying = () => (choice ? choice === "on" : !reduced.matches);
@@ -907,11 +920,27 @@ function installHeroClips() {
     // Autoplay can be refused (for example in low power mode); the poster then stays as the background.
     clip.play().catch(() => {});
     prepare(clips[(current + 1) % clips.length]);
-    timer = setTimeout(() => show(current + 1), HERO_CLIP_MS);
+    // Rotating also changes the campus data below, so only do it while the hero is what the visitor is looking at.
+    if (!held && mostlyVisible) timer = setTimeout(advance, HERO_CLIP_MS);
   };
 
-  const show = (index) => {
-    current = (index + clips.length) % clips.length;
+  const neighbour = (step) => clips[(current + step + clips.length) % clips.length].dataset.clip;
+
+  const advance = () => {
+    // Nobody asked for this change, so screen readers should not announce it.
+    const live = $$('[aria-live="polite"]');
+    live.forEach((el) => el.setAttribute("aria-live", "off"));
+    advancing = true;
+    setCampus(neighbour(1));
+    advancing = false;
+    setTimeout(() => live.forEach((el) => el.setAttribute("aria-live", "polite")), 300);
+  };
+
+  const show = (id) => {
+    const index = indexOf(id);
+    if (index === current) return;
+    if (!advancing) held = true;
+    current = index;
     const clip = clips[current];
     prepare(clip);
     if (clip.readyState > 0) clip.currentTime = 0;
@@ -919,21 +948,34 @@ function installHeroClips() {
     run();
   };
 
-  clips.forEach((clip) =>
+  const hold = () => {
+    held = true;
+    choice ??= "on"; // asking for a campus video plays it, unless the visitor pressed pause before
+    run();
+  };
+
+  clips.forEach((clip, index) => {
+    clip.loop = true;
+    clip.classList.toggle("is-active", index === current);
     clip.addEventListener("transitionend", () => {
       if (!clip.classList.contains("is-active")) clip.pause();
-    })
-  );
-  $("#hero-prev").addEventListener("click", () => show(current - 1));
-  $("#hero-next").addEventListener("click", () => show(current + 1));
+    });
+  });
+  prepare(clips[current]);
+  heroClips = { show, hold };
+  $("#hero-prev").addEventListener("click", () => pickHeroCampus(neighbour(-1)));
+  $("#hero-next").addEventListener("click", () => pickHeroCampus(neighbour(1)));
   document.addEventListener("visibilitychange", run);
   reduced.addEventListener("change", run);
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver((entries) => {
+    const entry = entries.at(-1);
     onScreen = entry.isIntersecting;
+    mostlyVisible = entry.intersectionRatio >= 0.5;
     run();
-  }).observe($(".hero"));
+  }, { threshold: [0, 0.5] }).observe($(".hero"));
   playButton.addEventListener("click", () => {
     choice = isPlaying() ? "off" : "on";
+    if (choice === "on") held = false;
     try { localStorage.setItem(HERO_PLAY_KEY, choice); } catch { /* storage blocked: the choice lasts for this visit */ }
     run();
   });
@@ -1078,7 +1120,7 @@ $$("[data-campus]").forEach((button) =>
 );
 $("#model-campus").addEventListener("change", (event) => setCampus(event.currentTarget.value));
 $$("[data-rail-campus]").forEach((button) =>
-  button.addEventListener("click", () => setCampus(button.dataset.railCampus))
+  button.addEventListener("click", () => pickHeroCampus(button.dataset.railCampus))
 );
 $$("[data-mode]").forEach((button) =>
   button.addEventListener("click", () => {

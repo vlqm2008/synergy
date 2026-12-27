@@ -18,12 +18,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="preload" href="./field/assets/hero/vku.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="./field/tokens.css?v=25">
-  <link rel="stylesheet" href="./field/site.css?v=51">
+  <link rel="stylesheet" href="./field/site.css?v=52">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=6"></script>
   <script defer src="./js/i18n.js?v=10"></script>
-  <script type="module" src="./field/site.js?v=41"></script>
+  <script type="module" src="./field/site.js?v=42"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -81,17 +81,18 @@
             <a class="button button-outline" data-i18n="hero.ctaSecondary" href="#evidence">Explore Evidence</a>
           </div>
         </div>
-        <div class="hero-arrows">
-          <button type="button" id="hero-prev" class="glass-arrow" aria-label="Previous campus video" data-i18n-aria="hero.prev">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <button type="button" id="hero-play" class="glass-arrow" aria-pressed="false" aria-label="Play background video" data-i18n-aria="hero.play">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/><path class="icon-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
-          </button>
-          <button type="button" id="hero-next" class="glass-arrow" aria-label="Next campus video" data-i18n-aria="hero.next">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
+      </div>
+
+      <div class="hero-arrows">
+        <button type="button" id="hero-prev" class="glass-arrow" aria-label="Previous campus video" data-i18n-aria="hero.prev">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" id="hero-play" class="glass-arrow" aria-pressed="false" aria-label="Play background video" data-i18n-aria="hero.play">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/><path class="icon-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+        </button>
+        <button type="button" id="hero-next" class="glass-arrow" aria-label="Next campus video" data-i18n-aria="hero.next">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
 
       <div class="campus-rail">
