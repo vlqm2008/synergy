@@ -518,7 +518,7 @@ function simulator() {
         ([k, n, m]) =>
           `<label style="margin-top:10px">${n} <output id="o${k}" style="float:right;color:var(--teal);font-weight:700"></output><input id="${k}" type="range" min="0" max="${m}" value="${sim[k]}" oninput="calc()"></label>`
       )
-      .join("")}<label style="margin-top:10px">Grid factor (kg CO₂/kWh)<input id="ef" type="number" min="0" step="any" value="${sim.ef}" placeholder="Enter verified nonnegative factor" oninput="calc()"></label></article><article class="panel copy"><h2>Estimated monthly savings</h2><div id="impact" style="margin-top:12px"></div><p style="margin-top:12px">Exclude occupied classrooms and emergency egress lighting. Confirm with pre/post circuit measurements.</p></article></div>`
+      .join("")}<label style="margin-top:10px">Grid factor (kg CO₂/kWh)<input id="ef" type="number" min="0" step="any" value="${sim.ef}" placeholder="Enter reported nonnegative factor" oninput="calc()"></label></article><article class="panel copy"><h2>Estimated monthly savings</h2><div id="impact" style="margin-top:12px"></div><p style="margin-top:12px">Exclude occupied classrooms and emergency egress lighting. Confirm with pre/post circuit measurements.</p></article></div>`
   );
 }
 
@@ -539,7 +539,7 @@ function calc() {
     sim.ef !== "" && +sim.ef >= 0 && Number.isFinite(sim.energy * sim.ef)
       ? sim.energy * sim.ef
       : null;
-  $("#impact").innerHTML = `<h1>${fmt(sim.energy)} kWh / month</h1><h3 style="margin-top:6px">${sim.carbon === null ? "Enter a verified nonnegative grid factor to compute CO₂." : fmt(sim.carbon) + " kg CO₂"}</h3><p style="margin-top:8px">${r.lights} luminaires · ${fmt(r.full_load_kwh_day / r.hours_day)} kW full load × ${sim.share}% × ${sim.minutes} min ÷ 60 × ${sim.days} days.</p>`;
+  $("#impact").innerHTML = `<h1>${fmt(sim.energy)} kWh / month</h1><h3 style="margin-top:6px">${sim.carbon === null ? "Enter a reported nonnegative grid factor to compute CO₂." : fmt(sim.carbon) + " kg CO₂"}</h3><p style="margin-top:8px">${r.lights} luminaires · ${fmt(r.full_load_kwh_day / r.hours_day)} kW full load × ${sim.share}% × ${sim.minutes} min ÷ 60 × ${sim.days} days.</p>`;
 }
 
 let result, imported;
@@ -549,7 +549,7 @@ function importPage() {
       "Import interval meter CSV",
       "Train and backtest a chronological 24-hour Ridge regression vs. lag baselines locally in browser memory."
     ) +
-    `<article class="panel copy"><h2>Interval energy · UTC+7</h2><p>Upload ≥35 full days from a single meter (15, 30 or 60-minute intervals in kWh with ISO timestamps ending in <code>+07:00</code>). Processed strictly in RAM.</p><div class="controls" style="margin-top:12px"><input type="file" accept=".csv" aria-label="Meter CSV file" onchange="readMeter(this.files[0])"><a class="btn" href="sample.csv" download>Download CU-BEMS Zone 3 sample ${I("download")}</a></div><p id="error" role="alert"></p></article><div id="training" style="margin-top:14px"></div>`
+    `<article class="panel copy"><h2>Interval energy · UTC+7</h2><p>Upload ≥35 full days from a single meter (15, 30 or 60-minute intervals in kWh with ISO timestamps ending in <code>+07:00</code>). Processed strictly in RAM.</p><div class="controls" style="margin-top:12px"><input type="file" accept=".csv" aria-label="Meter CSV file" onchange="readMeter(this.files[0])"><a class="btn" href="data/sample.csv" download="sample.csv">Download CU-BEMS Zone 3 sample ${I("download")}</a></div><p id="error" role="alert"></p></article><div id="training" style="margin-top:14px"></div>`
   );
 }
 

@@ -6,7 +6,7 @@ function agentUI(d, s, r) {
       <article class="panel">
         <div class="line">
           <h2>Deterministic &amp; Gemini Energy Advisor</h2>
-          <span class="tag tag-reported">Zero hallucination · Tool-grounded</span>
+          <span class="tag tag-reported">Tool-grounded</span>
         </div>
         <p>Every calculation executes locally against audited <code>energy.js</code> functions and leaves your saved scenario unchanged. Works 100% offline in Local mode.</p>
 
@@ -33,7 +33,7 @@ function agentUI(d, s, r) {
         <p id="progressAI" role="status" style="margin-top:10px;font-weight:600;color:var(--ink)"></p>
         <div id="responseAI" style="color:var(--ink);font-size:13.5px"></div>
         <details id="evidenceWrap" open style="margin-top:8px">
-          <summary>Verified deterministic tool outputs (source of truth)</summary>
+          <summary>Reported &amp; tool-grounded outputs (source of truth)</summary>
           <div id="evidence" hidden></div>
         </details>
       </article>
@@ -355,7 +355,7 @@ const advisor = (() => {
     if (tool === "budget") {
       return `To reach ${data.targetPercent}% grid reduction at ${data.campus}, ${data.requiredModules == null ? "current direct-use and shading caps cannot reach the target" : `${data.requiredModules} whole 400 W modules are needed (${data.fitsRoof ? "fits within" : "exceeds"} ${data.usableRoofM2} m² usable area)`}. ${data.optimizedCost != null ? `Within your ${data.currency} budget, the solver selects ${data.optimizedModules} modules + ${data.optimizedEfficiencyPercent}% operational reduction (${fmt(data.optimizedReductionPercent, 1)}% total reduction).` : "Add unit costs and a budget in Scenario Planner to run capital optimization."}`;
     }
-    return `For ${data.campus} (${data.period}), ${data.efficiencyPercent}% operational savings (${fmt(data.operationalSavedKWh, 0)} kWh) plus ${data.modules} solar modules (${fmt(data.solarDirectUsedKWh, 0)} kWh used on site, ${fmt(data.solarSurplusUncreditedKWh, 0)} kWh uncredited surplus) reduce grid imports from ${fmt(data.baselineKWh, 0)} to ${fmt(data.gridKWh, 0)} kWh (−${data.gridReductionPercent}%).`;
+    return `For ${data.campus} (${data.period}), a ${data.efficiencyPercent}% what-if operational reduction represents ${fmt(data.operationalSavedKWh, 0)} kWh of potential savings; combined with ${data.modules} solar modules (${fmt(data.solarDirectUsedKWh, 0)} kWh used on site, ${fmt(data.solarSurplusUncreditedKWh, 0)} kWh uncredited surplus), projected grid imports move from ${fmt(data.baselineKWh, 0)} to ${fmt(data.gridKWh, 0)} kWh (−${data.gridReductionPercent}%). Note: potential Scope-2 planning estimate — actual savings require implementation and sub-metered M&V.`;
   }
 
   async function run(preset) {
@@ -467,9 +467,9 @@ const advisor = (() => {
       updatePayloadPreview(outboundPayload);
 
       if (generate) {
-        status.textContent = "Synthesizing explanation from verified calculator outputs…";
+        status.textContent = "Synthesizing explanation from tool-grounded calculator outputs…";
         const answer = await generate(
-          "As a senior campus energy engineer, answer in English in under 130 words, plain text. Use ONLY the verified calculator results below. Never invent measurements, never annualize partial periods, never claim verified carbon offsets, and state one concrete verification step. Null means unavailable. " +
+          "As a senior campus energy engineer, answer in English in under 130 words, plain text. Use ONLY the tool-grounded calculator results below. Never invent measurements, never annualize partial periods, never claim verified carbon offsets, and state one concrete verification step. Null means unavailable. " +
             JSON.stringify(outboundPayload)
         );
         out.textContent = answer;

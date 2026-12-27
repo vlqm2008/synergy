@@ -132,7 +132,7 @@ function renderPublic(view, invalidCampus = false) {
   </div></header>
   <div class="suite-content" role="main" tabindex="-1">${
     invalidCampus
-      ? '<p role="status" class="callout warn-box" style="margin-top:20px">This link specifies an invalid campus. Choose VKU, JNU Ara, or KMUTNB below to open its verified workspace.</p>'
+      ? '<p role="status" class="callout warn-box" style="margin-top:20px">This link specifies an invalid campus. Choose VKU, JNU Ara, or KMUTNB below to open its reported workspace.</p>'
       : ""
   }${content}</div>
   <footer class="suite-footer"><div><strong>Synergy · Team 06</strong><a href="#sources">Data sources</a><a href="field/credits.html">Image credits</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></div></footer>`;

@@ -59,7 +59,7 @@ const modeCopy = {
     name: "Lighting retrofit",
     layer: "Lighting circuit",
     afterTag: "AFTER · LED Retrofit",
-    prompt: "Replace higher-wattage lamps with efficient LEDs across a verified operating schedule.",
+    prompt: "Replace higher-wattage lamps with efficient LEDs across a reported operating schedule.",
     verify: "Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps."
   },
   heat: {
@@ -77,6 +77,33 @@ const modeCopy = {
     verify: "Count and tag fixtures physically. Confirm whether each unit stays in service, moves to secondary spaces, or ships for recycling."
   }
 };
+
+const modeCopyVi = {
+  lighting: {
+    name: "Thay đèn LED tiết kiệm điện",
+    layer: "Mạch chiếu sáng",
+    afterTag: "SAU · Thay đèn LED",
+    prompt: "Thay bóng công suất cao bằng đèn LED hiệu suất cao theo lịch vận hành đã báo cáo.",
+    verify: "Xác nhận công suất bóng (W) và giờ bật thực tế, sau đó đo công tơ phụ trên mạch thí điểm trước và sau khi thay."
+  },
+  heat: {
+    name: "Kịch bản tháng nóng hơn",
+    layer: "Áp lực tải làm mát",
+    afterTag: "MÔ PHỎNG · +°C",
+    prompt: "Áp mức tăng nhiệt độ (+°C) và độ nhạy làm mát giả định cho một tháng đã ghi nhận.",
+    verify: "Đối chiếu hóa đơn điện tháng với nhiệt độ trung bình, đồng thời kiểm tra lịch học và lịch bật điều hòa."
+  },
+  reuse: {
+    name: "Tái sử dụng thiết bị",
+    layer: "Sổ kiểm kê thiết bị tuần hoàn",
+    afterTag: "SAU · Kiểm kê tuần hoàn",
+    prompt: "Phân bổ 100 bộ đèn hiện hữu cho các hướng: giữ lại vận hành, điều chuyển tái sử dụng và gửi tái chế.",
+    verify: "Kiểm đếm và gắn nhãn thực tế từng bộ đèn để xác nhận số lượng giữ lại, điều chuyển nội bộ hoặc bàn giao tái chế."
+  }
+};
+
+const isViLang = () => globalThis.SynergyI18n?.getLang?.() === "vi";
+const activeModeCopy = (m = mode) => (isViLang() ? modeCopyVi[m] : modeCopy[m]);
 
 const defaults = {
   lighting: { count: 100, before: 40, after: 24, hours: 2000 },
@@ -325,8 +352,8 @@ function setCampus(id) {
   const campusLabel = (campus.short || campus.id || "").toUpperCase();
   if ($("#anomaly-badge")) {
     $("#anomaly-badge").textContent = isVi
-      ? `Kiểm tra bất thường · ${campusLabel} ${campus.year}`
-      : `Anomaly Check · ${campusLabel} ${campus.year}`;
+      ? `Kiểm tra tháng cao điểm · ${campusLabel} ${campus.year}`
+      : `Peak Check · ${campusLabel} ${campus.year}`;
   }
   if ($("#anomaly-flag")) {
     $("#anomaly-flag").textContent = isVi
@@ -447,37 +474,39 @@ function rangeField(id, label, val, min, max, step, unit) {
 
 function controlsMarkup() {
   const v = experiments[mode];
+  const vi = isViLang();
   if (mode === "lighting") {
     return (
       `<div class="fixture-presets" role="group" aria-label="Quick fixture scale presets">
-        <button type="button" data-fixture-preset="100" aria-pressed="${v.count === 100}">100 fixtures (Pilot)</button>
-        <button type="button" data-fixture-preset="1000" aria-pressed="${v.count === 1000}">1,000 fixtures (Scale)</button>
+        <button type="button" data-fixture-preset="100" aria-pressed="${v.count === 100}">${vi ? "100 bộ đèn (Thí điểm)" : "100 fixtures (Pilot)"}</button>
+        <button type="button" data-fixture-preset="1000" aria-pressed="${v.count === 1000}">${vi ? "1,000 bộ đèn (Nhân rộng)" : "1,000 fixtures (Scale)"}</button>
       </div>` +
-      rangeField("count", "Fixtures retrofitted", v.count, 0, 1500, 10, "") +
-      rangeField("before", "Existing fixture power", v.before, 20, 80, 2, " W") +
-      rangeField("after", "Retrofit LED power", v.after, 8, 40, 2, " W") +
-      rangeField("hours", "Operating hours in period", v.hours, 0, 4000, 100, " h")
+      rangeField("count", vi ? "Số bộ đèn thay mới" : "Fixtures retrofitted", v.count, 0, 1500, 10, "") +
+      rangeField("before", vi ? "Công suất đèn cũ" : "Existing fixture power", v.before, 20, 80, 2, " W") +
+      rangeField("after", vi ? "Công suất đèn LED mới" : "Retrofit LED power", v.after, 8, 40, 2, " W") +
+      rangeField("hours", vi ? "Số giờ bật trong kỳ" : "Operating hours in period", v.hours, 0, 4000, 100, " h")
     );
   }
   if (mode === "heat") {
     return (
-      `<label class="exp-field"><span>Recorded month</span><select name="month">
+      `<label class="exp-field"><span>${vi ? "Tháng đối chiếu" : "Recorded month"}</span><select name="month">
         ${campus.load
-          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${fullMonths[i]} ${campus.year}</option>`)
+          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${vi ? `${monthNames[i]} ${campus.year}` : `${fullMonths[i]} ${campus.year}`}</option>`)
           .join("")}
       </select></label>` +
-      rangeField("delta", "Temperature increase (+°C)", v.delta, 0, 6, 0.5, " °C") +
-      rangeField("sensitivity", "Assumed cooling sensitivity", v.sensitivity, 0, 120, 5, " kWh/day/°C")
+      rangeField("delta", vi ? "Mức tăng nhiệt độ (+°C)" : "Temperature increase (+°C)", v.delta, 0, 6, 0.5, " °C") +
+      rangeField("sensitivity", vi ? "Độ nhạy làm mát giả định" : "Assumed cooling sensitivity", v.sensitivity, 0, 120, 5, " kWh/day/°C")
     );
   }
   return (
-    rangeField("keep", "Keep in service", v.keep, 0, 100, 1, " fixtures") +
-    rangeField("elsewhere", "Reuse elsewhere", v.elsewhere, 0, 100 - v.keep, 1, " fixtures")
+    rangeField("keep", vi ? "Giữ lại vận hành" : "Keep in service", v.keep, 0, 100, 1, vi ? " bộ" : " fixtures") +
+    rangeField("elsewhere", vi ? "Điều chuyển tái sử dụng" : "Reuse elsewhere", v.elsewhere, 0, 100 - v.keep, 1, vi ? " bộ" : " fixtures")
   );
 }
 
 function summarize() {
   const v = experiments[mode];
+  const vi = isViLang();
   const baseTotal = campus.load.reduce((a, b) => a + b, 0);
 
   if (mode === "lighting") {
@@ -485,23 +514,25 @@ function summarize() {
     const kwh = (v.count * deltaW * v.hours) / 1000;
     const avoidedTonnes = campus.ef ? (kwh * campus.ef.value) / 1000 : null;
     const baseTonnes = campus.ef ? (baseTotal * campus.ef.value) / 1000 : null;
-    const carbonShort = avoidedTonnes != null ? `${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} avoided` : "Grid EF unset";
-    const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : " · Grid factor unavailable";
+    const carbonShort = avoidedTonnes != null
+      ? vi ? `Giảm tiềm năng ${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : `${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} avoided`
+      : vi ? "Chưa gán hệ số EF" : "Grid EF unset";
+    const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : vi ? " · Chưa có hệ số phát thải lưới" : " · Grid factor unavailable";
     return {
-      label: "Estimated electricity saved",
+      label: vi ? "Điện năng tiết kiệm tiềm năng (mô phỏng)" : "Potential electricity saved (modeled)",
       amount: kwh,
       unit: "kWh",
-      result: `${number.format(kwh)} kWh avoided${emissionsNote}`,
+      result: vi ? `Tiết kiệm tiềm năng ${number.format(kwh)} kWh${emissionsNote}` : `${number.format(kwh)} kWh potential savings${emissionsNote}`,
       formula: `${v.count} fixtures × (${v.before} − ${Math.min(v.before, v.after)}) W × ${intFmt.format(v.hours)} h ÷ 1,000 = ${number.format(kwh)} kWh.`,
       carbonShort,
-      beforeEyebrow: `BEFORE · ${v.before} W BASELINE CIRCUIT`,
+      beforeEyebrow: vi ? `TRƯỚC · MẠCH NỀN ${v.before} W` : `BEFORE · ${v.before} W BASELINE CIRCUIT`,
       beforeMain: `${intFmt.format(baseTotal)} kWh`,
-      beforeSub: baseTonnes != null ? `Recorded baseline · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : "Recorded campus period baseline",
-      afterEyebrow: `AFTER · ${Math.min(v.before, v.after)} W LED RETROFIT`,
+      beforeSub: baseTonnes != null ? `${vi ? "Nền ghi nhận" : "Recorded baseline"} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : vi ? "Điện nền kỳ ghi nhận" : "Recorded campus period baseline",
+      afterEyebrow: vi ? `SAU · ĐÈN LED ${Math.min(v.before, v.after)} W` : `AFTER · ${Math.min(v.before, v.after)} W LED RETROFIT`,
       afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
-      afterSub: `−${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : "EF unset"})`,
+      afterSub: `−${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "EF unset"})`,
       deltaChip: `−${number.format(kwh)} kWh`,
-      carbonChip: avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : "Factor unset",
+      carbonChip: avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Factor unset",
       cues: { mode, amount: kwh, count: v.count, before: v.before, after: v.after }
     };
   }
@@ -511,20 +542,20 @@ function summarize() {
     const added = v.delta * v.sensitivity * days;
     const monthBase = campus.load[v.month];
     const addedTonnes = campus.ef ? (added * campus.ef.value) / 1000 : null;
-    const carbonShort = addedTonnes != null ? `+${carbon.format(addedTonnes)} t ${campus.ef.gasBasis}` : "Grid EF unset";
+    const carbonShort = addedTonnes != null ? `+${carbon.format(addedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Grid EF unset";
     return {
-      label: "Additional cooling electricity",
+      label: vi ? "Điện làm mát tăng thêm (mô phỏng)" : "Additional cooling electricity (modeled)",
       amount: added,
       unit: "kWh",
-      result: `+${number.format(added)} kWh added in ${fullMonths[v.month]}`,
+      result: vi ? `+${number.format(added)} kWh tăng thêm trong ${monthNames[v.month]}` : `+${number.format(added)} kWh added in ${fullMonths[v.month]}`,
       formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[v.month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
       carbonShort,
-      beforeEyebrow: `RECORDED · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
+      beforeEyebrow: `${vi ? "GHI NHẬN" : "RECORDED"} · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
       beforeMain: `${intFmt.format(monthBase)} kWh`,
-      beforeSub: `${days} calendar days · observed month baseline`,
-      afterEyebrow: `STRESSED · +${v.delta} °C WARMER MONTH`,
+      beforeSub: vi ? `${days} ngày · nền tháng thực tế` : `${days} calendar days · observed month baseline`,
+      afterEyebrow: vi ? `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C` : `STRESSED · +${v.delta} °C WARMER MONTH`,
       afterMain: `${intFmt.format(monthBase + added)} kWh`,
-      afterSub: `+${number.format(added)} kWh cooling load (${carbonShort})`,
+      afterSub: `+${number.format(added)} kWh (${carbonShort})`,
       deltaChip: `+${number.format(added)} kWh`,
       carbonChip: carbonShort,
       cues: { mode, amount: added, delta: v.delta }
@@ -534,20 +565,22 @@ function summarize() {
   const recycled = Math.max(0, 100 - v.keep - v.elsewhere);
   const keptOrReused = v.keep + v.elsewhere;
   return {
-    label: "Fixtures kept or reused",
+    label: vi ? "Bộ đèn giữ lại hoặc tái sử dụng" : "Fixtures kept or reused",
     amount: keptOrReused,
-    unit: "of 100",
-    result: `${keptOrReused} of 100 fixtures retained or reused (${recycled} sent for recycling)`,
+    unit: vi ? "/ 100 bộ" : "of 100",
+    result: vi
+      ? `${keptOrReused}/100 bộ đèn giữ lại hoặc tái sử dụng (${recycled} bộ chuyển tái chế)`
+      : `${keptOrReused} of 100 fixtures retained or reused (${recycled} sent for recycling)`,
     formula: `${v.keep} kept in service + ${v.elsewhere} reused elsewhere + ${recycled} sent for recycling = 100 original fixtures. No unverified embodied carbon assigned.`,
-    carbonShort: "Tracked as hardware ledger",
-    beforeEyebrow: "FULL REPLACEMENT · 0 RETAINED",
-    beforeMain: "100 new units",
-    beforeSub: "100 fixtures removed without reuse sorting",
-    afterEyebrow: "CIRCULAR LEDGER · BALANCED INVENTORY",
-    afterMain: `${keptOrReused} retained/reused`,
-    afterSub: `${v.keep} kept · ${v.elsewhere} reused · ${recycled} recycled`,
-    deltaChip: `${keptOrReused} / 100 units`,
-    carbonChip: "No LCA guesswork",
+    carbonShort: vi ? "Theo dõi kiểm kê thiết bị" : "Tracked as hardware ledger",
+    beforeEyebrow: vi ? "THAY MỚI TOÀN BỘ · 0 GIỮ LẠI" : "FULL REPLACEMENT · 0 RETAINED",
+    beforeMain: vi ? "100 bộ mới" : "100 new units",
+    beforeSub: vi ? "Tháo bỏ 100 bộ không phân loại tái sử dụng" : "100 fixtures removed without reuse sorting",
+    afterEyebrow: vi ? "KIỂM KÊ TUẦN HOÀN · CÂN BẰNG" : "CIRCULAR LEDGER · BALANCED INVENTORY",
+    afterMain: vi ? `${keptOrReused} giữ lại/tái dùng` : `${keptOrReused} retained/reused`,
+    afterSub: vi ? `${v.keep} giữ lại · ${v.elsewhere} tái dùng · ${recycled} tái chế` : `${v.keep} kept · ${v.elsewhere} reused · ${recycled} recycled`,
+    deltaChip: vi ? `${keptOrReused} / 100 bộ` : `${keptOrReused} / 100 units`,
+    carbonChip: vi ? "Không suy đoán LCA" : "No LCA guesswork",
     cues: { mode, amount: keptOrReused, keep: v.keep, elsewhere: v.elsewhere }
   };
 }
@@ -556,14 +589,15 @@ function syncShiftVisuals() {
   const viewport = $("#shift-viewport");
   if (viewport) viewport.style.setProperty("--split", `${shiftPct}%`);
   if ($("#shift-pct-readout")) {
-    $("#shift-pct-readout").textContent = `${shiftPct}% intervention reveal`;
+    $("#shift-pct-readout").textContent = isViLang() ? `So sánh ${shiftPct}%` : `${shiftPct}% intervention reveal`;
   }
   model?.setShift(shiftPct / 100);
 }
 
 function updateExperiment(animate = false) {
   summary = summarize();
-  const info = modeCopy[mode];
+  const info = activeModeCopy(mode);
+  const vi = isViLang();
 
   $("#exp-label").textContent = summary.label;
   $("#exp-unit").textContent = summary.unit;
@@ -587,7 +621,12 @@ function updateExperiment(animate = false) {
 
   const baseTotal = campus.load.reduce((a, b) => a + b, 0);
   $("#shift-m-base").textContent = `${intFmt.format(baseTotal)} kWh`;
-  $("#shift-m-delta-label").textContent = mode === "heat" ? "Cooling stress delta" : mode === "reuse" ? "Hardware retained" : "Modeled kWh delta";
+  $("#shift-m-delta-label").textContent =
+    mode === "heat"
+      ? vi ? "Tải làm mát tăng thêm" : "Cooling stress delta"
+      : mode === "reuse"
+        ? vi ? "Thiết bị giữ lại/tái dùng" : "Hardware retained"
+        : vi ? "Chênh lệch kWh (tiềm năng)" : "Modeled kWh delta (potential)";
   $("#shift-m-delta").textContent = summary.deltaChip;
   $("#shift-m-carbon").textContent = summary.carbonChip;
 
@@ -604,8 +643,13 @@ function updateExperiment(animate = false) {
   });
 
   // Sync Decision Note
+  const viBadgeMap = {
+    vku: "Tổng điện thực tế toàn trường",
+    jnu: "Dữ liệu thực tế (thiếu 4 tháng)",
+    kmutnb: "Kịch bản mô phỏng 3 tòa nhà"
+  };
   $("#note-heading").textContent = info.name;
-  $("#note-source").textContent = `${campus.title} · ${period(campus)} · ${notes[campus.id].badge}`;
+  $("#note-source").textContent = `${campus.title} · ${period(campus)} · ${vi ? viBadgeMap[campus.id] || notes[campus.id].badge : notes[campus.id].badge}`;
   $("#note-result").textContent = summary.result;
   $("#note-verify").textContent = info.verify;
 
@@ -630,7 +674,8 @@ function updateExperiment(animate = false) {
 }
 
 function renderExperiment() {
-  const info = modeCopy[mode];
+  const info = activeModeCopy(mode);
+  const vi = isViLang();
   $$("[data-mode]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
   );
@@ -646,8 +691,8 @@ function renderExperiment() {
     </div>
     <span id="exp-announcement" class="sr-only" role="status"></span>
     <div class="exp-bottom-actions">
-      <button id="exp-reset" type="button" class="exp-reset">Reset assumptions</button>
-      <a class="button button-dark button-sm" data-workspace-plan href="./workspace.html#plan?campus=${campus.id}">Open in #plan →</a>
+      <button id="exp-reset" type="button" class="exp-reset">${vi ? "Đặt lại giả định" : "Reset assumptions"}</button>
+      <a class="button button-dark button-sm" data-workspace-plan href="./workspace.html#plan?campus=${campus.id}">${vi ? "Mở trong #plan →" : "Open in #plan →"}</a>
     </div>
   `;
 
@@ -890,7 +935,10 @@ function installStoryAndMotion() {
   setHeroSlide(0);
 
   // Re-sync dynamic Evidence/Anomaly strings whenever VI/EN toggles
-  window.addEventListener("syn-lang-change", () => setCampus(campus.id));
+  window.addEventListener("syn-lang-change", () => {
+    setCampus(campus.id);
+    syncShiftVisuals();
+  });
 
   if (!globalThis.gsap || !globalThis.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
@@ -1072,7 +1120,7 @@ if (
 ) {
   const status = $("#campus-url-status");
   status.hidden = false;
-  status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load verified records.";
+  status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load reported records.";
   $("#campus-evidence").hidden = true;
   $("#campus-experiment").hidden = true;
   $("#model-campus").value = "";

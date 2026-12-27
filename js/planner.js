@@ -154,7 +154,7 @@ function openEvidenceDrawer() {
     </div>
 
     <div class="form-section">
-      <h3>2. Audited calculation formulas</h3>
+      <h3>2. Transparent calculation formulas</h3>
       <ul style="padding-left:18px;margin:6px 0;font-size:12.5px;color:var(--ink-secondary);line-height:1.55">
         <li><b>Lighting action:</b> <code>fixtures × (W_before − W_after) × hours ÷ 1,000</code> (active: ${escapeHtml(act.formula || "percent mode")}).</li>
         <li><b>Schedule action:</b> <code>power_kW × hours_avoided</code> (requires occupancy &amp; thermal comfort check).</li>
@@ -319,6 +319,66 @@ function showPlanner() {
   }
 }
 
+function renderMissingEfPrompt(d) {
+  const presets = d.efPresets || [];
+  const whyNote = d.isSynthetic
+    ? "Left unset by default so synthetic B001–B003 building loads are not automatically counted as official Thailand campus Scope-2 inventory until you confirm a grid factor."
+    : "Select an official national grid factor matching the country and billing reference year, or enter a documented manual factor.";
+  return `<div class="callout warn-box no-print" style="margin:8px 0 0">
+    <strong>Grid emission factor unset (Scope-2 purchased electricity):</strong>
+    <p style="margin:4px 0 6px;font-size:12px">${whyNote}</p>
+    <div class="controls">
+      ${presets
+        .map(
+          (p) =>
+            `<button type="button" title="${escapeHtml(whyNote + " Official source: " + p.source)}" onclick="applyEfPreset('${p.id}')">Apply ${escapeHtml(p.country)} ${p.year} (${p.value} ${escapeHtml(p.units)})</button>`
+        )
+        .join("")}
+      <a class="btn" href="#audit?view=detail">Enter manual EF</a>
+    </div>
+  </div>`;
+}
+
+function mvpBuildingScopeText(d) {
+  if (d.title === "KMUTNB") {
+    return "Covers all 3 MVP building categories (Simulated): B001 Academic (12,000 m²), B002 Laboratory (8,500 m²), and B003 Office (6,500 m²) — 27,000 m² total synthetic floor area; 39 OSM roof outlines are separate spatial references.";
+  }
+  if (d.title === "JNU") {
+    return "Shared site utility meter (Ara Lot 1, Jan–Aug 2026 across two campus addresses). Academic, Laboratory, and Office buildings are not sub-metered separately; 56 OSM roof outlines are spatial references only.";
+  }
+  return "Whole-campus utility meter covering VKU Academic, Laboratory, and Administrative Office buildings as one institutional monthly total (no per-building sub-meters; 12 OSM roof outlines are spatial references only).";
+}
+
+function renderMvpBuildingScope(d) {
+  return `<div class="callout" style="margin-top:10px">
+    <strong>MVP building category coverage (Academic · Laboratory · Office):</strong> ${escapeHtml(mvpBuildingScopeText(d))}
+  </div>`;
+}
+
+function renderForecastHorizonBridge(d, fc) {
+  const winMae =
+    !fc || fc.scoresSuppressed
+      ? null
+      : fc.baselineWon
+        ? fc.baselineMaeKwh
+        : fc.candidateMaeKwh;
+  const accuracySummary =
+    !fc || fc.scoresSuppressed
+      ? "Error scores suppressed on short series (naive repeat shown)."
+      : `Selected method: <b>${escapeHtml(fc.winnerLabel)}</b> · <b>${fmt(fc.selectedWapePct, 1)}% WAPE</b> (MAE <b>${fmt(winMae, 0)} kWh</b> across ${fc.sampleCount} held-out months)${fc.baselineWon ? " — simpler baseline kept because it achieved lower error" : ""}.`;
+  return `
+    <div class="callout forecast-bridge no-print" role="region" aria-label="Forecasting resolution and 24-hour ML benchmark bridge">
+      <strong>Forecast resolution &amp; ML benchmark alignment (Monthly vs. 24-hour Day-Ahead):</strong>
+      Campus records for ${escapeHtml(d.title)} are utility-period totals, so this workspace forecasts <b>1 month ahead (${fmt(fc.forecastKwh, 0)} kWh/month · ${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day for ${fc.nextMonthLabel})</b>. ${accuracySummary}
+      For <b>1-day-ahead (24-hour) machine-learning vs. baseline forecasting</b> on sub-hourly/hourly interval meters — where Gradient Boosting beats lag repeat on SeoulTech (15.84% vs. 18.53% WAPE) while a historical profile baseline beats Gradient Boosting on CU-BEMS (39.05% vs. 44.95% WAPE) — use the Reference Benchmark Lab:
+      <div class="controls" style="margin-top:8px">
+        <a class="btn" href="#forecasts">${I("chart-no-axes-combined")} View 24h ML vs. Baseline (#forecasts)</a>
+        <a class="btn" href="#import">${I("cloud-upload")} Test 24h forecast with your CSV (#import)</a>
+      </div>
+    </div>
+  `;
+}
+
 function renderWorkspaceStart(d, s, r, fit, fc) {
   const totalDays = _sum(d.days.slice(0, d.load.length)) || 1;
   const dailyAvg = r.base / totalDays;
@@ -338,7 +398,7 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
         <h2 id="ws-period-title">Metered &amp; Forecast Snapshot</h2>
         <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
         <p>${d.isSynthetic ? "Simulated electricity load" : "Observed electricity"} across <strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} (${fmt(dailyAvg, 0)} kWh/day avg · Peak: <strong>${months[fit.peak]}</strong> at ${fmt(fit.daily[fit.peak], 0)} kWh/day)</p>
-        <p class="ws-coverage">Next-month forecast (${fc.nextMonthLabel}): <strong>${fmt(fc.forecastKwh, 0)} kWh</strong> · ${fc.selectedWapePct == null ? "Naive baseline" : `${fmt(fc.selectedWapePct, 1)}% WAPE (${fc.sampleCount} test mo)`}</p>
+        <p class="ws-coverage">Next-month forecast (${fc.nextMonthLabel}): <strong>${fmt(fc.forecastKwh, 0)} kWh</strong> (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day) · ${fc.scoresSuppressed || fc.selectedWapePct == null ? "Naive baseline" : `<strong>${escapeHtml(fc.winnerLabel)}</strong> · ${fmt(fc.selectedWapePct, 1)}% WAPE · MAE ${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh (${fc.sampleCount} test mo)`}</p>
       </section>
       <section class="ws-card ws-next" aria-labelledby="ws-next">
         <p class="sp-label" style="margin-bottom:6px">Step 2 of 4 · Recommended Next Action</p>
@@ -347,6 +407,7 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
         <a class="btn solid" href="#audit?campus=${active}">Open Energy Audit ${I("arrow-right")}</a>
       </section>
     </div>
+    ${renderForecastHorizonBridge(d, fc)}
     <div class="lc-home-shortcuts">
       <a class="ws-card lc-shortcut-card" href="#plan?campus=${active}">
         <span class="sp-label">Step 3 · Interventions</span>
@@ -559,7 +620,7 @@ function homeUI(d, s, r, fit, fc) {
   return `
     <div class="overview-grid">
       <article class="panel">
-        <div class="line">
+        <div class="line" style="flex-wrap:wrap;gap:10px">
           <div>
             <h1>Electricity trajectory &amp; next-month forecast</h1>
             <small>${escapeHtml(d.boundaryNote)}</small>
@@ -586,6 +647,8 @@ function homeUI(d, s, r, fit, fc) {
               </div>`
             : `<div class="callout">${jumpText}</div>`
         }
+
+        ${renderForecastHorizonBridge(d, fc)}
 
         <details style="margin-top:8px">
           <summary>Inspect accessible monthly readings &amp; forecast table (kWh)</summary>
@@ -661,22 +724,7 @@ function homeUI(d, s, r, fit, fc) {
           </div>
         </div>
 
-        ${
-          !em.available
-            ? `<div class="callout warn-box" style="margin:0">
-                <strong>Grid emission factor missing:</strong>
-                <div class="controls" style="margin-top:6px">
-                  ${(d.efPresets || [])
-                    .map(
-                      (p) =>
-                        `<button type="button" onclick="applyEfPreset('${p.id}')">Apply ${p.country} ${p.year} (${p.value} ${p.units})</button>`
-                    )
-                    .join("")}
-                  <a class="btn" href="#audit">Enter manual EF</a>
-                </div>
-              </div>`
-            : ""
-        }
+        ${!em.available ? renderMissingEfPrompt(d) : ""}
 
         <dl class="meta-list">
           <div><dt>Assumption source</dt><dd>Editable ${d.title} facility baseline (${s.roofSource === "manual" ? "manual 500 m² PV area" : escapeHtml(s.roofSource)})</dd></div>
@@ -865,8 +913,9 @@ function auditUI(d, s, r, fit, fc) {
           <div><small>Highest daily-avg month</small><b>${months[fit.peak]} · ${fmt(fit.daily[fit.peak], 0)} kWh/d</b></div>
         </div>
         <div class="callout">
-          <strong>Monthly energy (kWh) vs. instantaneous peak demand (kW):</strong> ${months[fit.peak]} had the highest daily-average energy consumption (${fmt(d.load[fit.peak], 0)} kWh ÷ ${d.days[fit.peak]} days). True 15-minute peak kW demand requires interval meter logs (see Reference Lab).
+          <strong>Monthly energy (kWh) vs. instantaneous peak power (kW):</strong> ${months[fit.peak]} had the highest daily-average electrical energy consumption (${fmt(d.load[fit.peak], 0)} kWh ÷ ${d.days[fit.peak]} days). True 15-minute peak power (kW) requires interval meter logs (see Reference Lab).
         </div>
+        ${renderMvpBuildingScope(d)}
         ${renderEndUseSection(d, s)}
         <div class="line" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--edge-quiet)">
           <span>Import or edit session monthly bills (CSV, PDF, image OCR)</span>
@@ -921,6 +970,7 @@ function auditUI(d, s, r, fit, fc) {
               </details>
             `
         }
+        ${renderForecastHorizonBridge(d, fc)}
 
         <details class="form-section" style="margin-top:12px">
           <summary>Retrospective diagnostic · Leave-one-month-out temperature fit (non-forecast)</summary>
@@ -975,7 +1025,7 @@ function auditUI(d, s, r, fit, fc) {
                 <div><small>Avoided / Gap to ${s.goal}% goal</small><b>−${fmt(em.avoidedTonnes, 2)} t · ${em.gapToTargetTonnes > 0 ? `Gap ${fmt(em.gapToTargetTonnes, 2)} t` : "Target met"}</b></div>
               </div>
               <small>Factor provenance: <b>${escapeHtml(efMeta.provenance)}</b> — ${escapeHtml(efMeta.source || "")} ${efMeta.note ? `(${escapeHtml(efMeta.note)})` : ""}</small>`
-            : `<div class="callout warn-box"><strong>Emissions unavailable:</strong> No emission factor is set for ${d.title}. Select an official national factor above or supply a documented nonnegative manual factor (explicit 0 is preserved).</div>`
+            : renderMissingEfPrompt(d)
         }
       </article>
 
@@ -1410,8 +1460,8 @@ function planUI(d, s, r, fit, fc) {
               </div>
               `
               : `
-              ${slide("cut", "Assumed demand reduction", 60)}
-              <small>Explicit screening assumption applied across baseline demand.</small>
+              ${slide("cut", "Assumed demand reduction (what-if)", 60)}
+              <small>Potential what-if screening estimate (e.g., 5% or 10% demand reduction) — not verified actual savings until measures are implemented and sub-metered.</small>
               `
         }
 
@@ -1615,7 +1665,7 @@ function solarUI(d, s, r) {
           }</small>
         </div>
 
-        <div id="world" class="${isMap ? "geo" : "model"}" tabindex="0" ${isMap ? 'aria-describedby="roof-map-keys"' : ""} aria-label="${isMap ? "Satellite roof map and polygon editor" : "3D roof preview"}"></div>
+        <div id="world" class="${isMap ? "geo" : "model"}" tabindex="0" ${isMap ? 'aria-describedby="roof-map-keys"' : ""} aria-label="${isMap ? "Satellite roof map and polygon editor" : "3D roof preview"}"><div class="world-loading" aria-hidden="true"><span>${isMap ? "Loading satellite tiles &amp; 107 OSM roof outlines…" : "Preparing 3D roof preview…"}</span></div></div>
 
         ${
           isMap
@@ -1898,10 +1948,10 @@ function reportUI(d, s, r, fit, fc) {
       )}
 
       <div class="callout" style="margin-top:10px">
-        <strong>After-action Measurement &amp; Verification (M&amp;V) protocol:</strong>
-        1) Confirm meter-to-building boundary (${escapeHtml(d.boundaryNote)}).
+        <strong>MVP building scope &amp; Measurement/Verification (M&amp;V) protocol:</strong>
+        1) Building scope: ${escapeHtml(mvpBuildingScopeText(d))}
         2) Log 14 matched occupied teaching days on a pilot circuit before and after scheduling/lighting changes.
-        3) Record PV inverter generation and grid import registers separately. Modeled figures are planning estimates, not verified carbon credits.
+        3) Record PV inverter generation and grid import registers separately. Modeled figures represent potential Scope-2 savings, not verified actual savings or whole-campus carbon footprints.
       </div>
     </article>
 

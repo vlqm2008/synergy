@@ -267,16 +267,19 @@ function decisionAudit(d, s, r, fit, fc) {
       <h2>Peak month: ${peakMonth} ${d.year}</h2>
       <p><b class="tabular">${peakMonth}</b> recorded the highest daily demand at <b class="tabular">${fmt(fit.daily[fit.peak], 0)} kWh/day</b> (${fmt(d.load[fit.peak], 0)} kWh total).</p>
       <p>${escapeHtml(d.scope)}</p>
+      ${typeof renderMvpBuildingScope === "function" ? renderMvpBuildingScope(d) : ""}
+      ${typeof isMissingFactor === "function" && isMissingFactor(s.ef) && typeof renderMissingEfPrompt === "function" ? renderMissingEfPrompt(d) : ""}
       <div class="callout" style="margin:12px 0;font-size:0.84rem">
         <strong>Forecast backtest method:</strong> ${escapeHtml(fc.winnerLabel)}. ${
     fc.scoresSuppressed
       ? escapeHtml(fc.limitedReason)
-      : `Last-month repeat: ${fc.baselineWapePct == null ? "—" : fmt(fc.baselineWapePct, 1) + "% WAPE"} · Expanding daily mean: ${fc.candidateWapePct == null ? "—" : fmt(fc.candidateWapePct, 1) + "% WAPE"} · Calendar-adjusted benchmark: ${fc.calendarWapePct == null ? "—" : fmt(fc.calendarWapePct, 1) + "% WAPE"}.`
+      : `Selected MAE: ${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day projected for ${fc.nextMonthLabel}). Last-month repeat: ${fc.baselineWapePct == null ? "—" : fmt(fc.baselineWapePct, 1) + "% WAPE (" + fmt(fc.baselineMaeKwh, 0) + " kWh MAE)"} · Expanding daily mean: ${fc.candidateWapePct == null ? "—" : fmt(fc.candidateWapePct, 1) + "% WAPE (" + fmt(fc.candidateMaeKwh, 0) + " kWh MAE)"} · Calendar-adjusted benchmark: ${fc.calendarWapePct == null ? "—" : fmt(fc.calendarWapePct, 1) + "% WAPE"}.`
   }
       </div>
       <a class="btn solid" href="#plan" style="width:100%;justify-content:center">Compare saving actions ${I("arrow-right")}</a>
     </section>
   </div>
+  ${typeof renderForecastHorizonBridge === "function" ? renderForecastHorizonBridge(d, fc) : ""}
   ${decisionCampusTable()}
   <p class="dc-secondary"><a href="#audit?view=detail">Open advanced audit, EUI &amp; weather diagnostics →</a></p>`;
 }
@@ -291,7 +294,7 @@ function decisionPlan(d, s, r, fit, fc) {
   const options = [
     [
       "lighting",
-      "Replace higher-wattage lamps with lower-wattage LEDs on a verified runtime schedule.",
+      "Replace higher-wattage lamps with lower-wattage LEDs on a reported runtime schedule.",
       decisionField("count", "Fixture count", config.lighting.count, 1) +
         decisionField("before", "Existing watts / fixture (W)", config.lighting.before) +
         decisionField("after", "Retrofit watts / fixture (W)", config.lighting.after) +
@@ -299,7 +302,7 @@ function decisionPlan(d, s, r, fit, fc) {
     ],
     [
       "schedule",
-      "Curtail non-essential HVAC or equipment loads during verified unoccupied hours.",
+      "Curtail non-essential HVAC or equipment loads during reported unoccupied hours.",
       decisionField("kw", "Avoided load (kW)", config.schedule.kw) +
         decisionField("hours", "Hours avoided in period (h)", config.schedule.hours) +
         `<label class="dc-check"><input type="checkbox" name="confirmed" ${config.schedule.confirmed ? "checked" : ""}> Confirm occupancy &amp; thermal comfort before applying schedule action.</label>`
@@ -363,8 +366,10 @@ function decisionPlan(d, s, r, fit, fc) {
         <div><dt>Baseline (${period(d)})</dt><dd>${decisionEnergy(r.base)}</dd></div>
         <div><dt>Grid use after action</dt><dd id="live-aside-grid">—</dd></div>
         <div><dt>Share of baseline</dt><dd id="live-aside-pct">—</dd></div>
-        <div><dt>Audited formula</dt><dd><code id="live-aside-formula">—</code></dd></div>
+        <div><dt>Transparent formula</dt><dd><code id="live-aside-formula">—</code></dd></div>
       </dl>
+      ${typeof isMissingFactor === "function" && isMissingFactor(s.ef) && typeof renderMissingEfPrompt === "function" ? renderMissingEfPrompt(d) : ""}
+      <p style="font-size:0.78rem;color:var(--muted);margin:10px 0 0;line-height:1.45">Potential modeled savings (Scope-2 purchased electricity only) — actual savings require implementation and pre/post sub-metering.</p>
       <a class="btn solid" href="#report" style="width:100%;justify-content:center;margin-top:12px">Open A4 Decision Report ${I("arrow-right")}</a>
       <a class="btn" href="#solar" style="width:100%;justify-content:center;margin-top:8px">${I("sun")} Check 107 OSM roofs</a>
     </aside>
@@ -507,7 +512,7 @@ function decisionReport(d, s, r, fit, fc) {
     </div>
 
     <div class="dc-metrics tabular" style="margin-top:14px">
-      <div><span>Modeled electricity saved</span><strong>${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</strong></div>
+      <div><span>Potential electricity saved (modeled)</span><strong>${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</strong></div>
       <div><span>Remaining grid electricity</span><strong>${decisionEnergy(est.grid)}</strong></div>
       <div><span>Scope-2 emissions avoided</span><strong>${decisionCarbon(est)}</strong></div>
     </div>
@@ -515,9 +520,11 @@ function decisionReport(d, s, r, fit, fc) {
     <dl class="tabular">
       <dt>Baseline &amp; boundary</dt>
       <dd>${decisionEnergy(r.base)} over ${period(d)} · ${escapeHtml(d.scope)}</dd>
+      <dt>MVP building categories</dt>
+      <dd>${typeof mvpBuildingScopeText === "function" ? escapeHtml(mvpBuildingScopeText(d)) : escapeHtml(d.boundaryNote)}</dd>
       <dt>Forecast benchmark</dt>
       <dd>${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh (${fc.selectedWapePct == null ? "naive" : `${fmt(fc.selectedWapePct, 1)}% WAPE across ${fc.sampleCount} test months`})</dd>
-      <dt>Audited formula</dt>
+      <dt>Transparent formula</dt>
       <dd><code>${est.formula}</code></dd>
       <dt>Grid emission factor</dt>
       <dd>${escapeHtml(factor)}</dd>
@@ -536,7 +543,7 @@ function decisionReport(d, s, r, fit, fc) {
 
     <div class="lc-print-signoff">
       <span>Prepared via Synergy Living Campus (client-side deterministic engine · source records immutable).</span>
-      <span> Planning estimate — not a certified carbon offset.</span>
+      <span> Potential Scope-2 planning estimate — not verified actual savings or whole-building carbon footprint.</span>
     </div>
 
     <div class="controls dc-export no-print" style="margin-top:14px">

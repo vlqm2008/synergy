@@ -893,6 +893,7 @@ async function mountMap() {
     draftProvenance = s.roofSource || "Saved map outline";
   }
 
+  host.querySelector(".world-loading")?.remove();
   const map = (mapInstance = L.map(host, {
     scrollWheelZoom: false,
     maxZoom: 21,
@@ -954,6 +955,7 @@ async function mountScene() {
     s = state();
   await library("three.min.js");
   if (!host || !host.isConnected) return;
+  host.querySelector(".world-loading")?.remove();
   const T = THREE;
   let renderer;
   try {

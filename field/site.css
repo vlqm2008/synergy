@@ -2938,3 +2938,77 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile 390x844 hero breathing room so 01 / 03 carousel pill clears the bottom fold comfortably */
+@media (max-width: 600px) {
+  .hero {
+    padding-top: 68px;
+  }
+  .hero-inner {
+    min-height: 0;
+    padding-block: 16px 26px;
+  }
+  .hero h1 {
+    font-size: clamp(1.95rem, 7.8vw, 2.38rem);
+    line-height: 1.13;
+  }
+  .hero-lede {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0.85rem 0 1.05rem;
+  }
+  .hero-carousel-bar {
+    margin-top: 14px;
+    padding: 5px 9px;
+  }
+}
+
+/* ==================== MEET TEAM 06 SECTION ==================== */
+.field-team {
+  position: relative;
+  z-index: 7;
+  margin-top: -2.2rem;
+  padding-top: calc(2.2rem + clamp(52px, 6vw, 84px));
+  background: #f4fbf7;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 24px rgba(6, 53, 42, 0.08);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(216px, 1fr));
+  gap: 16px;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: #fdfdfd;
+  border: 1px solid #c7e6d8;
+  box-shadow: 0 8px 24px rgba(6, 53, 42, 0.06);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.team-card:hover {
+  transform: translateY(-3px);
+  border-color: #1ab385;
+  box-shadow: 0 12px 28px rgba(6, 53, 42, 0.11);
+}
+.team-card h3 {
+  margin: 2px 0 0;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: #0b241c;
+}
+.team-major {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #2f4d43;
+}
+@media (max-width: 540px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+}
