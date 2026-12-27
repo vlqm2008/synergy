@@ -11,7 +11,7 @@
   <h3 align="center">Synergy 2.0</h3>
 
   <p align="center">
-    Campus energy and carbon decision support, built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.
+    AI-powered energy monitoring and decision support for low-carbon campuses — built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.
     <br />
     <a href="#about-the-project"><strong>Explore the docs »</strong></a>
     <br />
@@ -50,7 +50,14 @@
 
 ![Synergy workspace: VKU energy overview](assets/workspace-preview.webp)
 
-Client-side energy monitoring, chronological forecasting, carbon disclosure, climate sensitivity, circular equipment planning, and geospatial roof validation for academic campuses in **Vietnam (VKU)**, **South Korea (JNU)**, and **Thailand (KMUTNB)** — built for the **Global Net-Zero AI Co-Lab & Hackathon 2026**.
+Client-side **AI-powered energy monitoring and decision support for low-carbon campuses** — providing chronological forecasting, Scope-2 carbon disclosure, climate sensitivity testing, circular equipment planning, 3D building twins, and geospatial roof validation for academic campuses in **Vietnam (VKU)**, **South Korea (JNU Ara)**, and **Thailand (KMUTNB)**, built for the **Global Net-Zero AI Co-Lab & Hackathon 2026**.
+
+### Key Interface & UX Highlights
+
+- **Auto-Sliding Hero Showcase:** Smooth automatic crossfade/zoom transitions cycling through real campus photography (VKU Da Nang, JNU Ara Jeju, KMUTNB Bangkok).
+- **Liquid Glass Dashboard & Floating Campus Rail:** Frosted-glass navigation pills and floating campus selector cards (`VKU · Da Nang`, `JNU Ara · Jeju`, `KMUTNB · Bangkok`) with seamless visual flow into the rounded Evidence section.
+- **Fluid Campus Switching:** Animated transitions when switching between the three campus datasets across the Evidence panel and 3D building stage.
+- **Multi-Color Monthly Energy Chart:** Distinct per-month bar colors in the monthly consumption chart for clearer visual comparison across the year.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
