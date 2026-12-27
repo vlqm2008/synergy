@@ -14,13 +14,13 @@
    - **KMUTNB (Bangkok):** `900,331 kWh` · *Simulated 3-building load* · `~19.3% WAPE (10 test mo)`
 3. Note **Guest · Local** in the header: zero login wall, 100% browser-local privacy, with planned Supabase + GitHub OAuth documented transparently.
 
-## [0:20 – 0:45] The 10-Second Living Campus 3D Choreography (`#story`)
+## [0:20 – 0:45] The Five-Step 3D Campus Story (`#story`)
 
-1. Scroll into **From building massing to traceable impact** (or click **▶ 10s Reel** on the 3D stage).
-2. Watch the four-beat sequence:
+1. Scroll into **From building massing to traceable impact** and drag the five-stop rail from Campus to Workspace.
+2. Point out each step:
    - **ARCHITECTURE:** VKU Administrative Building grounded in its campus plaza (*Approximate model*).
-   - **REVEAL ENERGY:** Floors separate vertically, illuminating CAD wireframes and pulsing GLSL energy risers (`3,801 kWh/day`, May peak `140,420 kWh`).
-   - **INTERVENTION:** Switch or scrub `40 W → 24 W` lighting retrofit; circuit shaders transition from warm baseline load to emerald efficiency.
+   - **REVEAL ENERGY:** Floors separate vertically, and window panes light up amber (`3,801 kWh/day`, May peak `140,420 kWh`).
+   - **INTERVENTION:** Switch or scrub `40 W → 24 W` lighting retrofit; window panes shift from warm baseline load to emerald efficiency.
    - **IMPACT:** Floors re-assemble cleanly with `3,200 kWh avoided · 2.109 t CO₂ avoided`.
 
 ## [0:45 – 1:15] Monthly Chart + Signature "Energy Shift" Handoff (`#evidence` → `#lab`)

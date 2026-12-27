@@ -15,6 +15,9 @@
       "hero.lede": "Decision support for university facility managers: review reported electricity use and peaks, check forecast accuracy, track <strong>Scope-2</strong> emissions with sourced national factors, and test <strong>potential what-if savings</strong> before investing.",
       "hero.ctaPrimary": "Open Workspace →",
       "hero.ctaSecondary": "Explore Evidence",
+      "hero.prev": "Previous campus video",
+      "hero.next": "Next campus video",
+      "hero.play": "Play background video",
       "steps.label": "How to start in 3 steps",
       "steps.1.title": "1. Read reported meter records",
       "steps.1.desc": "Inspect VKU 2024 totals, May peak (140,420 kWh), and forecast accuracy (WAPE).",
@@ -48,7 +51,20 @@
       "lab.baseLoad": "Baseline period load",
       "lab.carbonImpact": "Scope-2 carbon impact",
       "story.approx": "Approximate model · Campus-level meter boundary",
-      "model.rotate": "Rotate",
+      "model.rotate": "Auto-rotate",
+      "step.slider": "Story step",
+      "step.1": "Campus",
+      "step.2": "Energy",
+      "step.3": "Intervene",
+      "step.4": "Impact",
+      "step.5": "Workspace",
+      "orbit.slider": "Rotate the building 360 degrees",
+      "orbit.front": "Front",
+      "orbit.right": "Right",
+      "orbit.back": "Back",
+      "orbit.left": "Left",
+      "ch1.buildingLabel": "Building shown",
+      "ch1.dataLabel": "Electricity data",
       "model.floors": "Separate floors",
       "model.wire": "Wireframe",
       "ch1.num": "01 · Boundaries",
@@ -151,6 +167,9 @@
       "hero.lede": "Hỗ trợ ra quyết định cho cán bộ quản lý cơ sở đại học: theo dõi điện năng đã báo cáo và tháng cao điểm, kiểm tra độ chính xác dự báo, tính phát thải <strong>Scope 2</strong> có nguồn hệ số quốc gia, và thử nghiệm <strong>kịch bản tiết kiệm tiềm năng</strong> trước khi đầu tư.",
       "hero.ctaPrimary": "Mở Workspace →",
       "hero.ctaSecondary": "Xem dữ liệu thực",
+      "hero.prev": "Video campus trước",
+      "hero.next": "Video campus tiếp theo",
+      "hero.play": "Phát video nền",
       "steps.label": "Bắt đầu nhanh trong 3 bước",
       "steps.1.title": "1. Đọc số liệu công tơ đã báo cáo",
       "steps.1.desc": "Xem 12 tháng của VKU 2024, đỉnh tháng 5 (140,420 kWh) và sai số dự báo (WAPE).",
@@ -184,7 +203,20 @@
       "lab.baseLoad": "Tổng điện nền kỳ đo",
       "lab.carbonImpact": "Phát thải điện lưới (Scope 2)",
       "story.approx": "Mô hình 3D minh họa · Ranh giới công tơ cấp trường",
-      "model.rotate": "Xoay góc",
+      "model.rotate": "Tự xoay",
+      "step.slider": "Bước của câu chuyện",
+      "step.1": "Campus",
+      "step.2": "Năng lượng",
+      "step.3": "Can thiệp",
+      "step.4": "Tác động",
+      "step.5": "Workspace",
+      "orbit.slider": "Xoay tòa nhà 360 độ",
+      "orbit.front": "Trước",
+      "orbit.right": "Phải",
+      "orbit.back": "Sau",
+      "orbit.left": "Trái",
+      "ch1.buildingLabel": "Tòa nhà hiển thị",
+      "ch1.dataLabel": "Dữ liệu điện",
       "model.floors": "Tách tầng",
       "model.wire": "Khung dây",
       "ch1.num": "01 · Ranh giới đo",
@@ -299,6 +331,10 @@
     document.querySelectorAll("[data-i18n-html]").forEach((el) => {
       const key = el.dataset.i18nHtml;
       if (t[key] !== undefined) el.innerHTML = t[key];
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.dataset.i18nAria;
+      if (t[key] !== undefined) el.setAttribute("aria-label", t[key]);
     });
     document.querySelectorAll("[data-lang-toggle]").forEach((btn) => {
       btn.textContent = t["lang.label"];

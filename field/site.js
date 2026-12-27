@@ -166,22 +166,6 @@ function buildWorkspaceLinks() {
   // Workspace imports explicit scenario parameters on navigation only.
 }
 
-function selectHeroScene(key) {
-  const img = $("#hero-image");
-  const mobile = $(".hero-visual source");
-  const scene = getVisuals()?.[key];
-  if (!img || !scene) return;
-  if (mobile) mobile.srcset = scene.mobileAsset || scene.asset;
-  img.src = scene.asset;
-  img.alt = scene.alt;
-  $$("[data-hero-scene]").forEach((button) =>
-    button.setAttribute("aria-pressed", String(button.dataset.heroScene === key))
-  );
-  if (!reduced.matches && globalThis.gsap) {
-    gsap.fromTo(img, { opacity: 0.62 }, { opacity: 1, duration: 0.36, overwrite: "auto" });
-  }
-}
-
 function showCampusPhotos() {
   const visuals = getVisuals();
   const host = $("#field-places");
@@ -239,7 +223,6 @@ function setCampus(id) {
   const evidenceEl = $("#campus-evidence");
   evidenceEl.hidden = false;
   $("#campus-experiment").hidden = false;
-  if ($("#model-campus")) $("#model-campus").value = id;
   const modelStageEl = $("#model-stage");
   if (modelStageEl) modelStageEl.dataset.modelCampus = id;
 
@@ -250,21 +233,6 @@ function setCampus(id) {
       void el.offsetWidth;
       el.classList.add("is-campus-switching");
     });
-  }
-
-  // Update 3D model profile & reference attribution
-  const profile = modelProfiles[id];
-  if (profile) {
-    $("#model-name").textContent = profile.name;
-    if ($("#model-reference")) $("#model-reference").textContent = `${profile.detail} Scenario layers use campus-level data.`;
-    $("#model-sources")?.replaceChildren(
-      ...profile.sources.map(([label, url]) => {
-        const link = document.createElement("a");
-        link.href = url;
-        link.textContent = label;
-        return link;
-      })
-    );
   }
 
   const poster = $(".model-poster");
@@ -382,7 +350,11 @@ function setCampus(id) {
       : `<strong>Forecast scope:</strong> Campus datasets are monthly totals (next-month kWh &amp; daily avg kWh/day). Day-ahead (24h) ML vs. baseline forecasting is demonstrated on hourly reference meters in <a href="./workspace.html#forecasts">Workspace #forecasts</a>.`;
   }
 
-  // Story Chapter 2 & HUD badges
+  // Story chapters 1-2 & HUD badges
+  const buildingName = isVi ? modelProfiles[id].nameVi : modelProfiles[id].name;
+  $("#model-name").textContent = buildingName;
+  $("#ch1-building").textContent = buildingName;
+  $("#ch1-data").textContent = isVi && vn ? vn.shortBadge : metadata.shortBadge;
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
   if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge} · ~${metadata.wapeText}`;
@@ -798,86 +770,155 @@ function exportEvidenceCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-const beatLabels = [
-  "01 · ARCHITECTURE",
-  "02 · REVEAL ENERGY",
-  "03 · INTERVENTION",
-  "04 · IMPACT",
-  "05 · WORKSPACE"
-];
+let storyStep = 0;
 
-const beatKeys = ["architecture", "energy", "intervention", "impact", "impact"];
-
-function updateReelHud(progress, beatKey) {
-  const fill = $("#reel-progress-fill");
-  if (fill) fill.style.width = `${Math.max(8, Math.round(progress * 100))}%`;
-  $$("[data-reel-beat]").forEach((el) => {
-    el.classList.toggle("is-beat", el.dataset.reelBeat === beatKey);
+function showStep(index) {
+  storyStep = index;
+  $$(".story-chapter").forEach((el, i) => el.classList.toggle("is-active", i === index));
+  $$("[data-chapter-link]").forEach((link, i) => {
+    link.classList.toggle("is-passed", i < index);
+    if (i === index) link.setAttribute("aria-current", "step");
+    else link.removeAttribute("aria-current");
   });
+  const slider = $("#step-slider");
+  slider.setAttribute("aria-valuetext", `${index + 1} / 5 · ${$(`[data-chapter-link="${index}"]`).textContent.trim()}`);
+  $("#model-stage").dataset.step = String(index);
+  model?.setStep(index);
 }
 
-function activateChapterUI(index) {
-  $$(".story-chapter").forEach((el, idx) => el.classList.toggle("is-active", idx === index));
-  $$("[data-chapter-link]").forEach((a, idx) => {
-    if (idx === index) a.setAttribute("aria-current", "step");
-    else a.removeAttribute("aria-current");
+/** Five round stops on one rail: click a stop, drag the thumb, or use the arrow keys. */
+function installStepRail() {
+  const rail = $("#step-rail");
+  const slider = $("#step-slider");
+  const last = Number(slider.max);
+  let glide = null;
+
+  const place = (value) => {
+    slider.value = String(value);
+    rail.style.setProperty("--step", String(value / last));
+  };
+  const goTo = (index) => {
+    const target = Math.max(0, Math.min(last, index));
+    glide?.kill();
+    glide = null;
+    if (target !== storyStep) showStep(target);
+    if (!globalThis.gsap || reduced.matches) {
+      place(target);
+      return;
+    }
+    const state = { value: Number(slider.value) };
+    glide = gsap.to(state, { value: target, duration: 0.35, ease: "power3.out", onUpdate: () => place(state.value) });
+  };
+
+  slider.addEventListener("input", () => {
+    glide?.kill();
+    rail.style.setProperty("--step", String(Number(slider.value) / last));
+    const nearest = Math.round(Number(slider.value));
+    if (nearest !== storyStep) showStep(nearest);
   });
-  if ($("#story-beat-pill")) {
-    $("#story-beat-pill").textContent = beatLabels[index] || beatLabels[0];
-  }
-  if (!model?.isReelActive?.()) {
-    updateReelHud((index + 0.5) / beatLabels.length, beatKeys[index] || "architecture");
-  }
+  slider.addEventListener("change", () => goTo(Math.round(Number(slider.value))));
+  slider.addEventListener("keydown", (event) => {
+    const target = {
+      ArrowRight: storyStep + 1, ArrowUp: storyStep + 1, PageUp: storyStep + 1,
+      ArrowLeft: storyStep - 1, ArrowDown: storyStep - 1, PageDown: storyStep - 1,
+      Home: 0, End: last
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    goTo(target);
+  });
+  $$("[data-chapter-link]").forEach((link, index) =>
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      history.replaceState(null, "", link.hash);
+      goTo(index);
+    })
+  );
+
+  $(".story-chapters").classList.add("is-stepped");
+  const linked = /^#chapter-([1-5])$/.exec(location.hash);
+  const initial = linked ? Number(linked[1]) - 1 : 0;
+  place(initial);
+  showStep(initial);
+  // The browser jumps to the chapter card on load, which on phones sits below the 3D stage.
+  if (linked) window.addEventListener("load", () => requestAnimationFrame(() => rail.scrollIntoView({ behavior: "instant" })), { once: true });
+}
+
+const HERO_CLIP_MS = 4500; // each clip runs 5.5 s, so it is still moving while the next one fades in
+
+const HERO_PLAY_KEY = "syn-hero-play";
+
+/**
+ * Hero background: one 3D campus clip after another, with previous/next arrows.
+ * Starts paused when the system asks for reduced motion; the visitor's own play/pause choice wins and is remembered.
+ */
+function installHeroClips() {
+  const clips = $$(".hero-clip");
+  const playButton = $("#hero-play");
+  const suffix = matchMedia("(max-width: 760px)").matches ? "-mobile" : "";
+  let current = 0;
+  let timer = 0;
+  let onScreen = true;
+  let choice = null;
+  try { choice = localStorage.getItem(HERO_PLAY_KEY); } catch { /* storage blocked: follow the system setting */ }
+  const isPlaying = () => (choice ? choice === "on" : !reduced.matches);
+
+  const prepare = (clip) => {
+    if (clip.src) return;
+    clip.poster = `./field/assets/hero/${clip.dataset.clip}.webp`;
+    if (!isPlaying()) return; // the still frame is enough, so save the download
+    clip.preload = "auto";
+    clip.src = `./field/assets/hero/${clip.dataset.clip}${suffix}.mp4`;
+  };
+
+  const run = () => {
+    clearTimeout(timer);
+    const clip = clips[current];
+    playButton.setAttribute("aria-pressed", String(isPlaying()));
+    if (!isPlaying() || !onScreen || document.hidden) {
+      clips.forEach((el) => el.pause());
+      return;
+    }
+    prepare(clip);
+    // Autoplay can be refused (for example in low power mode); the poster then stays as the background.
+    clip.play().catch(() => {});
+    prepare(clips[(current + 1) % clips.length]);
+    timer = setTimeout(() => show(current + 1), HERO_CLIP_MS);
+  };
+
+  const show = (index) => {
+    current = (index + clips.length) % clips.length;
+    const clip = clips[current];
+    prepare(clip);
+    if (clip.readyState > 0) clip.currentTime = 0;
+    clips.forEach((el) => el.classList.toggle("is-active", el === clip));
+    run();
+  };
+
+  clips.forEach((clip) =>
+    clip.addEventListener("transitionend", () => {
+      if (!clip.classList.contains("is-active")) clip.pause();
+    })
+  );
+  $("#hero-prev").addEventListener("click", () => show(current - 1));
+  $("#hero-next").addEventListener("click", () => show(current + 1));
+  document.addEventListener("visibilitychange", run);
+  reduced.addEventListener("change", run);
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    run();
+  }).observe($(".hero"));
+  playButton.addEventListener("click", () => {
+    choice = isPlaying() ? "off" : "on";
+    try { localStorage.setItem(HERO_PLAY_KEY, choice); } catch { /* storage blocked: the choice lasts for this visit */ }
+    run();
+  });
 }
 
 function installStoryAndMotion() {
-  const chapters = $$(".story-chapter");
-  let lockedChapter = -1;
-  let lockTimer = 0;
-  let activeChapter = 0;
-
-  function applyChapter(idx, syncModel = true) {
-    const clamped = Math.max(0, Math.min(chapters.length - 1, idx));
-    activeChapter = clamped;
-    activateChapterUI(clamped);
-    if (syncModel) {
-      model?.setStoryProgress(clamped / Math.max(1, chapters.length - 1));
-    }
-  }
-
-  // Click chapter dot -> lock exact chapter & scroll target cleanly without jumping to the next chapter
-  $$("[data-chapter-link]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const idx = Number(link.dataset.chapterLink);
-      if (Number.isNaN(idx) || !chapters[idx]) return;
-      e.preventDefault();
-      lockedChapter = idx;
-      clearTimeout(lockTimer);
-      lockTimer = setTimeout(() => { lockedChapter = -1; }, 850);
-      applyChapter(idx, true);
-      history.replaceState(null, "", `#chapter-${idx + 1}`);
-      chapters[idx].scrollIntoView({
-        behavior: reduced.matches ? "auto" : "smooth",
-        block: "start"
-      });
-    });
-  });
-
-  // Single source of truth for scroll -> active chapter (aligned with scroll-padding-top: 90px)
+  installStepRail();
+  installHeroClips();
   let scrollRaf = 0;
-  function syncChapterFromViewport() {
-    scrollRaf = 0;
-    if (lockedChapter >= 0 || !chapters.length) return;
-    const anchorY = 145;
-    let bestIdx = 0;
-    for (let i = 0; i < chapters.length; i++) {
-      const rect = chapters[i].getBoundingClientRect();
-      if (rect.top <= anchorY) bestIdx = i;
-    }
-    if (bestIdx !== activeChapter) {
-      applyChapter(bestIdx, true);
-    }
-  }
 
   // Active floating nav section highlight on scroll
   const navSections = ["evidence", "lab", "story", "projects"]
@@ -902,7 +943,7 @@ function installStoryAndMotion() {
     () => {
       if (!scrollRaf) {
         scrollRaf = requestAnimationFrame(() => {
-          syncChapterFromViewport();
+          scrollRaf = 0;
           syncActiveNav();
         });
       }
@@ -910,33 +951,11 @@ function installStoryAndMotion() {
     { passive: true }
   );
 
-  // Hero Auto-Slider (real verified campus photos: VKU, JNU Ara, KMUTNB)
-  const heroSlides = [
-    { id: "vku", src: "./field/assets/vku-facade.webp", mobile: "./field/assets/vku-facade-mobile.webp", label: "01 / 03 · VKU · Da Nang", alt: "Blue-glass VKU entrance with the university logo and multilingual name signage." },
-    { id: "jnu", src: "./field/assets/jnu-ara-photo.webp", mobile: "./field/assets/jnu-ara-hero-mobile.webp", label: "02 / 03 · JNU Ara · Jeju", alt: "Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." },
-    { id: "kmutnb", src: "./field/assets/kmutnb-river-photo.webp", mobile: "./field/assets/kmutnb-river-photo.webp", label: "03 / 03 · KMUTNB · Bangkok", alt: "KMUTNB university buildings on the bank of the Chao Phraya River in Bangkok, viewed from across the water." }
-  ];
-  let slideIdx = 0;
-  function setHeroSlide(idx) {
-    slideIdx = (idx + heroSlides.length) % heroSlides.length;
-    const s = heroSlides[slideIdx];
-    const img = $("#hero-image");
-    const source = img?.parentElement?.querySelector("source");
-    if (!img) return;
-    img.classList.add("is-sliding");
-    setTimeout(() => {
-      if (source) source.srcset = s.mobile;
-      img.src = s.src;
-      img.alt = s.alt;
-      img.classList.remove("is-sliding");
-    }, 280);
-  }
-  setInterval(() => setHeroSlide(slideIdx + 1), 4500);
-
   // Re-sync dynamic Evidence/Anomaly strings whenever VI/EN toggles
   window.addEventListener("syn-lang-change", () => {
     setCampus(campus.id);
     syncShiftVisuals();
+    showStep(storyStep);
   });
 
   if (!globalThis.gsap || !globalThis.ScrollTrigger) return;
@@ -970,7 +989,7 @@ function installStoryAndMotion() {
     });
 
     if (matchMedia("(min-width: 821px)").matches) {
-      gsap.to("#hero-image", {
+      gsap.to("#hero-clips", {
         yPercent: 9,
         scale: 1.03,
         ease: "none",
@@ -982,21 +1001,49 @@ function installStoryAndMotion() {
 
 async function loadModel() {
   if (model) return;
+  const turn = $("#model-turn");
+  const floors = $("#model-floors");
+  const wire = $("#model-wire");
+  const orbit = $("#orbit-slider");
   try {
-    const { createModel } = await import("./campus-model.js?v=7");
+    const { createModel } = await import("./campus-model.js?v=8");
     model = createModel($("#model-stage"), {
-      spin: $("#model-turn"),
-      floors: $("#model-floors"),
-      wire: $("#model-wire"),
-      motion: reduced
+      motion: reduced,
+      onAngle(degrees) {
+        const value = Math.round(degrees) % 360;
+        // 0 and 360 are the same view: leave the thumb at whichever end the user dragged it to.
+        if (value !== Number(orbit.value) % 360) orbit.value = String(value);
+        orbit.style.setProperty("--turn", String(Number(orbit.value) / 360));
+        $("#orbit-value").textContent = `${value}°`;
+      },
+      onAutoRotate: (on) => turn.setAttribute("aria-pressed", String(on)),
+      onSpread: (on) => floors.setAttribute("aria-pressed", String(on))
     });
-    if (model && !$("#campus-experiment").hidden) {
+    if (!model) return;
+    if (!$("#campus-experiment").hidden) {
       model.setCampus(campus.id);
       model.update({ ...summary.cues, shift: shiftPct / 100 });
     }
-  } catch {
-    $("#model-stage")?.removeAttribute("data-ready");
+    model.setStep(storyStep);
+  } catch (error) {
+    console.error("3D campus model failed to load", error);
+    $("#model-stage").removeAttribute("data-ready");
+    return;
   }
+
+  const isPressed = (button) => button.getAttribute("aria-pressed") === "true";
+  orbit.addEventListener("input", () => model.setAngle(Number(orbit.value)));
+  $$("[data-angle]").forEach((mark) =>
+    mark.addEventListener("click", () => model.setAngle(Number(mark.dataset.angle), true))
+  );
+  turn.addEventListener("click", () => model.setAutoRotate(!isPressed(turn)));
+  floors.addEventListener("click", () => model.setSpread(!isPressed(floors)));
+  wire.addEventListener("click", () => {
+    wire.setAttribute("aria-pressed", String(!isPressed(wire)));
+    model.setWireframe(isPressed(wire));
+  });
+  $("#orbit").hidden = false;
+  $(".model-controls").hidden = false;
 }
 
 // Wire up interactions
@@ -1012,53 +1059,12 @@ $$("[data-mode]").forEach((button) =>
     renderExperiment();
   })
 );
-$("#model-campus")?.addEventListener("change", (event) => setCampus(event.currentTarget.value));
 
 // Before / After Energy Shift Slider
 const shiftSlider = $("#shift-slider");
 shiftSlider?.addEventListener("input", () => {
   shiftPct = Number(shiftSlider.value);
   syncShiftVisuals();
-});
-
-// 10-Second WOW Choreography Reel Button
-const reelBtn = $("#play-reel");
-reelBtn?.addEventListener("click", async () => {
-  await loadModel();
-  if (!model) return;
-  if (reelBtn.getAttribute("aria-pressed") === "true") {
-    model.stopReel();
-    reelBtn.setAttribute("aria-pressed", "false");
-    reelBtn.textContent = "▶ 10s Reel";
-    return;
-  }
-  reelBtn.setAttribute("aria-pressed", "true");
-  reelBtn.textContent = "■ Stop Reel";
-  const stageMap = {
-    architecture: [0, "01 · ARCHITECTURE"],
-    energy: [1, "02 · REVEAL ENERGY"],
-    intervention: [2, "03 · INTERVENTION"],
-    impact: [3, "04 · IMPACT"]
-  };
-  model.playReel(
-    (beatName, ratio) => {
-      const [idx, label] = stageMap[beatName] || [0, "01 · ARCHITECTURE"];
-      activateChapterUI(idx);
-      if ($("#story-beat-pill")) $("#story-beat-pill").textContent = label;
-      if (shiftSlider) {
-        shiftPct = Math.round(18 + ratio * 82);
-        shiftSlider.value = String(shiftPct);
-        syncShiftVisuals();
-      }
-    },
-    () => {
-      reelBtn.setAttribute("aria-pressed", "false");
-      reelBtn.textContent = "▶ 10s Reel";
-    },
-    (progress, beatName) => {
-      updateReelHud(progress, beatName);
-    }
-  );
 });
 
 $("#download")?.addEventListener("click", downloadDecision);
@@ -1093,10 +1099,6 @@ authDialog?.addEventListener("click", (e) => {
 });
 
 showCampusPhotos();
-$$("[data-hero-scene]").forEach((button) =>
-  button.addEventListener("click", () => selectHeroScene(button.dataset.heroScene))
-);
-
 const menu = $(".field-menu");
 menu?.querySelectorAll("a").forEach((link) =>
   link.addEventListener("click", () => {
@@ -1122,7 +1124,6 @@ if (
   status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load reported records.";
   $("#campus-evidence").hidden = true;
   $("#campus-experiment").hidden = true;
-  $("#model-campus").value = "";
   $$("[data-campus]").forEach((button) => button.setAttribute("aria-pressed", "false"));
   $$("[data-workspace]").forEach((link) => {
     link.href = "./workspace.html#choose";

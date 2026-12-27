@@ -1,30 +1,39 @@
-// Original schematic geometry derived from the linked university references.
+// Stage set-up for the three campus buildings drawn in campus-buildings.js.
+// cuts: heights where the storeys separate. site/footprint: [x0, x1, z0, z1] of the base and of the building,
+// which the camera keeps in frame up to the height `top`.
+// plates: floor outlines [x0, x1, z0, z1] lit up between separated storeys. crates: [x, z] of the reuse piles.
 export const modelProfiles = {
   vku: {
     name: "VKU Administrative Building",
-    detail: "Three visible levels, blue and white frontage and a glazed entrance. Dimensions are approximate.",
-    sources: [["VKU · captioned building photograph", "https://vku.udn.vn/ko/gioi-thieu-korea/"]],
-    floors: 3, wall: 0xd1e4ed, trim: 0x2f628b, roof: 0x70899c,
-    wings: [[0,0,7.35,3.55]], accent: "entry"
+    nameVi: "Tòa nhà hành chính VKU",
+    cuts: [2.4, 5.06],
+    gap: 1.7,
+    site: [-16.3, 16.3, -12.3, 13.3],
+    footprint: [-12.2, 12.2, -8.5, 1.6],
+    top: 10.4,
+    plates: [[-12, 12.17, -8.4, 0.6]],
+    crates: [-1.5, 8.2]
   },
   jnu: {
-    name: "JNU Ara · Industry–University Cooperation Building (101)",
-    detail: "Four above-ground levels and two glazed wings, based on JNU’s architectural rendering. The basement is omitted. As-built façade and dimensions are unverified.",
-    sources: [
-      ["JNU · rendering and floor count (pp. 64–65)", "https://jejunu.ac.kr/schoolinfo/help/sdg.htm?act=download&category=257&no=1&seq=220370#page=33"],
-      ["JNU · Ara map and office directory", "https://ibsi.jejunu.ac.kr/files/ibsi/menu/202509/f9c09da65d381ec11f4023e926500197.pdf#page=130"]
-    ],
-    floors: 4, wall: 0x748c9b, trim: 0xc2d0d3, roof: 0x90a3a8,
-    wings: [[-2.27,0,2.45,4.35],[2.18,-.62,2.16,3.16],[0,-1.47,2.4,1.46,2]], accent: "glass"
+    name: "JNU Main Administration Building (Bon-gwan)",
+    nameVi: "Tòa nhà hành chính JNU (Bon-gwan)",
+    cuts: [2, 3.65],
+    gap: 1.7,
+    site: [-24.8, 23.8, -11.3, 13.3],
+    footprint: [-22, 21.7, -7.3, 1.3],
+    top: 8.2,
+    plates: [[-22, 10.5, -7, 0], [11.8, 21.6, -7, 0]],
+    crates: [-1.4, 9.4]
   },
   kmutnb: {
-    name: "KMUTNB Bangkok · Office of the President (Building 22)",
-    detail: "Multipurpose Building with white bands, dark glazing and a clock bay. Six layers reflect listed office floors. Exact dimensions are unverified.",
-    sources: [
-      ["KMUTNB · campus map photograph", "https://www.green.kmutnb.ac.th/kmutnb-map/site/view?id=48"],
-      ["KMUTNB · Office of the President directory", "https://op.kmutnb.ac.th/contact.php"]
-    ],
-    floors: 6, wall: 0xb7c6c4, trim: 0xe3e4d9, roof: 0x858f87,
-    wings: [[-.42,0,5.95,2.95],[2.95,.28,1.55,3.1]], accent: "clock"
+    name: "KMUTNB Building, Rayong Campus",
+    nameVi: "Tòa nhà KMUTNB, cơ sở Rayong",
+    cuts: [3.85, 5.92, 7.54, 9.16, 10.78, 12.4, 14.02],
+    gap: 0.75,
+    site: [-13.3, 16.3, -20.3, 11.3],
+    footprint: [-7, 8, -17.4, 0.5],
+    top: 18,
+    plates: [[-6.6, 6.6, -11.6, 0]],
+    crates: [4.2, 6.2]
   }
 };
