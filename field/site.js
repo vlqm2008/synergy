@@ -252,14 +252,26 @@ function updateMonthReadout(index, isForecast = false) {
 function setCampus(id) {
   const match = campusRecords.find((record) => record.id === id);
   if (!match) return;
+  const isSwitch = campus && campus.id !== id;
   campus = match;
   const metadata = notes[campus.id];
 
   $("#campus-url-status").hidden = true;
-  $("#campus-evidence").hidden = false;
+  const evidenceEl = $("#campus-evidence");
+  evidenceEl.hidden = false;
   $("#campus-experiment").hidden = false;
   if ($("#model-campus")) $("#model-campus").value = id;
-  if ($("#model-stage")) $("#model-stage").dataset.modelCampus = id;
+  const modelStageEl = $("#model-stage");
+  if (modelStageEl) modelStageEl.dataset.modelCampus = id;
+
+  if (isSwitch) {
+    [evidenceEl, modelStageEl].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("is-campus-switching");
+      void el.offsetWidth;
+      el.classList.add("is-campus-switching");
+    });
+  }
 
   // Update 3D model profile & reference attribution
   const profile = modelProfiles[id];
@@ -913,7 +925,7 @@ function installStoryAndMotion() {
     { passive: true }
   );
 
-  // Hero Carousel (real verified campus photos: VKU, JNU Ara, KMUTNB)
+  // Hero Auto-Slider (real verified campus photos: VKU, JNU Ara, KMUTNB)
   const heroSlides = [
     { id: "vku", src: "./field/assets/vku-facade.webp", mobile: "./field/assets/vku-facade-mobile.webp", label: "01 / 03 · VKU · Da Nang", alt: "Blue-glass VKU entrance with the university logo and multilingual name signage." },
     { id: "jnu", src: "./field/assets/jnu-ara-photo.webp", mobile: "./field/assets/jnu-ara-hero-mobile.webp", label: "02 / 03 · JNU Ara · Jeju", alt: "Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." },
@@ -925,20 +937,16 @@ function installStoryAndMotion() {
     const s = heroSlides[slideIdx];
     const img = $("#hero-image");
     const source = img?.parentElement?.querySelector("source");
-    if (source) source.srcset = s.mobile;
-    if (img) {
+    if (!img) return;
+    img.classList.add("is-sliding");
+    setTimeout(() => {
+      if (source) source.srcset = s.mobile;
       img.src = s.src;
       img.alt = s.alt;
-    }
-    if ($("#hero-slide-meta")) $("#hero-slide-meta").textContent = s.label;
-    $$("[data-hero-slide]").forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === slideIdx)));
+      img.classList.remove("is-sliding");
+    }, 280);
   }
-  $("#hero-prev")?.addEventListener("click", () => setHeroSlide(slideIdx - 1));
-  $("#hero-next")?.addEventListener("click", () => setHeroSlide(slideIdx + 1));
-  $$("[data-hero-slide]").forEach((dot) =>
-    dot.addEventListener("click", () => setHeroSlide(Number(dot.dataset.heroSlide) || 0))
-  );
-  setHeroSlide(0);
+  setInterval(() => setHeroSlide(slideIdx + 1), 4500);
 
   // Re-sync dynamic Evidence/Anomaly strings whenever VI/EN toggles
   window.addEventListener("syn-lang-change", () => {
