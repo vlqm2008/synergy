@@ -48,7 +48,9 @@
       <a href="#data--evaluation">Data &amp; Evaluation</a>
       <ul>
         <li><a href="#data-sources">Data Sources</a></li>
+        <li><a href="#emission-factors">Emission Factors</a></li>
         <li><a href="#forecast-backtest">Forecast Backtest</a></li>
+        <li><a href="#hourly-benchmarks">Hourly Benchmarks</a></li>
       </ul>
     </li>
     <li><a href="#authentication">Authentication</a></li>
@@ -66,7 +68,7 @@
 
 ![Synergy workspace: VKU energy overview](assets/workspace-preview.webp)
 
-**Synergy** helps university facility managers read their electricity data, test savings ideas, and print a decision report. It runs in the browser and covers three campuses: **VKU** (Da Nang, Vietnam), **JNU Ara** (Jeju, South Korea), and **KMUTNB** (Bangkok, Thailand).
+**Synergy** helps university facility managers read their electricity data, test savings ideas, and print a decision report. It runs in the browser and focuses on **VKU** (Da Nang, Vietnam), with **JNU Ara** (Jeju, South Korea) and **KMUTNB** (Bangkok, Thailand) as regional benchmarks.
 
 ### Key Features
 
@@ -77,8 +79,10 @@
 | Scenario planner | Lighting retrofit, equipment reuse, HVAC/schedule curtailment, and a solar budget solver |
 | Decision report | One-page summary to print or save as PDF, CSV ledger export, and a later-bill comparison |
 | Solar map | OpenStreetMap roof outlines, in-browser roof detection, and outline comparison (IoU, area, centroid offset) |
+| Bring your own data | Monthly bills from CSV, PDF, or image (OCR), and hourly meter CSV with a local next-day forecast. Files stay in the browser |
 | Energy advisor | Offline calculation tools, with optional Gemini explanations using your own API key |
 | Landing page | Campus video hero, monthly evidence charts, before/after lab, and a five-step 3D building story |
+| Reference Lab | Hourly benchmarks from separate public datasets, never mixed with campus totals |
 
 > **Note:** KMUTNB electricity data is **simulated**. The 3D buildings are approximations estimated from photographs, and roof outlines are for screening only, not surveyed measurements.
 
@@ -111,6 +115,7 @@
 │   ├── planner.js          # overview, audit, planner, and report views
 │   ├── roof.js, vision.js  # roof map and roof detection
 │   ├── bills.js            # local bill reading (PDF.js + Tesseract.js)
+│   ├── meter.js            # hourly meter import and next-day forecast
 │   ├── agent.js            # deterministic and Gemini advisor
 │   └── i18n.js             # Vietnamese / English interface
 ├── css/                    # workspace and sign-in styles
@@ -158,15 +163,17 @@ Open the [live demo](https://vlqm2008.github.io/synergy/), choose a campus, then
 | 3 | [Scenario planner](https://vlqm2008.github.io/synergy/workspace.html#plan) | Set your assumptions and compare keep/repair, partial retrofit, and full replacement |
 | 4 | [Decision report](https://vlqm2008.github.io/synergy/workspace.html#report) | Print or save the summary, export the CSV ledger, and add a later bill to compare |
 
-Two extra tools support the main flow:
+Three extra tools support the main flow:
 
 * **[Solar map](https://vlqm2008.github.io/synergy/workspace.html#solar):** search 107 named campus buildings, detect or trace a roof, and compare it with the reference outline.
+* **[Meter CSV import](https://vlqm2008.github.io/synergy/workspace.html#import):** load at least 35 full days from one meter (15, 30, or 60-minute readings) and test a next-day forecast locally.
 * **[Energy advisor](https://vlqm2008.github.io/synergy/workspace.html#agent):** ask questions offline, or opt in to Gemini with your own key. The outgoing payload is shown before it is sent and contains no raw bills, roof polygons, or private documents.
 
 ### How savings are calculated
 
 * **Lighting:** `fixtures × ΔW × hours ÷ 1,000`
 * **HVAC / schedule:** `kW × hours avoided`
+* **Example:** replacing 100 fixtures of 40 W with 24 W for 2,000 hours saves an estimated 3,200 kWh, or 2.109 t CO₂ with the Vietnam 2023 factor. Measure a pilot circuit before scaling up.
 * **Equipment balance:** `retained + reused + recycled + disposed + unknown = original`
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
@@ -177,15 +184,29 @@ Two extra tools support the main flow:
 
 | Dataset | Coverage | Status |
 |---|---|---|
-| VKU, Da Nang | 12 monthly totals, 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)), paired with ERA5 monthly mean temperature | Reported |
-| JNU Ara Lot 1, Jeju | 8 monthly totals, Jan–Aug 2026. Sep–Dec stay as gaps and are not annualized | Reported, partial |
-| KMUTNB, Bangkok | 3-building scenario for 2024: `B001` Academic 12,000 m², `B002` Lab 8,500 m², `B003` Office 6,500 m² | Simulated |
+| VKU, Da Nang | 1,391,056 kWh over 12 months, 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)), paired with ERA5 monthly mean temperature | Reported |
+| JNU Ara Lot 1, Jeju | 1,897,838 kWh over 8 months, Jan–Aug 2026. Sep–Dec stay as gaps and are not annualized | Reported, partial |
+| KMUTNB, Bangkok | 900,331 kWh over 12 months, 2024, for a 3-building scenario: `B001` Academic 12,000 m², `B002` Lab 8,500 m², `B003` Office 6,500 m² | Simulated |
 | Roof outlines | 114 outlines (14 VKU, 58 JNU, 42 KMUTNB), 107 of them named, from [OpenStreetMap](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Screening only |
 | Solar climatology | [NASA POWER SYN1deg](https://power.larc.nasa.gov/) monthly horizontal irradiance, 2001–2025 | Reference |
 
 * JNU lists two road addresses under one lot ID, so the meter boundary still needs checking.
-* The CU-BEMS Bangkok and SeoulTech Mirae Hall hourly benchmarks are kept separate in **Reference Lab**.
 * See the [roof data notes](data/README.md) for methods and limits.
+
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
+
+### Emission Factors
+
+Scope-2 estimates multiply electricity by a national grid factor, which you can change in the workspace.
+
+| Grid | Factor | Source |
+|---|---:|---|
+| Vietnam 2023 (default for VKU) | 0.6592 kg CO₂/kWh | [DCC / Quacert](https://quacert.gov.vn/tin-tuc/chi-tiet/2539) |
+| Vietnam 2026 (alternative) | 0.6187 kg CO₂/kWh | MAE Letter 11232/BNNMT-BĐKH |
+| South Korea 2023 | 0.4173 kg CO₂e/kWh | [MCEE](https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598) |
+| Thailand 2026 | 0.5562 kg CO₂/kWh | TGO |
+
+The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' carbon totals directly.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
@@ -200,6 +221,17 @@ Each forecast looks one month ahead and uses only earlier months. Scores are WAP
 | KMUTNB 2024 (simulated) | 10 | **19.32%** | 23.35% | 21.47% |
 
 The app picks between the first two methods by MAE on these same months. The calendar-adjusted repeat is only a benchmark for now, even though it scores better on JNU. The records are short and there is no independent holdout, so treat the scores as indicative.
+
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
+
+### Hourly Benchmarks
+
+Day-ahead forecasts on two separate hourly datasets. These are not KMUTNB or JNU data. Scores are WAPE.
+
+| Dataset | Gradient boosting | Best simple baseline | Better method |
+|---|---:|---:|---|
+| SeoulTech, Mirae Hall | 15.84% | 17.18% (weekly median) | Gradient boosting |
+| CU-BEMS Bangkok, Floor 4 lighting | 44.95% | 39.05% (historical profile) | Simple baseline |
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
@@ -263,6 +295,16 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Collaborators
+
+**Team 06**: five students from Vietnam, Thailand, and South Korea.
+
+| Member | University | Major |
+|---|---|---|
+| Vo Le Quang Minh | VKU, Vietnam | AI & Data Science |
+| Nguyen Van Khang | VKU, Vietnam | AI & Data Science |
+| Nawaporn Noksawang | KMUTNB, Thailand | Energy Technology and Management |
+| Peeraphat Intharadet | KMUTNB, Thailand | Data Science and Computational for Business and Industry |
+| Kim Sujeong | JNU, South Korea | Tourism Development |
 
 <p>
   <a href="https://github.com/vlqm2008"><img src="https://github.com/vlqm2008.png?size=160" width="80" alt="@vlqm2008"></a>&nbsp;&nbsp;&nbsp;<a href="https://github.com/khgngx"><img src="https://github.com/khgngx.png?size=160" width="80" alt="Khang (@khgngx)"></a>
