@@ -16,15 +16,15 @@
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./field/assets/hero/vku.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="./field/tokens.css?v=12">
-  <link rel="stylesheet" href="./field/site.css?v=32">
+  <link rel="stylesheet" href="./field/site.css?v=33">
   <link rel="stylesheet" href="./css/auth-flow.css?v=4">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=4"></script>
-  <script defer src="./js/i18n.js?v=7"></script>
+  <script defer src="./js/i18n.js?v=8"></script>
   <script defer src="./js/auth-config.js?v=1"></script>
   <script defer src="./js/auth-flow.js?v=8"></script>
-  <script type="module" src="./field/site.js?v=24"></script>
+  <script type="module" src="./field/site.js?v=25"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -380,31 +380,20 @@
           </div>
         </div>
 
-        <div class="step-rail" id="step-rail">
-          <div class="step-track">
-            <span class="step-fill" aria-hidden="true"></span>
-            <input type="range" id="step-slider" min="0" max="4" step="0.01" value="0" aria-label="Story step" data-i18n-aria="step.slider">
-          </div>
-          <nav class="step-stops" aria-label="Story chapters">
-            <a href="#chapter-1" data-chapter-link="0" aria-current="step"><i aria-hidden="true"></i><span data-i18n="step.1">Campus</span></a>
-            <a href="#chapter-2" data-chapter-link="1"><i aria-hidden="true"></i><span data-i18n="step.2">Energy</span></a>
-            <a href="#chapter-3" data-chapter-link="2"><i aria-hidden="true"></i><span data-i18n="step.3">Intervene</span></a>
-            <a href="#chapter-4" data-chapter-link="3"><i aria-hidden="true"></i><span data-i18n="step.4">Impact</span></a>
-            <a href="#chapter-5" data-chapter-link="4"><i aria-hidden="true"></i><span data-i18n="step.5">Workspace</span></a>
-          </nav>
-        </div>
-
         <div class="story-layout">
           <!-- 3D campus building stage -->
           <div class="story-stage-col">
             <div id="model" class="model" aria-label="Interactive 3D campus building model">
               <div class="model-head">
-                <strong id="model-name" aria-live="polite">VKU Administrative Building</strong>
-                <div class="campus-tabs" role="group" aria-label="Select 3D model campus">
-                  <button type="button" data-campus="vku" aria-pressed="true">VKU</button>
-                  <button type="button" data-campus="jnu" aria-pressed="false">JNU</button>
-                  <button type="button" data-campus="kmutnb" aria-pressed="false">KMUTNB</button>
+                <div class="model-identity">
+                  <span class="lc-pill lc-pill-cyan" id="story-beat-pill">01 · Campus</span>
+                  <strong id="model-name" aria-live="polite">VKU Administrative Building</strong>
                 </div>
+                <select id="model-campus" aria-label="Select 3D model campus">
+                  <option value="vku">VKU · Da Nang</option>
+                  <option value="jnu">JNU Ara · Jeju</option>
+                  <option value="kmutnb">KMUTNB · Bangkok</option>
+                </select>
               </div>
 
               <div id="model-stage" class="model-stage" role="img" aria-label="Approximate 3D model of the selected campus building. Drag it or use the 360 degree slider to look around.">
@@ -421,19 +410,24 @@
                 </div>
               </div>
 
+              <div class="step-rail" id="step-rail">
+                <div class="step-track">
+                  <span class="step-fill" aria-hidden="true"></span>
+                  <input type="range" id="step-slider" min="0" max="4" step="0.01" value="0" aria-label="Story step" data-i18n-aria="step.slider">
+                </div>
+                <nav class="step-stops" aria-label="Story chapters">
+                  <a href="#chapter-1" data-chapter-link="0" aria-current="step"><i aria-hidden="true"></i><span data-i18n="step.1">Campus</span></a>
+                  <a href="#chapter-2" data-chapter-link="1"><i aria-hidden="true"></i><span data-i18n="step.2">Energy</span></a>
+                  <a href="#chapter-3" data-chapter-link="2"><i aria-hidden="true"></i><span data-i18n="step.3">Intervene</span></a>
+                  <a href="#chapter-4" data-chapter-link="3"><i aria-hidden="true"></i><span data-i18n="step.4">Impact</span></a>
+                  <a href="#chapter-5" data-chapter-link="4"><i aria-hidden="true"></i><span data-i18n="step.5">Workspace</span></a>
+                </nav>
+              </div>
+
               <div class="orbit" id="orbit" hidden>
-                <button type="button" id="model-turn" class="orbit-play" aria-pressed="false" aria-label="Auto-rotate" data-i18n-aria="model.rotate">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
-                </button>
+                <span aria-hidden="true">360°</span>
                 <div class="orbit-scale">
                   <input type="range" id="orbit-slider" min="0" max="360" step="1" value="35" aria-label="Rotate the building 360 degrees" data-i18n-aria="orbit.slider">
-                  <div class="orbit-marks">
-                    <button type="button" data-angle="0" data-i18n="orbit.front">Front</button>
-                    <button type="button" data-angle="90" data-i18n="orbit.right">Right</button>
-                    <button type="button" data-angle="180" data-i18n="orbit.back">Back</button>
-                    <button type="button" data-angle="270" data-i18n="orbit.left">Left</button>
-                    <button type="button" data-angle="360" data-i18n="orbit.front">Front</button>
-                  </div>
                 </div>
                 <output for="orbit-slider" id="orbit-value" class="tabular">35°</output>
               </div>
@@ -441,6 +435,7 @@
               <div class="model-foot">
                 <p class="approx-badge"><span aria-hidden="true">◇</span> <span data-i18n="story.approx">Approximate model · Campus-level meter boundary</span></p>
                 <div class="model-controls" hidden>
+                  <button type="button" id="model-turn" data-i18n="model.rotate" aria-pressed="false">Rotate</button>
                   <button type="button" id="model-floors" data-i18n="model.floors" aria-pressed="false">Separate floors</button>
                   <button type="button" id="model-wire" data-i18n="model.wire" aria-pressed="false">Wireframe</button>
                 </div>
@@ -448,15 +443,16 @@
             </div>
           </div>
 
-          <!-- One chapter at a time once the script runs; all five are listed without it -->
+          <!-- Desktop: cards scroll beside the pinned stage. Narrow screens: one card at a time below it. -->
           <div class="story-chapters">
             <article id="chapter-1" class="story-chapter is-active" data-chapter="0">
               <p class="chapter-num" data-i18n="ch1.num">01 · Boundaries</p>
               <h3 data-i18n="ch1.title">Ground the model in real meter scope.</h3>
               <p data-i18n="ch1.desc">Synergy pairs each administration building with its true evidence boundary — separating full reported totals (VKU) from partial records (JNU Ara) and simulations (KMUTNB).</p>
-              <div class="chapter-stat-row">
-                <div><span data-i18n="ch1.buildingLabel">Building shown</span><strong id="ch1-building">VKU Administrative Building</strong></div>
-                <div><span data-i18n="ch1.dataLabel">Electricity data</span><strong id="ch1-data">Reported 2024</strong></div>
+              <div class="chapter-campus-pills" role="group" aria-label="Switch active campus in Chapter 1">
+                <button type="button" data-campus="vku" aria-pressed="true">VKU · Da Nang</button>
+                <button type="button" data-campus="jnu" aria-pressed="false">JNU Ara · Jeju</button>
+                <button type="button" data-campus="kmutnb" aria-pressed="false">KMUTNB · Bangkok</button>
               </div>
             </article>
 

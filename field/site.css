@@ -2954,7 +2954,7 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   --step: 0;
   --thumb: 26px;
   position: relative;
-  margin-bottom: 26px;
+  border-top: 1px solid rgba(211, 248, 230, 0.14);
 }
 .step-track {
   position: absolute;
@@ -3063,49 +3063,49 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 }
 
 .story-layout {
-  grid-template-columns: minmax(260px, 0.62fr) minmax(0, 1.5fr);
-  align-items: stretch;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.3fr);
 }
-.story-stage-col {
-  position: static;
-  order: 2;
+.chapter-campus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.story-chapters {
-  order: 1;
+.chapter-campus-pills button {
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 1px solid rgba(211, 248, 230, 0.32);
+  border-radius: 10px;
+  background: rgba(211, 248, 230, 0.08);
+  color: #f3faf6;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
-.story-chapters.is-stepped {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.chapter-campus-pills button:hover {
+  border-color: #d3f8e6;
 }
-.is-stepped .story-chapter {
-  scroll-margin-top: 90px;
+.chapter-campus-pills button[aria-pressed="true"] {
+  border-color: #d3f8e6;
+  background: #d3f8e6;
+  color: #06352a;
 }
-.is-stepped .story-chapter:not(.is-active) {
-  display: none;
-}
-.is-stepped .story-chapter {
-  justify-content: flex-start;
-  padding: 28px 26px;
-  gap: 14px;
-  border-color: rgba(211, 248, 230, 0.16);
-  box-shadow: none;
-}
-.is-stepped .chapter-stat-row,
-.is-stepped .chapter-mode-pills,
-.is-stepped .chapter-formula-box,
-.is-stepped .chapter-cta-row {
-  margin-top: auto;
-}
-.is-stepped .chapter-stat-row {
-  grid-template-columns: minmax(0, 1fr);
-}
-.is-stepped .chapter-mode-pills button {
-  width: 100%;
-  text-align: left;
+@media (min-width: 901px) {
+  .story-stage-col {
+    position: sticky;
+    top: 96px;
+    order: 2;
+  }
+  .story-chapters {
+    order: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-chapter {
+    min-height: clamp(280px, 40vh, 380px);
+    padding: 28px 28px;
+  }
 }
 
 .model {
-  grid-template-rows: auto clamp(330px, 54vh, 540px) auto auto;
+  grid-template-rows: auto clamp(230px, calc(100vh - 412px), 560px) auto auto auto;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, #5fb497 0%, #1d765c 52%, #0a4a3b 100%);
 }
 .model-stage {
@@ -3113,88 +3113,63 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 }
 .model-head,
 .model-foot,
+.step-rail,
 .orbit {
   background: rgba(6, 42, 33, 0.88);
 }
-.model-head > strong {
+.model-identity {
+  display: flex;
   flex: 1 1 220px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   min-width: 0;
+}
+.model-identity strong {
   color: #ffffff;
   font-size: 1rem;
   font-weight: 600;
 }
-.campus-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
+#story-beat-pill {
+  border-color: rgba(211, 248, 230, 0.4);
   background: rgba(211, 248, 230, 0.12);
-}
-.campus-tabs button {
-  min-height: 36px;
-  padding: 4px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
   color: #d3f8e6;
-  font-size: 0.86rem;
-  font-weight: 600;
 }
-.campus-tabs button:hover {
+#model-campus {
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid rgba(211, 248, 230, 0.32);
+  border-radius: 10px;
+  background: #0b5a46;
   color: #ffffff;
-}
-.campus-tabs button[aria-pressed="true"] {
-  background: #d3f8e6;
-  color: #06352a;
-}
-/* The scenario read-out belongs to the steps that change the scenario. */
-.model-stage:not([data-step="2"]):not([data-step="3"]) .model-hud-overlay {
-  display: none;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .orbit {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 3.2em;
-  align-items: start;
+  align-items: center;
   gap: 14px;
-  padding: 12px 16px 6px;
+  padding: 2px 16px;
+  color: #d3f8e6;
+  font-size: 0.88rem;
   border-top: 1px solid rgba(211, 248, 230, 0.14);
 }
 .orbit[hidden] {
   display: none;
 }
-.orbit-play {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid rgba(211, 248, 230, 0.32);
-  border-radius: 50%;
-  background: none;
-  color: #d3f8e6;
-}
-.orbit-play:hover {
-  border-color: #d3f8e6;
-}
-.orbit-play[aria-pressed="true"] {
-  background: #d3f8e6;
-  color: #06352a;
-}
 .orbit output {
-  line-height: 40px;
   text-align: right;
   color: #ffffff;
   font-weight: 600;
 }
 .orbit-scale {
   position: relative;
-  padding-top: 40px;
+  height: 40px;
 }
 .orbit-scale input {
   --turn: 0;
-  bottom: auto;
-  height: 40px;
 }
 .orbit-scale input::-webkit-slider-runnable-track {
   height: 4px;
@@ -3225,67 +3200,36 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   background: #ffffff;
   cursor: ew-resize;
 }
-/* Marks line up with the thumb centre, which travels from 11px to 100% - 11px. */
-.orbit-marks {
-  position: relative;
-  height: 30px;
-  margin-inline: 11px;
+@media (max-width: 1100px) {
+  .model-hud-overlay .hud-chip-dim {
+    display: none; /* the Impact card repeats it; here it would cover the building */
+  }
 }
-.orbit-marks button {
-  position: absolute;
-  top: -8px;
-  min-width: 44px;
-  min-height: 34px;
-  padding: 8px 4px 0;
-  border: 0;
-  background: none;
-  color: #c4e6d8;
-  font-size: 0.8rem;
-  line-height: 1.2;
-  transform: translateX(-50%);
-}
-.orbit-marks button::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: calc(50% - 1px);
-  width: 2px;
-  height: 6px;
-  border-radius: 2px;
-  background: rgba(211, 248, 230, 0.5);
-}
-.orbit-marks button:hover {
-  color: #ffffff;
-}
-.orbit-marks [data-angle="0"] { left: 0; }
-.orbit-marks [data-angle="90"] { left: 25%; }
-.orbit-marks [data-angle="180"] { left: 50%; }
-.orbit-marks [data-angle="270"] { left: 75%; }
-.orbit-marks [data-angle="360"] { left: 100%; }
-
 @media (max-width: 900px) {
   .story-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .story-stage-col {
+    position: static;
     order: 1;
   }
   .story-chapters {
     order: 2;
   }
-  .is-stepped .chapter-stat-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .is-stepped .story-chapter:not(.is-active) {
+    display: none;
+  }
+  .model {
+    grid-template-rows: auto clamp(280px, 50vh, 460px) auto auto auto;
   }
 }
 @media (max-width: 600px) {
   .step-stops a {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
+    padding-inline: 0;
   }
   .model {
-    grid-template-rows: auto clamp(280px, 80vw, 380px) auto auto;
-  }
-  .model-hud-overlay .hud-chip-dim {
-    display: none; /* the Impact card repeats it; here it would cover the building */
+    grid-template-rows: auto clamp(280px, 80vw, 380px) auto auto auto;
   }
   .model-hud-overlay .hud-chip {
     padding: 6px 10px;
@@ -3296,13 +3240,8 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   .model-hud-overlay strong {
     font-size: 0.84rem;
   }
-  .campus-tabs {
+  #model-campus {
     flex: 1 1 100%;
-  }
-  .campus-tabs button {
-    flex: 1;
-    min-height: 40px;
-    padding-inline: 6px;
   }
   .orbit {
     gap: 10px;

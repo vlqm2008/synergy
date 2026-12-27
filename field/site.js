@@ -249,6 +249,7 @@ function setCampus(id) {
   }
 
   // Sync all campus switch buttons & hero rail
+  $("#model-campus").value = id;
   $$("[data-campus]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.campus === campus.id))
   );
@@ -353,8 +354,6 @@ function setCampus(id) {
   // Story chapters 1-2 & HUD badges
   const buildingName = isVi ? modelProfiles[id].nameVi : modelProfiles[id].name;
   $("#model-name").textContent = buildingName;
-  $("#ch1-building").textContent = buildingName;
-  $("#ch1-data").textContent = isVi && vn ? vn.shortBadge : metadata.shortBadge;
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
   if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge} · ~${metadata.wapeText}`;
@@ -780,41 +779,83 @@ function showStep(index) {
     if (i === index) link.setAttribute("aria-current", "step");
     else link.removeAttribute("aria-current");
   });
-  const slider = $("#step-slider");
-  slider.setAttribute("aria-valuetext", `${index + 1} / 5 · ${$(`[data-chapter-link="${index}"]`).textContent.trim()}`);
+  const label = $(`[data-chapter-link="${index}"]`).textContent.trim();
+  $("#step-slider").setAttribute("aria-valuetext", `${index + 1} / 5 · ${label}`);
+  $("#story-beat-pill").textContent = `0${index + 1} · ${label}`;
   $("#model-stage").dataset.step = String(index);
   model?.setStep(index);
 }
 
-/** Five round stops on one rail: click a stop, drag the thumb, or use the arrow keys. */
+/**
+ * Five round stops on one rail under the 3D stage: click a stop, drag the thumb, or use the arrow keys.
+ * On desktop the stage is pinned while the chapter cards scroll past it, so the rail and the page scroll
+ * drive each other. On narrow screens the rail swaps the single card shown below the stage.
+ */
 function installStepRail() {
   const rail = $("#step-rail");
   const slider = $("#step-slider");
+  const stageCol = $(".story-stage-col");
+  const layout = $(".story-layout");
+  const pinned = matchMedia("(min-width: 901px)");
   const last = Number(slider.max);
   let glide = null;
+  let holdUntil = 0; // while the rail moves the page, scroll events must not move the rail back
 
   const place = (value) => {
     slider.value = String(value);
     rail.style.setProperty("--step", String(value / last));
   };
-  const goTo = (index) => {
-    const target = Math.max(0, Math.min(last, index));
+  const show = (index) => {
     glide?.kill();
     glide = null;
-    if (target !== storyStep) showStep(target);
+    if (index !== storyStep) showStep(index);
     if (!globalThis.gsap || reduced.matches) {
-      place(target);
+      place(index);
       return;
     }
     const state = { value: Number(slider.value) };
-    glide = gsap.to(state, { value: target, duration: 0.35, ease: "power3.out", onUpdate: () => place(state.value) });
+    glide = gsap.to(state, { value: index, duration: 0.35, ease: "power3.out", onUpdate: () => place(state.value) });
   };
+
+  // The steps are spread evenly over the distance the stage stays pinned, so every step keeps the rail in view.
+  const pinRange = () => {
+    const top = parseFloat(getComputedStyle(stageCol).top) || 0;
+    return {
+      start: layout.getBoundingClientRect().top + scrollY - top,
+      length: layout.offsetHeight - stageCol.offsetHeight
+    };
+  };
+  const scrollToStep = (value, behavior) => {
+    if (!pinned.matches) return;
+    const { start, length } = pinRange();
+    holdUntil = performance.now() + (behavior === "smooth" ? 1200 : 150);
+    window.scrollTo({ top: start + (length * value) / last, behavior });
+  };
+  const goTo = (index) => {
+    const target = Math.max(0, Math.min(last, index));
+    show(target);
+    scrollToStep(target, reduced.matches ? "instant" : "smooth");
+  };
+
+  let frame = 0;
+  const followScroll = () => {
+    frame = 0;
+    if (!pinned.matches || performance.now() < holdUntil) return;
+    const { start, length } = pinRange();
+    if (length <= 0) return;
+    const index = Math.round(Math.max(0, Math.min(1, (scrollY - start) / length)) * last);
+    if (index !== storyStep) show(index);
+  };
+  window.addEventListener("scroll", () => { frame ||= requestAnimationFrame(followScroll); }, { passive: true });
+  window.addEventListener("scrollend", () => { holdUntil = 0; });
 
   slider.addEventListener("input", () => {
     glide?.kill();
-    rail.style.setProperty("--step", String(Number(slider.value) / last));
-    const nearest = Math.round(Number(slider.value));
+    const value = Number(slider.value);
+    rail.style.setProperty("--step", String(value / last));
+    const nearest = Math.round(value);
     if (nearest !== storyStep) showStep(nearest);
+    scrollToStep(value, "instant");
   });
   slider.addEventListener("change", () => goTo(Math.round(Number(slider.value))));
   slider.addEventListener("keydown", (event) => {
@@ -840,8 +881,13 @@ function installStepRail() {
   const initial = linked ? Number(linked[1]) - 1 : 0;
   place(initial);
   showStep(initial);
-  // The browser jumps to the chapter card on load, which on phones sits below the 3D stage.
-  if (linked) window.addEventListener("load", () => requestAnimationFrame(() => rail.scrollIntoView({ behavior: "instant" })), { once: true });
+  // The browser jumps to the chapter card on load; bring the matching step and the 3D stage into view instead.
+  if (linked) {
+    window.addEventListener("load", () => requestAnimationFrame(() => {
+      if (pinned.matches) scrollToStep(initial, "instant");
+      else $("#model").scrollIntoView({ behavior: "instant" });
+    }), { once: true });
+  }
 }
 
 const HERO_CLIP_MS = 4500; // each clip runs 5.5 s, so it is still moving while the next one fades in
@@ -1033,9 +1079,6 @@ async function loadModel() {
 
   const isPressed = (button) => button.getAttribute("aria-pressed") === "true";
   orbit.addEventListener("input", () => model.setAngle(Number(orbit.value)));
-  $$("[data-angle]").forEach((mark) =>
-    mark.addEventListener("click", () => model.setAngle(Number(mark.dataset.angle), true))
-  );
   turn.addEventListener("click", () => model.setAutoRotate(!isPressed(turn)));
   floors.addEventListener("click", () => model.setSpread(!isPressed(floors)));
   wire.addEventListener("click", () => {
@@ -1050,6 +1093,7 @@ async function loadModel() {
 $$("[data-campus]").forEach((button) =>
   button.addEventListener("click", () => setCampus(button.dataset.campus))
 );
+$("#model-campus").addEventListener("change", (event) => setCampus(event.currentTarget.value));
 $$("[data-rail-campus]").forEach((button) =>
   button.addEventListener("click", () => setCampus(button.dataset.railCampus))
 );
@@ -1124,6 +1168,7 @@ if (
   status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load reported records.";
   $("#campus-evidence").hidden = true;
   $("#campus-experiment").hidden = true;
+  $("#model-campus").value = "";
   $$("[data-campus]").forEach((button) => button.setAttribute("aria-pressed", "false"));
   $$("[data-workspace]").forEach((link) => {
     link.href = "./workspace.html#choose";
