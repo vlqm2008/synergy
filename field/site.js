@@ -1072,7 +1072,7 @@ async function loadModel() {
   const wire = $("#model-wire");
   const orbit = $("#orbit-slider");
   try {
-    const { createModel } = await import("./campus-model.js?v=9");
+    const { createModel } = await import("./campus-model.js?v=10");
     model = createModel($("#model-stage"), {
       motion: reduced,
       onAngle(degrees) {

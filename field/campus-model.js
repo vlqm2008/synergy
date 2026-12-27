@@ -4,6 +4,8 @@ import { modelProfiles } from "./model-profiles.js";
 
 const TAU = Math.PI * 2;
 const AUTO_ROTATE_SPEED = 0.32; // radians per second
+const WHEEL_TURN_PX = 1400; // wheel travel for one full turn
+const WHEEL_EASE = 14;
 const GLIDE_DECAY = 3.2; // how quickly the spin left by a drag fades, per second
 const ELEVATION = { min: 0.06, max: 1.25, rest: 0.34 };
 const SUN_OFFSET = new THREE.Vector3(-38, 62, 58);
@@ -106,6 +108,9 @@ export function createModel(stage, options = {}) {
   let autoRotate = false;
   let drag = null;
   let glide = 0; // radians per second, left over from the last drag
+  let wheelArmed = false; // the visitor moved the mouse onto the model, rather than the page scrolling it under the pointer
+  let wheelTurned = 0; // radians turned by the wheel in the current direction
+  let wheelLeft = 0; // radians still to ease through
   let width = 0;
   let height = 0;
   let distance = 60;
@@ -240,8 +245,14 @@ export function createModel(stage, options = {}) {
   function paint(now) {
     frame = 0;
     if (disposed || lost || !active || !width || !height) return;
+    const seconds = Math.min(0.05, Math.max(0, now - lastTick) / 1000);
+    if (wheelLeft) {
+      const part = Math.abs(wheelLeft) < 0.002 ? wheelLeft : wheelLeft * (1 - Math.exp(-WHEEL_EASE * seconds));
+      view.angle += part;
+      wheelLeft -= part;
+      reportAngle();
+    }
     if ((autoRotate || glide) && !drag) {
-      const seconds = Math.min(0.05, Math.max(0, now - lastTick) / 1000);
       view.angle += seconds * (autoRotate ? AUTO_ROTATE_SPEED : glide);
       glide *= Math.exp(-GLIDE_DECAY * seconds);
       if (Math.abs(glide) < 0.03) glide = 0;
@@ -256,7 +267,7 @@ export function createModel(stage, options = {}) {
     camera.lookAt(focus);
     renderer.render(scene, camera);
     stage.dataset.ready = "true";
-    if (autoRotate || glide) queue();
+    if (autoRotate || glide || wheelLeft) queue();
   }
 
   function reportAngle() {
@@ -303,6 +314,7 @@ export function createModel(stage, options = {}) {
     if (event.button !== 0) return;
     setAutoRotate(false);
     angleTween?.kill();
+    wheelLeft = 0;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: view.angle, elevation: view.elevation, moves: [] };
     options.onGrab?.();
     canvas.setPointerCapture(event.pointerId);
@@ -330,6 +342,37 @@ export function createModel(stage, options = {}) {
     queue();
   });
   canvas.addEventListener("pointercancel", () => { drag = null; });
+
+  // The wheel turns the building once the mouse has moved onto it. After one full turn in a direction the
+  // wheel scrolls the page again, so the model never traps the visitor.
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse" && (event.movementX || event.movementY)) wheelArmed = true;
+  });
+  stage.addEventListener("pointerleave", () => {
+    wheelArmed = false;
+    wheelTurned = 0;
+  });
+  stage.addEventListener("wheel", (event) => {
+    if (!wheelArmed || event.ctrlKey || drag) return; // ctrl + wheel is the browser's zoom
+    const pixels = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 33 : 1);
+    if (!pixels) return;
+    const turn = (pixels / WHEEL_TURN_PX) * TAU;
+    if (turn * wheelTurned < 0) wheelTurned = 0;
+    if (Math.abs(wheelTurned) >= TAU) return;
+    event.preventDefault();
+    wheelTurned += turn;
+    setAutoRotate(false);
+    angleTween?.kill();
+    options.onGrab?.();
+    if (options.motion?.matches) {
+      view.angle += turn;
+      reportAngle();
+    } else {
+      if (!wheelLeft) lastTick = performance.now();
+      wheelLeft += turn;
+    }
+    queue();
+  }, { passive: false });
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -402,6 +445,7 @@ export function createModel(stage, options = {}) {
     },
     /** degrees: 0 faces the main front, 90 its right-hand side. */
     setAngle(degrees, smooth = false) {
+      wheelLeft = 0;
       setAutoRotate(false);
       angleTween?.kill();
       let target = THREE.MathUtils.degToRad(degrees);

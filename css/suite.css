@@ -2837,7 +2837,7 @@ body[data-page-shell="synergy"] {
 }
 .side-quick-links {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 6px !important;
 }
@@ -3165,4 +3165,50 @@ article.stat svg.spark {
   .suite-top .suite-brand-sub {
     display: none;
   }
+}
+
+/* Campus switch in the sidebar: equal buttons, one flat fill per state, and room for the longest name. */
+#side .side-campus-pills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px !important;
+  padding: 0 2px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  color: #e6f2e8 !important;
+  line-height: 1;
+}
+#side .side-campus-pills button:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+#side .side-campus-pills button.is-on {
+  /* Darkened so white text stays readable on KMUTNB orange. */
+  background: color-mix(in srgb, var(--campus-c1) 74%, #000000) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+}
+
+/* Quick links: icon above the label, so both fit inside the pod. */
+#side .side-quick-links .link {
+  flex-direction: column;
+  gap: 5px !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 9px 4px !important;
+}
+#side .side-quick-links .link:hover {
+  transform: none;
+}
+#side .side-quick-links .side-link-label {
+  flex: none;
+  max-width: 100%;
+}
+
+/* Top bar buttons match the home page button. */
+#bar .right button {
+  min-height: 40px;
 }

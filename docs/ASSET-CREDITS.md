@@ -28,6 +28,18 @@ Short excerpts, without sound, from videos published on YouTube. The videos belo
 | `jnu` | [2024 Jeju National University drone tour](https://www.youtube.com/watch?v=0Gf3-WA9nTM) | 위드드론 | 0:37–0:40, 0:21–0:24 |
 | `kmutnb` | [KMUTNB Rayong Campus introduction](https://www.youtube.com/watch?v=fjZOyrcaijk) | KMUTNB Rayong Campus | 0:37–0:42, cropped |
 
+### Organization Logos (`assets/logos/`)
+
+The logos belong to their organizations and only identify the team members' universities and the participating organizations. **Written permission to use them has not been recorded in this repository.**
+
+| File | Source |
+|---|---|
+| `vku.svg` | [vku.udn.vn](https://vku.udn.vn/) |
+| `jnu.svg` | [jejunu.ac.kr](https://www.jejunu.ac.kr/) |
+| `kmutnb-seal.png` | [KMUTNB symbols page](https://www.kmutnb.ac.th/about/symbols.aspx) |
+| `devplus.png` | [devplus.edu.vn](https://devplus.edu.vn/) |
+| `jeju-glocal.png`, `ai-convergence.png`, `sw-korea.png` | Cut from the hackathon standee supplied by **Team 06**, background removed |
+
 ## 3. Energy, Climate & Geospatial Datasets
 
 - **VKU Electricity (2024):** Reported monthly institutional totals ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) + Da Nang ERA5 monthly mean temperature + Vietnam Grid EF (`0.6592 kg CO₂/kWh`, DCC/Quacert 2023; `0.6187 kg CO₂/kWh`, MAE 2026).
