@@ -10,20 +10,20 @@
   <title>Synergy</title>
   <link rel="canonical" href="https://vlqm2008.github.io/synergy/">
   <meta property="og:title" content="Synergy · The Living Campus — Campus Energy, Tested">
-  <meta property="og:description" content="Explore three university energy datasets, reveal floor-by-floor energy flows in 3D, and verify operational savings.">
-  <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/jnu-ara-photo.webp">
+  <meta property="og:description" content="Explore three university energy datasets, reveal floor-by-floor energy flows in 3D, and estimate potential savings before on-site verification.">
+  <meta property="og:image" content="https://vlqm2008.github.io/synergy/field/assets/vku-facade.webp">
   <link rel="icon" href="./field/assets/synergy.svg">
   <link rel="preload" href="./field/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./field/tokens.css?v=11">
-  <link rel="stylesheet" href="./field/site.css?v=28">
-  <link rel="stylesheet" href="./css/auth-flow.css?v=3">
+  <link rel="stylesheet" href="./field/tokens.css?v=12">
+  <link rel="stylesheet" href="./field/site.css?v=29">
+  <link rel="stylesheet" href="./css/auth-flow.css?v=4">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=4"></script>
-  <script defer src="./js/i18n.js?v=4"></script>
+  <script defer src="./js/i18n.js?v=5"></script>
   <script defer src="./js/auth-config.js?v=1"></script>
-  <script defer src="./js/auth-flow.js?v=6"></script>
-  <script type="module" src="./field/site.js?v=20"></script>
+  <script defer src="./js/auth-flow.js?v=7"></script>
+  <script type="module" src="./field/site.js?v=22"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -40,7 +40,7 @@
         <a href="#story" data-i18n="nav.story">3D Story</a>
         <a href="#projects" data-i18n="nav.projects">Projects</a>
       </nav>
-      <div class="head-actions">
+      <div class="head-actions"><button type="button" class="foot-login-btn" data-open-auth>Sign in</button>
         <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch language to Vietnamese" aria-pressed="false">EN</button>
         <a class="button button-cyan head-workspace" data-workspace-plan data-i18n="nav.workspace" href="./workspace.html#plan?campus=vku">Open workspace</a>
       </div>
@@ -52,7 +52,7 @@
           <a href="#story" data-i18n="nav.story">3D Story</a>
           <a href="#projects" data-i18n="nav.projects">Projects</a>
           <a data-workspace data-i18n="nav.workspace" href="./workspace.html#home?campus=vku">Open workspace</a>
-          <button type="button" class="mobile-lang-trigger" data-lang-toggle>EN</button>
+          <button type="button" class="mobile-lang-trigger" data-open-auth>Sign in</button><button type="button" class="mobile-lang-trigger" data-lang-toggle>EN</button>
         </nav>
       </details>
     </div>
@@ -64,8 +64,8 @@
     <section id="landing" class="hero" aria-labelledby="hero-title">
       <div class="hero-visual">
         <picture>
-          <source media="(max-width: 760px)" srcset="./field/assets/jnu-ara-hero-mobile.webp">
-          <img id="hero-image" src="./field/assets/jnu-ara-photo.webp" alt="Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them." fetchpriority="high" width="1024" height="683">
+          <source media="(max-width: 760px)" srcset="./field/assets/vku-facade-mobile.webp">
+          <img id="hero-image" src="./field/assets/vku-facade.webp" alt="Blue-glass VKU entrance with the university logo and multilingual name signage." fetchpriority="high" width="1024" height="683">
         </picture>
       </div>
 
@@ -73,7 +73,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><i aria-hidden="true"></i> <span data-i18n="hero.eyebrow">Team 06 · Low-Carbon University Buildings in Vietnam</span></p>
           <h1 id="hero-title" data-i18n-html="hero.title">AI-powered energy monitoring<br><em>for low-carbon campuses.</em></h1>
-          <p class="hero-lede" data-i18n-html="hero.lede">Built for university electricity managers in Vietnam (VKU, Da Nang). One question before every retrofit: <strong>What should we test before investing?</strong> Monitor monthly records, spot anomalies, simulate operational savings, and export a traceable A4 brief.</p>
+          <p class="hero-lede" data-i18n-html="hero.lede">Decision support for university facility managers: review reported electricity use and peaks, check forecast accuracy, track <strong>Scope-2</strong> emissions with sourced national factors, and test <strong>potential what-if savings</strong> before investing.</p>
           <div class="hero-actions">
             <a class="button button-cyan" data-workspace data-i18n="hero.ctaPrimary" href="./workspace.html#home?campus=vku">Open Workspace →</a>
             <a class="button button-outline" data-i18n="hero.ctaSecondary" href="#evidence">Explore Evidence</a>
@@ -171,6 +171,11 @@
                 </div>
                 <span id="fc-method-note">Last-month repeat · 15.2% WAPE across 10 chronological test months</span>
               </div>
+
+              <div class="evidence-scope-box">
+                <p id="ef-source-note"><strong>Scope-2 grid factor:</strong> 0.6592 kg CO₂/kWh · Vietnam 2023 (DCC / Quacert)</p>
+                <p id="forecast-scope-note"><strong>Forecast scope:</strong> Campus datasets are monthly totals (next-month kWh &amp; daily avg kWh/day). Day-ahead (24h) ML vs. baseline forecasting is demonstrated on hourly reference meters in <a href="./workspace.html#forecasts">Workspace #forecasts</a>.</p>
+              </div>
             </div>
 
             <div class="plot">
@@ -231,6 +236,18 @@
                       <thead><tr><th scope="col">Month</th><th scope="col" class="num">Electricity (kWh)</th><th scope="col" class="num">Daily avg (kWh/d)</th></tr></thead>
                       <tbody id="evidence-table-body">
                         <tr><th scope="row">Jan 2024</th><td class="num">92,234</td><td class="num">2,975</td></tr>
+                        <tr><th scope="row">Feb 2024</th><td class="num">58,048</td><td class="num">2,002</td></tr>
+                        <tr><th scope="row">Mar 2024</th><td class="num">133,824</td><td class="num">4,317</td></tr>
+                        <tr><th scope="row">Apr 2024</th><td class="num">134,739</td><td class="num">4,491</td></tr>
+                        <tr><th scope="row">May 2024</th><td class="num">140,420</td><td class="num">4,530</td></tr>
+                        <tr><th scope="row">Jun 2024</th><td class="num">134,924</td><td class="num">4,497</td></tr>
+                        <tr><th scope="row">Jul 2024</th><td class="num">97,044</td><td class="num">3,130</td></tr>
+                        <tr><th scope="row">Aug 2024</th><td class="num">114,842</td><td class="num">3,705</td></tr>
+                        <tr><th scope="row">Sep 2024</th><td class="num">131,977</td><td class="num">4,399</td></tr>
+                        <tr><th scope="row">Oct 2024</th><td class="num">132,613</td><td class="num">4,278</td></tr>
+                        <tr><th scope="row">Nov 2024</th><td class="num">115,457</td><td class="num">3,849</td></tr>
+                        <tr><th scope="row">Dec 2024</th><td class="num">104,934</td><td class="num">3,385</td></tr>
+                        <tr><th scope="row">Jan 2025 (Forecast · 15.2% WAPE)</th><td class="num">104,934</td><td class="num">3,385</td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -289,9 +306,9 @@
                   <p class="shift-pane-sub" id="before-load-sub">Recorded baseline · 917.0 t CO₂</p>
                 </div>
                 <div class="shift-kpi-card shift-kpi-after">
-                  <p class="shift-pane-eyebrow" id="after-eyebrow">AFTER · 24 W LED RETROFIT</p>
+                  <p class="shift-pane-eyebrow" id="after-eyebrow">SCENARIO · 24 W LED RETROFIT</p>
                   <strong class="shift-big-num tabular" id="after-load-num">1,387,856 kWh</strong>
-                  <p class="shift-pane-sub" id="after-load-sub">−3,200 kWh (−2.109 t CO₂)</p>
+                  <p class="shift-pane-sub" id="after-load-sub">Est. −3,200 kWh (−2.109 t CO₂ · potential)</p>
                 </div>
               </div>
 
@@ -391,12 +408,12 @@
                 <img class="model-poster" src="./field/assets/model-vku.webp" alt="" width="960" height="536" decoding="async">
                 <div class="model-hud-overlay" aria-live="polite">
                   <div class="hud-chip">
-                    <span class="hud-label" id="model-layer">Lighting circuit</span>
-                    <strong class="story-hud-val" id="hud-impact">3,200 kWh avoided</strong>
+                    <span class="hud-label" id="model-layer">Lighting circuit · Scenario</span>
+                    <strong class="story-hud-val" id="hud-impact">Est. −3,200 kWh (potential)</strong>
                   </div>
                   <div class="hud-chip hud-chip-dim">
                     <span class="hud-label" id="hud-boundary-badge">Reported 2024 · ~15.2% WAPE</span>
-                    <span class="hud-sub" id="hud-carbon">2.109 t CO₂ avoided</span>
+                    <span class="hud-sub" id="hud-carbon">Est. −2.109 t CO₂ (Scope 2)</span>
                   </div>
                 </div>
               </div>
@@ -404,9 +421,9 @@
               <div class="model-foot">
                 <p class="approx-badge"><span aria-hidden="true">◇</span> <span data-i18n="story.approx">Approximate model · Campus-level meter boundary</span></p>
                 <div class="model-controls" hidden>
-                  <button type="button" id="model-turn" aria-label="Rotate campus model 45 degrees">Rotate</button>
-                  <button type="button" id="model-floors" aria-pressed="false">Separate floors</button>
-                  <button type="button" id="model-wire" aria-pressed="false">Wireframe</button>
+                  <button type="button" id="model-turn" data-i18n="model.rotate" aria-label="Rotate campus model 45 degrees">Rotate</button>
+                  <button type="button" id="model-floors" data-i18n="model.floors" aria-pressed="false">Separate floors</button>
+                  <button type="button" id="model-wire" data-i18n="model.wire" aria-pressed="false">Wireframe</button>
                 </div>
               </div>
             </div>
@@ -451,7 +468,7 @@
               <h3 data-i18n="ch4.title">Verify the math before investing.</h3>
               <p data-i18n="ch4.desc">Every kWh and Scope-2 carbon estimate prints its exact formula beside the chronological forecast error (WAPE).</p>
               <div class="chapter-formula-box tabular">
-                <strong id="ch4-result">3,200 kWh avoided · 2.109 t CO₂ avoided</strong>
+                <strong id="ch4-result">Est. −3,200 kWh · −2.109 t CO₂ (potential scenario)</strong>
                 <code id="ch4-formula">100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000</code>
               </div>
             </article>
@@ -578,7 +595,7 @@
             <h3 id="note-heading">Lighting retrofit</h3>
             <dl class="tabular">
               <div><dt data-i18n="note.dtSource">Selected evidence</dt><dd id="note-source">VKU · January–December 2024 · Reported campus totals</dd></div>
-              <div><dt data-i18n="note.dtResult">Modeled result (potential)</dt><dd id="note-result">3,200 kWh avoided · 2.109 t CO₂ avoided</dd></div>
+              <div><dt data-i18n="note.dtResult">Modeled result (potential)</dt><dd id="note-result">Est. −3,200 kWh · −2.109 t CO₂ (potential, not verified)</dd></div>
               <div><dt data-i18n="note.dtVerify">On-site verification step</dt><dd id="note-verify">Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps.</dd></div>
             </dl>
             <div class="note-actions">

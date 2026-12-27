@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./field/tokens.css?v=11">
   <link rel="stylesheet" href="./css/auth-flow.css?v=4">
   <script src="./js/auth-config.js?v=1"></script>
-  <script defer src="./js/auth-flow.js?v=6"></script>
+  <script defer src="./js/auth-flow.js?v=7"></script>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -960,6 +960,8 @@
       };
 
       function getTargetWorkspaceUrl() {
+        const next = new URLSearchParams(location.search).get("next");
+        if (next && /^#[a-z]+(?:[?][a-zA-Z0-9_=.&%-]+)?$/.test(next)) return "./workspace.html" + next;
         try {
           const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
           if (d && d.campus) return `./workspace.html#plan?campus=${encodeURIComponent(d.campus)}`;
@@ -1067,8 +1069,12 @@
         // Configuration status banner when Supabase public keys are not yet filled in
         const cfgNotice = $("#config-notice");
         if (!cfg.isSupabaseConfigured) {
+          $("#auth-form").hidden = $("#switch-line").hidden = $("#oauth-section").hidden = true;
+          $("#f-title").textContent = lang === "vi" ? "Đăng nhập" : "Sign in";
+          $("#f-sub").textContent = $("#v-foot").textContent = t.guestPrompt;
           cfgNotice.hidden = false;
-          cfgNotice.innerHTML = `<div class="syn-auth-warn" role="status">${esc(t.unconfigured)}</div>`;
+          cfgNotice.textContent = lang === "vi" ? "Đăng nhập chưa được bật trên bản này. Hãy tiếp tục với tư cách khách." : "Sign-in is unavailable on this site. Continue as a guest.";
+          return;
         } else {
           cfgNotice.hidden = true;
           cfgNotice.innerHTML = "";

@@ -44,7 +44,7 @@ html {
 
 body {
   margin: 0;
-  font: 14px/1.5 var(--lc-font-sans);
+  font: 14.5px/1.55 var(--lc-font-sans);
   color: var(--ink);
   background: var(--bg);
   overflow-x: clip;
@@ -420,10 +420,10 @@ small {
 }
 p {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 13.8px;
 }
 small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .line {
@@ -643,10 +643,10 @@ article,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12.2px;
   font-weight: 600;
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border: 1px solid var(--edge);
   background: var(--surface-subtle);
   color: var(--ink-secondary);
@@ -706,7 +706,7 @@ table {
   border-collapse: collapse;
   width: 100%;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 13.2px;
   color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -717,7 +717,7 @@ td {
   vertical-align: top;
 }
 th {
-  font-size: 11.5px;
+  font-size: 12.4px;
   font-weight: 650;
   background: var(--surface-subtle);
   color: var(--muted);

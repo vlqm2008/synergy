@@ -255,7 +255,7 @@ function showPlanner() {
   $("#page").classList.add("v2");
   const actionSlot = $("#bar .bar-actions-slot") || $("#bar .right");
   if (page === "home" && !workspaceDetail) {
-    actionSlot.innerHTML = `<a class="btn" href="#choose">Switch campus</a><a class="btn solid" href="#audit?campus=${active}">Next: Energy Audit ${I("arrow-right")}</a>`;
+    actionSlot.innerHTML = `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = renderWorkspaceStart(d, s, r, fit, fc);
     return;
   }
@@ -263,13 +263,15 @@ function showPlanner() {
   if (guidedView && !decisionDetail) {
     actionSlot.innerHTML =
       page === "report"
-        ? `<a class="btn" href="#choose">Switch campus</a><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>`
-        : `<a class="btn" href="#choose">Switch campus</a><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
+        ? `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>`
+        : `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = guidedView(d, s, r, fit, fc);
     if (page === "plan") bindDecisionPlan(d, s, r);
     return;
   }
   actionSlot.innerHTML = `
+    <button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>
+    <button type="button" onclick="resetScenario()">Reset ${d.title}</button>
     <button type="button" onclick="exportPlan()">${I("download")} Export CSV</button>
     ${
       page === "report"
@@ -350,9 +352,10 @@ function mvpBuildingScopeText(d) {
 }
 
 function renderMvpBuildingScope(d) {
-  return `<div class="callout" style="margin-top:10px">
-    <strong>MVP building category coverage (Academic · Laboratory · Office):</strong> ${escapeHtml(mvpBuildingScopeText(d))}
-  </div>`;
+  return `<details class="ws-more" style="margin-top:10px">
+    <summary>Building category scope (Academic · Laboratory · Office) &amp; meter boundary</summary>
+    <p style="margin-top:6px">${escapeHtml(mvpBuildingScopeText(d))}</p>
+  </details>`;
 }
 
 function renderForecastHorizonBridge(d, fc) {
@@ -364,17 +367,24 @@ function renderForecastHorizonBridge(d, fc) {
         : fc.candidateMaeKwh;
   const accuracySummary =
     !fc || fc.scoresSuppressed
-      ? "Error scores suppressed on short series (naive repeat shown)."
-      : `Selected method: <b>${escapeHtml(fc.winnerLabel)}</b> · <b>${fmt(fc.selectedWapePct, 1)}% WAPE</b> (MAE <b>${fmt(winMae, 0)} kWh</b> across ${fc.sampleCount} held-out months)${fc.baselineWon ? " — simpler baseline kept because it achieved lower error" : ""}.`;
+      ? "Short series — naive repeat shown."
+      : `Method: <b>${escapeHtml(fc.winnerLabel)}</b> · <b>${fmt(fc.selectedWapePct, 1)}% WAPE</b> (MAE <b>${fmt(winMae, 0)} kWh</b>, ${fc.sampleCount} held-out mo)${fc.baselineWon ? " — simpler baseline won" : ""}.`;
   return `
     <div class="callout forecast-bridge no-print" role="region" aria-label="Forecasting resolution and 24-hour ML benchmark bridge">
-      <strong>Forecast resolution &amp; ML benchmark alignment (Monthly vs. 24-hour Day-Ahead):</strong>
-      Campus records for ${escapeHtml(d.title)} are utility-period totals, so this workspace forecasts <b>1 month ahead (${fmt(fc.forecastKwh, 0)} kWh/month · ${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day for ${fc.nextMonthLabel})</b>. ${accuracySummary}
-      For <b>1-day-ahead (24-hour) machine-learning vs. baseline forecasting</b> on sub-hourly/hourly interval meters — where Gradient Boosting beats lag repeat on SeoulTech (15.84% vs. 18.53% WAPE) while a historical profile baseline beats Gradient Boosting on CU-BEMS (39.05% vs. 44.95% WAPE) — use the Reference Benchmark Lab:
-      <div class="controls" style="margin-top:8px">
-        <a class="btn" href="#forecasts">${I("chart-no-axes-combined")} View 24h ML vs. Baseline (#forecasts)</a>
-        <a class="btn" href="#import">${I("cloud-upload")} Test 24h forecast with your CSV (#import)</a>
+      <div class="line" style="gap:8px;align-items:flex-start">
+        <div style="flex:1;min-width:240px">
+          <strong>Forecast scope (Monthly campus meter vs. 24h Day-Ahead ML):</strong>
+          ${escapeHtml(d.title)} provides monthly utility totals, forecasting <b>${fmt(fc.forecastKwh, 0)} kWh/month</b> (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day for ${fc.nextMonthLabel}). ${accuracySummary}
+        </div>
+        <div class="controls">
+          <a class="btn" href="#forecasts">${I("chart-no-axes-combined")} 24h ML vs. Baseline</a>
+          <a class="btn" href="#import">${I("cloud-upload")} Test your 24h CSV</a>
+        </div>
       </div>
+      <details style="margin-top:6px">
+        <summary>Why day-ahead (24h) ML forecasting runs on separate reference meters</summary>
+        <p style="margin-top:4px">One-day-ahead machine-learning forecasting requires sub-hourly or hourly interval meters. Rather than fabricating daily readings from monthly campus bills, Synergy benchmarks 24-hour Gradient Boosting &amp; Ridge regression on reported interval datasets — reporting honestly where ML wins (SeoulTech: 15.84% vs. 18.53% WAPE) and where a historical profile baseline beats ML (CU-BEMS: 39.05% vs. 44.95% WAPE).</p>
+      </details>
     </div>
   `;
 }
@@ -382,6 +392,10 @@ function renderForecastHorizonBridge(d, fc) {
 function renderWorkspaceStart(d, s, r, fit, fc) {
   const totalDays = _sum(d.days.slice(0, d.load.length)) || 1;
   const dailyAvg = r.base / totalDays;
+  const efMeta = activeEfMeta(d, s);
+  const emBase = computeEmissions({ baselineKwh: r.base, gridKwh: r.base, ef: s.ef, gasBasis: efMeta.gas });
+  const pot5Kwh = r.base * 0.05;
+  const pot10Kwh = r.base * 0.1;
   const shellBar = typeof renderUnifiedShellHeader === "function"
     ? renderUnifiedShellHeader(d, fc, "home", "#audit", "Energy Audit")
     : "";
@@ -389,21 +403,22 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
     ${shellBar}
     <header class="ws-heading suite-ws-head"><div>
       <div class="ws-context">${statusBadgeHtml(d)} ${typeof wapePillHtml === "function" ? wapePillHtml(fc) : ""} <span class="tabular">${period(d)}</span></div>
-      <h1>${d.title} · Living Campus Overview</h1>
+      <h1>${d.title} · Campus Energy &amp; Scope-2 Overview</h1>
       <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
       </div>${campusMedia(active)}
     </header>
     <div class="ws-grid">
       <section class="ws-card ws-period-card tabular" aria-labelledby="ws-period-title">
-        <h2 id="ws-period-title">Metered &amp; Forecast Snapshot</h2>
+        <h2 id="ws-period-title">Electricity, Forecast &amp; Scope-2 Snapshot</h2>
         <p class="ws-total">${fmt(r.base, 0)} <small>kWh</small></p>
-        <p>${d.isSynthetic ? "Simulated electricity load" : "Observed electricity"} across <strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} (${fmt(dailyAvg, 0)} kWh/day avg · Peak: <strong>${months[fit.peak]}</strong> at ${fmt(fit.daily[fit.peak], 0)} kWh/day)</p>
-        <p class="ws-coverage">Next-month forecast (${fc.nextMonthLabel}): <strong>${fmt(fc.forecastKwh, 0)} kWh</strong> (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day) · ${fc.scoresSuppressed || fc.selectedWapePct == null ? "Naive baseline" : `<strong>${escapeHtml(fc.winnerLabel)}</strong> · ${fmt(fc.selectedWapePct, 1)}% WAPE · MAE ${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh (${fc.sampleCount} test mo)`}</p>
+        <p>${d.isSynthetic ? "Simulated electricity load" : "Reported electricity"} across <strong>${d.load.length}</strong> ${d.load.length === 1 ? "month" : "months"} (<strong>${fmt(dailyAvg, 0)} kWh/day</strong> avg · Peak: <strong>${months[fit.peak]}</strong> at ${fmt(fit.daily[fit.peak], 0)} kWh/day)</p>
+        <p class="ws-coverage"><strong>Next-month forecast (${fc.nextMonthLabel}):</strong> ${fmt(fc.forecastKwh, 0)} kWh (${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day) · ${fc.scoresSuppressed || fc.selectedWapePct == null ? "Naive baseline" : `${escapeHtml(fc.winnerLabel)} · ${fmt(fc.selectedWapePct, 1)}% WAPE`}</p>
+        <p class="ws-coverage"><strong>Scope-2 baseline:</strong> ${emBase.available ? `<strong>${fmt(emBase.baselineTonnes, 1)} t ${efMeta.gas}</strong> (${escapeHtml(efMeta.label)})` : `Factor unset (${d.country} preset available in Audit)`} · <strong>What-if (potential, not verified):</strong> 5% = −${fmt(pot5Kwh, 0)} kWh${emBase.available ? ` (−${fmt((pot5Kwh * efMeta.value) / 1000, 2)} t)` : ""} · 10% = −${fmt(pot10Kwh, 0)} kWh${emBase.available ? ` (−${fmt((pot10Kwh * efMeta.value) / 1000, 2)} t)` : ""}</p>
       </section>
       <section class="ws-card ws-next" aria-labelledby="ws-next">
         <p class="sp-label" style="margin-bottom:6px">Step 2 of 4 · Recommended Next Action</p>
-        <h2 id="ws-next">Inspect monthly curve &amp; forecast error</h2>
-        <p>Review monthly consumption bars, unrecorded gaps, and chronological WAPE backtest scores in Energy Audit before comparing interventions.</p>
+        <h2 id="ws-next">Inspect trend, peak &amp; forecast error</h2>
+        <p>Review monthly consumption shifts, peak demand periods, Scope-2 factor sources, and WAPE/MAE backtest scores before selecting interventions.</p>
         <a class="btn solid" href="#audit?campus=${active}">Open Energy Audit ${I("arrow-right")}</a>
       </section>
     </div>
@@ -711,15 +726,15 @@ function homeUI(d, s, r, fit, fc) {
 
         <div class="decision-ledger">
           <div class="ledger-row"><span>Baseline grid use (${period(d)})</span><strong>${fmt(r.base, 0)} kWh</strong></div>
-          <div class="ledger-row"><span>Operational action savings</span><strong>−${fmt(r.saved, 0)} kWh</strong></div>
-          <div class="ledger-row"><span>Direct on-site PV used</span><strong>−${fmt(r.used, 0)} kWh</strong></div>
-          <div class="ledger-row highlight"><span>Projected grid imports</span><strong>${fmt(r.grid, 0)} kWh (−${fmt(r.pct, 1)}%)</strong></div>
+          <div class="ledger-row"><span>Potential operational reduction (modeled)</span><strong>Est. −${fmt(r.saved, 0)} kWh</strong></div>
+          <div class="ledger-row"><span>Potential on-site PV direct use</span><strong>Est. −${fmt(r.used, 0)} kWh</strong></div>
+          <div class="ledger-row highlight"><span>Projected grid imports (scenario)</span><strong>${fmt(r.grid, 0)} kWh (−${fmt(r.pct, 1)}%)</strong></div>
           <div class="ledger-row highlight">
-            <span>Avoided emissions (${period(d)})</span>
-            <strong>${em.available ? `${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas}` : "Unavailable (EF unset)"}</strong>
+            <span>Potential Scope-2 reduction (${period(d)})</span>
+            <strong>${em.available ? `Est. −${fmt(em.avoidedTonnes, 2)} t ${efMeta.gas}` : "Unavailable (EF unset)"}</strong>
           </div>
           <div class="ledger-row">
-            <span>Remaining operational emissions</span>
+            <span>Projected Scope-2 emissions</span>
             <strong>${em.available ? `${fmt(em.projectedTonnes, 2)} t ${efMeta.gas}` : "—"}</strong>
           </div>
         </div>

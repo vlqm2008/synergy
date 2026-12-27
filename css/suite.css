@@ -1135,7 +1135,67 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 #side .navlabel,
 .small,
 small {
-  font-size: max(12.5px, 0.8rem);
+  font-size: max(13px, 0.82rem);
+}
+#side .navlabel,
+#side summary,
+.workspace-context span,
+#side .team small {
+  color: #b8e2cf;
+  font-size: 0.78rem;
+}
+.lc-shell-kicker {
+  font-size: 0.78rem;
+}
+.lc-shell-period {
+  font-size: 0.86rem;
+}
+.lc-step-rail a {
+  font-size: 0.84rem;
+}
+.lc-roof-step {
+  font-size: 0.82rem;
+}
+
+/* Deduplicate Workspace navigation:
+   1. When permanent left sidebar is visible (>1080px), hide the redundant 6-tab .lc-step-rail
+   2. When .lc-shell-strip precedes .ctx-bar (#solar, #agent, ?view=detail), hide the duplicate .ctx-top title row */
+@media (min-width: 1081px) {
+  .lc-shell-strip .lc-step-rail {
+    display: none;
+  }
+  .lc-shell-strip {
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+}
+#page .lc-shell-strip + .ctx-bar .ctx-top {
+  display: none;
+}
+#page .lc-shell-strip + .ctx-bar .kpi-strip {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Compact comfortable vertical rhythm on 1024x576 short landscape screens */
+@media (max-width: 1080px) {
+  #bar {
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+  .lc-shell-strip {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .lc-step-rail {
+    padding-top: 7px;
+    gap: 5px;
+  }
+  .lc-step-rail a {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
 }
 dialog {
   overscroll-behavior: contain;

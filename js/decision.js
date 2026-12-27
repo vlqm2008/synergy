@@ -315,11 +315,17 @@ function decisionPlan(d, s, r, fit, fc) {
       </div>`
     : "";
 
+  const efMeta = activeEfMeta(d, s);
+  const whatIf5Kwh = r.base * 0.05;
+  const whatIf10Kwh = r.base * 0.1;
+  const whatIf5Co2 = efMeta.available ? ` (−${fmt((whatIf5Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas})` : "";
+  const whatIf10Co2 = efMeta.available ? ` (−${fmt((whatIf10Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas})` : "";
+
   return `${decisionContext(
     d,
     fc,
-    "Compare Reproducible Actions",
-    "Edit assumptions on the left and inspect live kWh, Scope-2 carbon, and formula proof in the sticky summary.",
+    "Compare Scenarios & What-If Reductions",
+    "Tune operational assumptions on the left and compare potential electricity and Scope-2 emission reductions against 5% and 10% what-if benchmarks.",
     "plan",
     "#report",
     "Decision report"
@@ -330,7 +336,7 @@ function decisionPlan(d, s, r, fit, fc) {
   <div class="lc-mobile-sticky-result tabular no-print" id="plan-mobile-sticky" aria-live="polite">
     <div>
       <span id="mobile-live-name">${decisionNames[activeChoice]}</span>
-      <strong id="mobile-live-kwh">— kWh</strong>
+      <strong id="mobile-live-kwh">Est. — kWh (potential)</strong>
     </div>
     <a class="btn solid" href="#report">Open Report →</a>
   </div>
@@ -344,28 +350,40 @@ function decisionPlan(d, s, r, fit, fc) {
           <form class="ws-card dc-option ${activeChoice === id ? "is-selected-action" : ""}" data-decision="${id}">
             <div class="line" style="margin-bottom:4px">
               <h2 style="margin:0">${decisionNames[id]}</h2>
-              <span class="lc-pill ${activeChoice === id ? "lc-pill-light-reported" : "lc-pill-light-cyan"}" data-selected-pill="${id}">${activeChoice === id ? "Active choice" : "Option"}</span>
+              <span class="lc-pill ${activeChoice === id ? "lc-pill-light-reported" : "lc-pill-light-cyan"}" data-selected-pill="${id}">${activeChoice === id ? "Active scenario" : "Scenario option"}</span>
             </div>
             <p>${description}</p>
             <div class="dc-fields">${fields}</div>
             <output aria-live="polite" class="dc-result tabular"></output>
-            <button class="solid" type="submit">Select &amp; build A4 report →</button>
+            <button class="solid" type="submit">Select scenario &amp; build A4 report →</button>
           </form>`
           )
           .join("")}
       </div>
+      <div class="ws-card tabular" style="margin-top:14px">
+        <div class="line" style="margin-bottom:6px">
+          <h3 style="margin:0">Campus What-If Benchmarks (5% &amp; 10% Potential Reduction)</h3>
+          <span class="tag tag-assumption">Potential · Not verified</span>
+        </div>
+        <p style="margin:0 0 8px">Reference screening scenarios across ${d.title} baseline (${decisionEnergy(r.base)} · Scope-2 purchased electricity${efMeta.available ? ` · ${escapeHtml(efMeta.label)}` : ""}):</p>
+        <div class="grid-2">
+          <div class="callout" style="margin:0"><strong>5% What-If Scenario:</strong> Est. −${fmt(whatIf5Kwh, 0)} kWh${whatIf5Co2} <small>(potential, requires M&amp;V)</small></div>
+          <div class="callout" style="margin:0"><strong>10% What-If Scenario:</strong> Est. −${fmt(whatIf10Kwh, 0)} kWh${whatIf10Co2} <small>(potential, requires M&amp;V)</small></div>
+        </div>
+      </div>
       ${decisionExtraForms(d)}
     </div>
 
-    <aside class="ws-card lc-plan-live-aside tabular" aria-label="Live decision impact summary">
-      <p class="sp-label" style="margin-bottom:6px">Live Impact Ledger · ${d.title}</p>
+    <aside class="ws-card lc-plan-live-aside tabular" aria-label="Live scenario estimate summary">
+      <p class="sp-label" style="margin-bottom:6px">Scenario Estimate · ${d.title}</p>
       <h2 id="live-aside-title" style="margin-bottom:6px">${decisionNames[activeChoice]}</h2>
-      <div class="lc-live-big" id="live-aside-kwh">3,200.0 kWh</div>
-      <p id="live-aside-carbon" style="font-weight:750;color:var(--lc-energy-ink);margin-bottom:12px">2.109 t CO₂ avoided</p>
+      <div class="lc-live-big" id="live-aside-kwh">Est. 3,200.0 kWh</div>
+      <p id="live-aside-carbon" style="font-weight:750;color:var(--lc-energy-ink);margin-bottom:12px">Est. −2.109 t CO₂ (Scope 2 · potential)</p>
       <dl class="lc-live-dl">
         <div><dt>Baseline (${period(d)})</dt><dd>${decisionEnergy(r.base)}</dd></div>
-        <div><dt>Grid use after action</dt><dd id="live-aside-grid">—</dd></div>
-        <div><dt>Share of baseline</dt><dd id="live-aside-pct">—</dd></div>
+        <div><dt>Projected grid use (scenario)</dt><dd id="live-aside-grid">—</dd></div>
+        <div><dt>Potential reduction share</dt><dd id="live-aside-pct">—</dd></div>
+        <div><dt>Scope-2 grid factor</dt><dd>${efMeta.available ? escapeHtml(efMeta.label) : "Unset"}</dd></div>
         <div><dt>Transparent formula</dt><dd><code id="live-aside-formula">—</code></dd></div>
       </dl>
       ${typeof isMissingFactor === "function" && isMissingFactor(s.ef) && typeof renderMissingEfPrompt === "function" ? renderMissingEfPrompt(d) : ""}
@@ -398,12 +416,15 @@ function bindDecisionPlan(d, s, r) {
     if ($("#live-aside-title")) $("#live-aside-title").textContent = decisionNames[preferred];
     if ($("#mobile-live-name")) $("#mobile-live-name").textContent = decisionNames[preferred];
     if (est.valid) {
-      const kwhTxt = `${decisionEnergy(est.savedKwh)} saved`;
+      const kwhTxt = `Est. −${decisionEnergy(est.savedKwh)} (potential)`;
+      const carbonTxt = est.emissions.available
+        ? `Est. −${decisionCarbon(est)} (Scope 2 · not verified)`
+        : "Grid factor required";
       if ($("#live-aside-kwh")) $("#live-aside-kwh").textContent = kwhTxt;
-      if ($("#mobile-live-kwh")) $("#mobile-live-kwh").textContent = `${kwhTxt} · ${decisionCarbon(est)}`;
-      if ($("#live-aside-carbon")) $("#live-aside-carbon").textContent = `${decisionCarbon(est)} avoided`;
+      if ($("#mobile-live-kwh")) $("#mobile-live-kwh").textContent = `${kwhTxt} · ${est.emissions.available ? "−" + decisionCarbon(est) : "EF unset"}`;
+      if ($("#live-aside-carbon")) $("#live-aside-carbon").textContent = carbonTxt;
       if ($("#live-aside-grid")) $("#live-aside-grid").textContent = decisionEnergy(est.grid);
-      if ($("#live-aside-pct")) $("#live-aside-pct").textContent = `−${fmt(est.savingsPct, 2)}%`;
+      if ($("#live-aside-pct")) $("#live-aside-pct").textContent = `−${fmt(est.savingsPct, 2)}% (potential)`;
       if ($("#live-aside-formula")) $("#live-aside-formula").textContent = est.formula;
     } else {
       if ($("#live-aside-kwh")) $("#live-aside-kwh").textContent = "Check inputs";
@@ -428,7 +449,7 @@ function bindDecisionPlan(d, s, r) {
         ? decisionEstimate(id, d, s, r, true)
         : { valid: false, error: "Enter all inputs as valid, nonnegative numbers." };
       output.innerHTML = est.valid
-        ? `<strong>${decisionEnergy(est.savedKwh)} saved</strong><span>${decisionCarbon(est)} avoided · ${fmt(est.savingsPct, 2)}% of baseline</span><small>${est.formula}</small>`
+        ? `<strong>Est. −${decisionEnergy(est.savedKwh)} (potential scenario)</strong><span>${est.emissions.available ? `Est. −${decisionCarbon(est)} (Scope 2 · not verified)` : "Grid factor required"} · ${fmt(est.savingsPct, 2)}% of baseline</span><small>${est.formula}</small>`
         : `<span class="err-text">${est.error}</span>`;
       const extraError = decisionExtraError(id, d, s);
       if (extraError) {
@@ -451,7 +472,7 @@ function bindDecisionPlan(d, s, r) {
           f.classList.toggle("is-selected-action", match);
           const pill = f.querySelector("[data-selected-pill]");
           if (pill) {
-            pill.textContent = match ? "Active choice" : "Option";
+            pill.textContent = match ? "Active scenario" : "Scenario option";
             pill.className = `lc-pill ${match ? "lc-pill-light-reported" : "lc-pill-light-cyan"}`;
           }
         });
@@ -512,9 +533,9 @@ function decisionReport(d, s, r, fit, fc) {
     </div>
 
     <div class="dc-metrics tabular" style="margin-top:14px">
-      <div><span>Potential electricity saved (modeled)</span><strong>${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</strong></div>
-      <div><span>Remaining grid electricity</span><strong>${decisionEnergy(est.grid)}</strong></div>
-      <div><span>Scope-2 emissions avoided</span><strong>${decisionCarbon(est)}</strong></div>
+      <div><span>Potential electricity reduction (modeled)</span><strong>Est. −${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</strong></div>
+      <div><span>Projected remaining grid electricity</span><strong>${decisionEnergy(est.grid)}</strong></div>
+      <div><span>Potential Scope-2 reduction (not verified)</span><strong>${est.emissions.available ? `Est. −${decisionCarbon(est)}` : "Factor required"}</strong></div>
     </div>
 
     <dl class="tabular">

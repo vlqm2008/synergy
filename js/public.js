@@ -90,9 +90,9 @@ function campusCaseStudy() {
       <p>University-wide · Jan–Dec 2024 · 15.2% forecast WAPE (10 test mo)</p>
     </div>
     <div>
-      <p class="sp-label">Modeled pilot retrofit</p>
-      <strong>3,200 kWh avoided</strong>
-      <p><code>100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000</code> · 2.109 t CO₂ avoided</p>
+      <p class="sp-label">Modeled pilot scenario (potential)</p>
+      <strong>Est. −3,200 kWh (not verified)</strong>
+      <p><code>100 fixtures × (40 − 24) W × 2,000 h ÷ 1,000</code> · Est. −2.109 t CO₂ (Scope 2)</p>
     </div>
   </div>
   <div class="suite-case-verify">

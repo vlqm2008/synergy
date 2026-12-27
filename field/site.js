@@ -57,22 +57,22 @@ const notes = {
 const modeCopy = {
   lighting: {
     name: "Lighting retrofit",
-    layer: "Lighting circuit",
-    afterTag: "AFTER · LED Retrofit",
+    layer: "Lighting circuit · Scenario",
+    afterTag: "SCENARIO · LED Retrofit",
     prompt: "Replace higher-wattage lamps with efficient LEDs across a reported operating schedule.",
     verify: "Confirm lamp wattage and runtime, then meter the pilot circuit on matched occupied days before and after replacing lamps."
   },
   heat: {
     name: "Hotter month",
-    layer: "Cooling demand stress",
-    afterTag: "STRESSED · +°C Month",
+    layer: "Cooling stress · Scenario",
+    afterTag: "SCENARIO · +°C Month",
     prompt: "Apply warming (+°C) and an explicit cooling sensitivity to one recorded month.",
     verify: "Pair monthly electricity and temperature records. Check occupancy and cooling schedules before attributing load shifts to heat."
   },
   reuse: {
     name: "Equipment reuse",
-    layer: "Circular fixture ledger",
-    afterTag: "AFTER · Circular Ledger",
+    layer: "Circular ledger · Scenario",
+    afterTag: "SCENARIO · Circular Ledger",
     prompt: "Allocate 100 existing fixtures across keeping in service, reuse elsewhere, and recycling.",
     verify: "Count and tag fixtures physically. Confirm whether each unit stays in service, moves to secondary spaces, or ships for recycling."
   }
@@ -81,22 +81,22 @@ const modeCopy = {
 const modeCopyVi = {
   lighting: {
     name: "Thay đèn LED tiết kiệm điện",
-    layer: "Mạch chiếu sáng",
-    afterTag: "SAU · Thay đèn LED",
+    layer: "Mạch chiếu sáng · Kịch bản",
+    afterTag: "KỊCH BẢN · Thay đèn LED",
     prompt: "Thay bóng công suất cao bằng đèn LED hiệu suất cao theo lịch vận hành đã báo cáo.",
     verify: "Xác nhận công suất bóng (W) và giờ bật thực tế, sau đó đo công tơ phụ trên mạch thí điểm trước và sau khi thay."
   },
   heat: {
     name: "Kịch bản tháng nóng hơn",
-    layer: "Áp lực tải làm mát",
-    afterTag: "MÔ PHỎNG · +°C",
+    layer: "Tải làm mát · Kịch bản",
+    afterTag: "KỊCH BẢN · +°C",
     prompt: "Áp mức tăng nhiệt độ (+°C) và độ nhạy làm mát giả định cho một tháng đã ghi nhận.",
     verify: "Đối chiếu hóa đơn điện tháng với nhiệt độ trung bình, đồng thời kiểm tra lịch học và lịch bật điều hòa."
   },
   reuse: {
     name: "Tái sử dụng thiết bị",
-    layer: "Sổ kiểm kê thiết bị tuần hoàn",
-    afterTag: "SAU · Kiểm kê tuần hoàn",
+    layer: "Kiểm kê tuần hoàn · Kịch bản",
+    afterTag: "KỊCH BẢN · Tuần hoàn",
     prompt: "Phân bổ 100 bộ đèn hiện hữu cho các hướng: giữ lại vận hành, điều chuyển tái sử dụng và gửi tái chế.",
     verify: "Kiểm đếm và gắn nhãn thực tế từng bộ đèn để xác nhận số lượng giữ lại, điều chuyển nội bộ hoặc bàn giao tái chế."
   }
@@ -163,26 +163,7 @@ function buildWorkspaceLinks() {
     a.href = `./workspace.html#report?campus=${campus.id}`;
   });
 
-  // Keep Workspace decisionStore (syn-decisions-1) seamlessly synchronized on the same origin
-  try {
-    const store = JSON.parse(localStorage.getItem("syn-decisions-1")) || {};
-    const entry = store[campus.id] || {
-      lighting: { ...defaults.lighting },
-      schedule: { kw: 8, hours: 200, confirmed: false },
-      selected: "lighting"
-    };
-    entry.lighting = {
-      count: vLight.count,
-      before: vLight.before,
-      after: Math.min(vLight.before, vLight.after),
-      hours: vLight.hours
-    };
-    entry.selected = "lighting";
-    store[campus.id] = entry;
-    localStorage.setItem("syn-decisions-1", JSON.stringify(store));
-  } catch {
-    // Storage unavailable in private mode; URL query params still carry full state
-  }
+  // Workspace imports explicit scenario parameters on navigation only.
 }
 
 function selectHeroScene(key) {
@@ -386,6 +367,30 @@ function setCampus(id) {
   $("#fc-kwh-value").textContent = `${intFmt.format(fcVal)} kWh`;
   $("#fc-method-note").textContent = isVi && vn ? vn.fcMethod : metadata.fcMethod;
 
+  const efByCampus = {
+    vku: {
+      en: "<strong>Scope-2 grid factor:</strong> 0.6592 kg CO₂/kWh · Vietnam 2023 (DCC / Quacert)",
+      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.6592 kg CO₂/kWh · Việt Nam 2023 (Cục BĐKH / Quacert)"
+    },
+    jnu: {
+      en: "<strong>Scope-2 grid factor:</strong> 0.4173 kg CO₂e/kWh · South Korea 2023 (MCEE)",
+      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.4173 kg CO₂e/kWh · Hàn Quốc 2023 (Bộ MCEE)"
+    },
+    kmutnb: {
+      en: "<strong>Scope-2 grid factor:</strong> 0.5562 kg CO₂/kWh · Thailand 2026 (TGO · illustrative on simulated load)",
+      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.5562 kg CO₂/kWh · Thái Lan 2026 (TGO · minh họa trên tải mô phỏng)"
+    }
+  };
+  if ($("#ef-source-note")) {
+    const efLine = efByCampus[campus.id] || efByCampus.vku;
+    $("#ef-source-note").innerHTML = isVi ? efLine.vi : efLine.en;
+  }
+  if ($("#forecast-scope-note")) {
+    $("#forecast-scope-note").innerHTML = isVi
+      ? `<strong>Phạm vi dự báo thực tế:</strong> Dữ liệu cấp trường là tổng điện theo tháng (dự báo tháng kế tiếp &amp; trung bình kWh/ngày). Dự báo ML 1 ngày trước (24h) được trình diễn trên dữ liệu theo giờ tại <a href="./workspace.html#forecasts">Workspace #forecasts</a>.`
+      : `<strong>Forecast scope:</strong> Campus datasets are monthly totals (next-month kWh &amp; daily avg kWh/day). Day-ahead (24h) ML vs. baseline forecasting is demonstrated on hourly reference meters in <a href="./workspace.html#forecasts">Workspace #forecasts</a>.`;
+  }
+
   // Story Chapter 2 & HUD badges
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
@@ -507,7 +512,7 @@ function controlsMarkup() {
 function summarize() {
   const v = experiments[mode];
   const vi = isViLang();
-  const baseTotal = campus.load.reduce((a, b) => a + b, 0);
+  const simulated = notes[campus.id].kind === "simulated"; const baseTotal = campus.load.reduce((a, b) => a + b, 0);
 
   if (mode === "lighting") {
     const deltaW = Math.max(0, v.before - v.after);
@@ -515,24 +520,25 @@ function summarize() {
     const avoidedTonnes = campus.ef ? (kwh * campus.ef.value) / 1000 : null;
     const baseTonnes = campus.ef ? (baseTotal * campus.ef.value) / 1000 : null;
     const carbonShort = avoidedTonnes != null
-      ? vi ? `Giảm tiềm năng ${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : `${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} avoided`
+      ? vi ? `Ước tính −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)` : `Est. −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`
       : vi ? "Chưa gán hệ số EF" : "Grid EF unset";
     const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : vi ? " · Chưa có hệ số phát thải lưới" : " · Grid factor unavailable";
     return {
       label: vi ? "Điện năng tiết kiệm tiềm năng (mô phỏng)" : "Potential electricity saved (modeled)",
       amount: kwh,
       unit: "kWh",
-      result: vi ? `Tiết kiệm tiềm năng ${number.format(kwh)} kWh${emissionsNote}` : `${number.format(kwh)} kWh potential savings${emissionsNote}`,
+      hudImpact: vi ? `Ước tính −${number.format(kwh)} kWh (tiềm năng)` : `Est. −${number.format(kwh)} kWh (potential)`,
+      result: vi ? `Ước tính −${number.format(kwh)} kWh (tiềm năng, chưa xác minh)${emissionsNote}` : `Est. −${number.format(kwh)} kWh (potential, not verified)${emissionsNote}`,
       formula: `${v.count} fixtures × (${v.before} − ${Math.min(v.before, v.after)}) W × ${intFmt.format(v.hours)} h ÷ 1,000 = ${number.format(kwh)} kWh.`,
       carbonShort,
       beforeEyebrow: vi ? `TRƯỚC · MẠCH NỀN ${v.before} W` : `BEFORE · ${v.before} W BASELINE CIRCUIT`,
       beforeMain: `${intFmt.format(baseTotal)} kWh`,
-      beforeSub: baseTonnes != null ? `${vi ? "Nền ghi nhận" : "Recorded baseline"} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : vi ? "Điện nền kỳ ghi nhận" : "Recorded campus period baseline",
-      afterEyebrow: vi ? `SAU · ĐÈN LED ${Math.min(v.before, v.after)} W` : `AFTER · ${Math.min(v.before, v.after)} W LED RETROFIT`,
+      beforeSub: baseTonnes != null ? `${simulated ? (vi ? "Nền mô phỏng" : "Simulated baseline") : vi ? "Nền ghi nhận" : "Reported baseline"} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : vi ? "Điện nền kỳ ghi nhận" : "Reported campus period baseline",
+      afterEyebrow: vi ? `KỊCH BẢN · ĐÈN LED ${Math.min(v.before, v.after)} W` : `SCENARIO · ${Math.min(v.before, v.after)} W LED RETROFIT`,
       afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
-      afterSub: `−${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "EF unset"})`,
-      deltaChip: `−${number.format(kwh)} kWh`,
-      carbonChip: avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Factor unset",
+      afterSub: `${vi ? "Ước tính" : "Est."} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} · ${vi ? "tiềm năng" : "potential"}` : vi ? "Chưa gán EF" : "EF unset"})`,
+      deltaChip: `${vi ? "Ước tính" : "Est."} −${number.format(kwh)} kWh`,
+      carbonChip: avoidedTonnes != null ? `${vi ? "Ước tính" : "Est."} −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Factor unset",
       cues: { mode, amount: kwh, count: v.count, before: v.before, after: v.after }
     };
   }
@@ -550,9 +556,9 @@ function summarize() {
       result: vi ? `+${number.format(added)} kWh tăng thêm trong ${monthNames[v.month]}` : `+${number.format(added)} kWh added in ${fullMonths[v.month]}`,
       formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[v.month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
       carbonShort,
-      beforeEyebrow: `${vi ? "GHI NHẬN" : "RECORDED"} · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
+      beforeEyebrow: `${simulated ? (vi ? "MÔ PHỎNG" : "SIMULATED") : vi ? "GHI NHẬN" : "RECORDED"} · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
       beforeMain: `${intFmt.format(monthBase)} kWh`,
-      beforeSub: vi ? `${days} ngày · nền tháng thực tế` : `${days} calendar days · observed month baseline`,
+      beforeSub: simulated ? (vi ? "Nền tháng mô phỏng" : "Simulated monthly baseline") : vi ? `${days} ngày · nền tháng thực tế` : `${days} calendar days · observed month baseline`,
       afterEyebrow: vi ? `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C` : `STRESSED · +${v.delta} °C WARMER MONTH`,
       afterMain: `${intFmt.format(monthBase + added)} kWh`,
       afterSub: `+${number.format(added)} kWh (${carbonShort})`,
@@ -605,9 +611,9 @@ function updateExperiment(animate = false) {
 
   // Sync Story HUD + Chapter 4
   $("#model-layer").textContent = info.layer;
-  $("#hud-impact").textContent = summary.result.split(" · ")[0];
+  $("#hud-impact").textContent = summary.hudImpact || summary.result.split(" · ")[0];
   $("#hud-carbon").textContent = summary.carbonShort;
-  if ($("#ch4-result")) $("#ch4-result").textContent = `${summary.result.split(" · ")[0]} · ${summary.carbonShort}`;
+  if ($("#ch4-result")) $("#ch4-result").textContent = `${summary.hudImpact || summary.result.split(" · ")[0]} · ${summary.carbonShort}`;
   if ($("#ch4-formula")) $("#ch4-formula").textContent = summary.formula;
 
   // Sync Before / After Energy Shift Stage
@@ -619,7 +625,7 @@ function updateExperiment(animate = false) {
   $("#after-load-num").textContent = summary.afterMain;
   $("#after-load-sub").textContent = summary.afterSub;
 
-  const baseTotal = campus.load.reduce((a, b) => a + b, 0);
+  const simulated = notes[campus.id].kind === "simulated"; const baseTotal = campus.load.reduce((a, b) => a + b, 0);
   $("#shift-m-base").textContent = `${intFmt.format(baseTotal)} kWh`;
   $("#shift-m-delta-label").textContent =
     mode === "heat"
@@ -766,7 +772,7 @@ function downloadDecision() {
     factor,
     `Boundary: ${notes[campus.id].limit}`,
     `On-site verification: ${info.verify}`,
-    `Workspace deep link: https://vlqm2008.github.io/synergy/workspace.html#plan?campus=${campus.id}`
+    `Workspace deep link: ${$("[data-workspace-plan]").href}`
   ]
     .filter(Boolean)
     .join("\r\n\r\n");

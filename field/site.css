@@ -3012,3 +3012,52 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== READABILITY & 1024x576 SECONDARY TYPOGRAPHY POLISH ==================== */
+.evidence-scope-box {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #f3faf6;
+  border: 1px solid #c3e4d4;
+  display: grid;
+  gap: 6px;
+}
+.evidence-scope-box p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #1c3a30;
+}
+.evidence-scope-box a {
+  color: #0b5a46;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Raise secondary text floor so captions/badges are comfortable at 1024x576 and desktop */
+.mini-label,
+#fc-method-note,
+.hud-label,
+.hud-sub,
+.approx-badge,
+.shift-pane-sub,
+.shift-metric span,
+.netzero-roadmap span,
+.anomaly-card p {
+  font-size: max(0.83rem, 13.2px);
+  line-height: 1.45;
+}
+.netzero-roadmap strong {
+  font-size: 0.88rem;
+}
+@media (max-width: 1100px) and (max-height: 640px) {
+  .section-pad {
+    padding-block: 44px;
+  }
+  .hero-inner {
+    min-height: 0;
+    padding-block: 24px 32px;
+  }
+}

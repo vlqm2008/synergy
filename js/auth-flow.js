@@ -1,6 +1,6 @@
 // Synergy Supabase Auth & Guest Session Bridge (Static GitHub Pages Ready)
 // - Never stores passwords locally (removes any legacy prototype localStorage keys).
-// - Hides unconfigured auth triggers automatically (zero fake buttons).
+// - Keep guest access available when authentication is unavailable.
 // - Guests always retain 100% access to Landing and Workspace without signing in.
 (function () {
   const LEGACY_ACCOUNTS_KEY = "syn-local-accounts-1";
@@ -229,10 +229,7 @@
     });
 
     document.querySelectorAll("[data-syn-auth-btn], [data-open-auth], .foot-login-btn").forEach((el) => {
-      if (!configured) {
-        el.hidden = true;
-        return;
-      }
+
       el.hidden = false;
       if (activeSession?.user) {
         const user = activeSession.user;
@@ -274,7 +271,11 @@
     const authBtn = e.target.closest("[data-open-auth], [data-syn-auth-btn]");
     if (authBtn) {
       e.preventDefault();
-      if (!cfg.isSupabaseConfigured) return;
+      if (!cfg.isSupabaseConfigured) {
+        const target = document.getElementById("bar") ? location.hash : document.querySelector("[data-workspace-plan]")?.hash;
+        location.href = "./login.html?next=" + encodeURIComponent(target || "");
+        return;
+      }
       if (activeSession?.user) toggleAccountMenu(authBtn);
       else {
         captureDraftFromLanding();
@@ -285,12 +286,10 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     syncAuthTriggers();
-    if (!cfg.isSupabaseConfigured) return;
-
-    // Inject Workspace top-bar account trigger ONLY when Supabase Auth is configured
+    // Keep the Workspace entry available in guest mode.
     const bar = document.getElementById("bar");
     const injectBarAuthBtn = () => {
-      if (!bar || !cfg.isSupabaseConfigured) return;
+      if (!bar) return;
       const slot = bar.querySelector(".bar-actions-slot");
       if (slot && !bar.querySelector("[data-syn-auth-btn]")) {
         const b = document.createElement("button");
@@ -309,6 +308,7 @@
       new MutationObserver(injectBarAuthBtn).observe(bar, { childList: true, subtree: true });
     }
 
+    if (!cfg.isSupabaseConfigured) return;
     try {
       const client = await getClient();
       await refreshSession();
