@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { startBrowser } from "./helpers/browser.mjs";
+import { startServer } from "./helpers/server.mjs";
+
+let server;
+let browser;
+before(async () => { [server, browser] = await Promise.all([startServer(), startBrowser()]); });
+after(async () => { await browser?.close(); await server?.close(); });
+
+async function onWorkspace(hash, options, check) {
+  const page = await browser.open(`${server.url}/workspace.html#${hash}`, options);
+  try {
+    await check(page);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
+for (const campus of ["vku", "jnu", "kmutnb"]) {
+  test(`sidebar buttons fit and stay readable for ${campus}`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
+    const buttons = await page.run(() => {
+      // A canvas turns any CSS colour, color-mix() included, into plain RGB.
+      const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const luminance = (colour) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = colour;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return [...document.querySelectorAll(".side-campus-pills button, .side-quick-links .link")].map((el) => {
+        const box = el.getBoundingClientRect();
+        const pod = el.parentElement.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const text = range.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)];
+        return {
+          text: el.innerText, group: el.parentElement.className, width: box.width, height: box.height, top: box.top, on: el.classList.contains("is-on"),
+          insidePod: box.left >= pod.left && box.right <= pod.right,
+          textFits: text.left >= box.left && text.right <= box.right,
+          contrast: (light + 0.05) / (dark + 0.05)
+        };
+      });
+    });
+    assert.equal(buttons.length, 5);
+    for (const button of buttons) {
+      const first = buttons.find((other) => other.group === button.group);
+      assert.ok(button.insidePod, `${button.text} leaves its box`);
+      assert.ok(button.textFits, `${button.text} is cut off`);
+      for (const side of ["width", "height", "top"]) assert.ok(Math.abs(button[side] - first[side]) < 1, `${button.text} has a different ${side}`);
+      if (button.on) assert.ok(button.contrast >= 4.5, `${button.text} contrast is ${button.contrast.toFixed(2)}`);
+    }
+    assert.equal(buttons.filter((button) => button.on).length, 1);
+  }));
+}
+
+test("top bar buttons share one height and centre line", () => onWorkspace("home?campus=vku", {}, async (page) => {
+  const boxes = await page.run(() => [...document.querySelectorAll("#bar a, #bar button")].filter((el) => el.offsetParent).map((el) => {
+    const box = el.getBoundingClientRect();
+    return { text: el.innerText, height: box.height, centre: box.top + box.height / 2 };
+  }));
+  assert.ok(boxes.length >= 3);
+  boxes.forEach((box) => {
+    assert.ok(Math.abs(box.height - boxes[0].height) < 1, `${box.text} is ${box.height}px high, not ${boxes[0].height}px`);
+    assert.ok(Math.abs(box.centre - boxes[0].centre) < 1, `${box.text} is off the centre line`);
+  });
+}));
+
+const VIEWS = ["home", "audit", "plan", "report", "solar", "agent", "sources", "tools", "choose"];
+for (const [width, height] of [[1440, 900], [375, 812]]) {
+  test(`every workspace page opens and has a home button at ${width}px`, () => onWorkspace("home?campus=vku", { width, height }, async (page) => {
+    for (const view of VIEWS) {
+      await page.run((next) => { location.hash = `${next}?campus=vku`; }, view);
+      await page.until((next) => {
+        const button = [...document.querySelectorAll(".bar-home")].find((el) => el.offsetParent);
+        return location.hash.startsWith(`#${next}`) && button && document.querySelector("h1, h2");
+      }, view);
+      assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth), `${view} scrolls sideways`);
+    }
+    await page.run(() => [...document.querySelectorAll(".bar-home")].find((el) => el.offsetParent).click());
+    await page.until(() => location.pathname.endsWith("/index.html") && document.querySelector(".hero"));
+  }));
+}

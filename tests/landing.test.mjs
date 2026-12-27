@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { startBrowser } from "./helpers/browser.mjs";
+import { startServer } from "./helpers/server.mjs";
+
+let server;
+let browser;
+before(async () => { [server, browser] = await Promise.all([startServer(), startBrowser()]); });
+after(async () => { await browser?.close(); await server?.close(); });
+
+/** Opens the landing page, runs the checks, and fails on any script error or missing file. */
+async function onLanding(options, check) {
+  const page = await browser.open(`${server.url}/index.html${options.query ?? ""}`, options);
+  try {
+    await check(page);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
+const heroState = () => ({
+  video: document.querySelector(".hero-clip.is-active").dataset.clip,
+  card: document.querySelector('[data-rail-campus][aria-pressed="true"]').dataset.railCampus,
+  link: new URL(document.querySelector("[data-workspace]").href).hash.split("campus=")[1]
+});
+
+for (const width of [1440, 1100, 940]) {
+  test(`header items share one height and centre line at ${width}px`, () => onLanding({ width }, async (page) => {
+    const items = await page.run(() => [...document.querySelectorAll(".head-inner > nav a, .head-actions > *")].map((el) => {
+      const box = el.getBoundingClientRect();
+      return { text: el.innerText, height: box.height, centre: box.top + box.height / 2, left: box.left, right: box.right };
+    }));
+    const bar = await page.run(() => { const box = document.querySelector(".head-inner").getBoundingClientRect(); return { centre: box.top + box.height / 2, right: box.right }; });
+    assert.equal(items.length, 6);
+    items.forEach((item, i) => {
+      assert.equal(item.height, 44, item.text);
+      assert.ok(Math.abs(item.centre - bar.centre) <= 1, `${item.text} is off the centre line`);
+      assert.ok(item.right <= bar.right, `${item.text} leaves the bar`);
+      if (i) assert.ok(item.left > items[i - 1].right, `${item.text} overlaps ${items[i - 1].text}`);
+    });
+  }));
+}
+
+for (const [width, height] of [[1440, 900], [1024, 700], [690, 900], [375, 812]]) {
+  test(`landing page fits a ${width}px screen in English and Vietnamese`, () => onLanding({ width, height }, async (page) => {
+    for (const lang of ["en", "vi"]) {
+      await page.run((next) => { if (document.documentElement.lang !== next) document.querySelector("[data-lang-toggle]").click(); }, lang);
+      await page.until((next) => document.documentElement.lang === next, lang);
+      assert.equal(await page.run(() => document.documentElement.scrollWidth - innerWidth), 0, `${lang} scrolls sideways`);
+      const covered = await page.run(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const hit = (a, b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+        return ["#hero-prev", "#hero-play", "#hero-next"].flatMap((button) =>
+          ["#hero-title", ".hero-lede", ".hero-actions", ".rail-inner"].filter((text) => hit(box(button), box(text))).map((text) => `${button} covers ${text}`));
+      });
+      assert.deepEqual(covered, [], lang);
+    }
+  }));
+}
+
+test("campus cards and arrows keep the video, card and workspace link together", () => onLanding({}, async (page) => {
+  const click = (selector) => page.run((target) => document.querySelector(target).click(), selector);
+  const expect = async (id) => assert.deepEqual(await page.run(heroState), { video: id, card: id, link: id });
+  await click('[data-rail-campus="kmutnb"]');
+  await expect("kmutnb");
+  await page.until(() => { const clip = document.querySelector(".hero-clip.is-active"); return !clip.paused && clip.loop; });
+  await click("#hero-next");
+  await expect("vku");
+  await click("#hero-prev");
+  await expect("kmutnb");
+  await new Promise((resolve) => setTimeout(resolve, 5000)); // longer than one 4.5 s rotation step
+  await expect("kmutnb");
+}));
+
+test("the hero moves to the next campus by itself, card included", () => onLanding({}, async (page) => {
+  await page.until(() => document.querySelector(".hero-clip.is-active").dataset.clip === "jnu");
+  assert.deepEqual(await page.run(heroState), { video: "jnu", card: "jnu", link: "jnu" });
+}));
+
+test("reduced motion starts paused and the play button works", () => onLanding({ reducedMotion: true }, async (page) => {
+  const pressed = () => document.querySelector("#hero-play").getAttribute("aria-pressed");
+  await page.until(() => document.querySelector("#hero-play").getAttribute("aria-pressed") === "false");
+  await page.run(() => document.querySelector("#hero-play").click());
+  assert.equal(await page.run(pressed), "true");
+}));
+
+test("the mouse wheel turns the 3D building, then lets the page scroll", () => onLanding({ reducedMotion: true, query: "?campus=vku" }, async (page) => {
+  await page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.until(() => document.querySelector("#model-stage").dataset.ready === "true");
+  await page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
+  const { x, y } = await page.run(() => { const box = document.querySelector("#model-stage").getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; });
+  const read = () => page.run(() => ({ angle: parseInt(document.querySelector("#orbit-value").textContent, 10), scroll: Math.round(scrollY) }));
+  const wheel = async (deltaY) => {
+    await page.mouse("mouseWheel", x, y, { deltaX: 0, deltaY });
+    await page.run(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  };
+
+  await page.mouse("mouseMoved", x - 20, y);
+  await page.mouse("mouseMoved", x, y);
+  const start = await read();
+  await wheel(350); // a quarter of a turn
+  const quarter = await read();
+  assert.equal(quarter.scroll, start.scroll, "the page must not scroll while the building turns");
+  assert.ok(Math.abs((quarter.angle - start.angle + 360) % 360 - 90) <= 1, `turned from ${start.angle} to ${quarter.angle}`);
+
+  await wheel(-350);
+  assert.ok(Math.abs((await read()).angle - start.angle) <= 1, "scrolling back returns the building");
+
+  for (let i = 0; i < 4; i++) await wheel(350);
+  assert.equal((await read()).scroll, start.scroll);
+  await wheel(350);
+  await page.until((before) => scrollY > before, start.scroll);
+}));
+
+test("every team card and organization shows its logo", () => onLanding({}, async (page) => {
+  const logos = await page.run(async () => {
+    const images = [...document.querySelectorAll(".team-card img, .partner-logos img")];
+    images.forEach((image) => { image.loading = "eager"; });
+    await Promise.all(images.map((image) => image.decode()));
+    return images.map((image) => ({ src: image.getAttribute("src"), width: image.naturalWidth, shown: image.getBoundingClientRect().width, vector: image.src.endsWith(".svg"), inFooter: Boolean(image.closest("footer")), alt: image.alt }));
+  });
+  assert.equal(await page.run(() => document.querySelectorAll(".team-card:not(:has(.team-logo img))").length), 0);
+  assert.equal(logos.filter((logo) => !logo.inFooter).length, 5);
+  logos.forEach((logo) => {
+    assert.ok(logo.width > 0, `${logo.src} is broken`);
+    assert.ok(logo.vector || logo.width >= logo.shown * 2, `${logo.src} is too small for a sharp screen`);
+    if (logo.inFooter) assert.ok(logo.alt, `${logo.src} needs a text alternative`);
+  });
+  assert.equal(await page.run(() => document.querySelectorAll(".partner-logos li img").length), 7);
+}));

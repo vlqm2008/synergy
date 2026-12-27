@@ -124,6 +124,7 @@ University facility managers often have past electricity bills but no clear view
 ├── css/                    # workspace styles
 ├── data/                   # roof outlines and sample data
 ├── docs/                   # design, testing, and handoff notes
+├── tests/                  # UI tests, run with: node --test "tests/*.test.mjs"
 ├── supabase/               # schema and row-level security policies
 ├── assets/                 # logo, fonts, and preview image
 └── vendor/                 # bundled browser libraries and licenses
@@ -245,7 +246,7 @@ Day-ahead forecasts on two separate hourly datasets. These are not KMUTNB or JNU
 | Topic | Documents |
 |---|---|
 | Design | [UX audit](docs/UX-AUDIT.md) &middot; [UX redesign](docs/UX-REDESIGN.md) &middot; [Design system](docs/DESIGN-SYSTEM.md) &middot; [Motion design](docs/MOTION-DESIGN.md) |
-| Quality | [Test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
+| Quality | [UI tests](tests/README.md) &middot; [Test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
 | Demo | [2-minute demo script](docs/DEMO-SCRIPT.md) &middot; [Demo 2 phút (VI)](docs/DEMO-2-PHUT.md) |
 | Credits | [Asset and dataset credits](docs/ASSET-CREDITS.md) &middot; [Image credits](field/credits.html) |
 | Team notes (VI) | [Tiến độ](docs/PROGRESS.md) &middot; [Bàn giao UX/UI](docs/UX-UI-HANDOFF.md) &middot; [Cấu hình đăng nhập](docs/AUTH-SETUP.md) |
