@@ -190,8 +190,11 @@ function showCampusPhotos() {
   host.innerHTML = cards
     .map(
       (photo) => `
-    <article class="field-place">
-      <figure><img src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720"></figure>
+    <article class="field-place" data-place-campus="${photo.key}">
+      <figure><img class="field-place-photo" src="${photo.asset}" alt="${photo.alt}" loading="lazy" width="1080" height="720"></figure>
+      <div class="formal-crest-medallion" aria-hidden="true">
+        <img class="field-place-logo" src="./assets/logos/${photo.key}-logo.png" alt="" loading="lazy">
+      </div>
       <div class="field-place-body">
         <p class="eyebrow">${photo.location}</p>
         <h3>${photo.name}</h3>
@@ -208,16 +211,31 @@ function showCampusPhotos() {
   );
 }
 
+function classifyNetZeroTier(val, maxVal, isPeak = false) {
+  if (isPeak || val >= maxVal * 0.86) return "high";
+  if (val <= maxVal * 0.70) return "low";
+  return "mid";
+}
+
 function updateMonthReadout(index, isForecast = false) {
   const meta = notes[campus.id];
-  const peakIdx = campus.load.indexOf(Math.max(...campus.load));
+  const maxVal = Math.max(...campus.load);
+  const peakIdx = campus.load.indexOf(maxVal);
+  const readoutEl = $("#month-readout");
   if (isForecast) {
     const fcVal = meta.computeForecast(campus);
-    $("#month-readout").textContent = `Forecast ${meta.fcNextLabel} · ${intFmt.format(fcVal)} kWh (${meta.wapeText})`;
+    if (readoutEl) {
+      readoutEl.dataset.nzTier = "mid";
+      readoutEl.textContent = `Forecast ${meta.fcNextLabel} · ${intFmt.format(fcVal)} kWh (${meta.wapeText})`;
+    }
   } else {
     const val = campus.load[index];
-    const tag = index === peakIdx ? " (Peak)" : "";
-    $("#month-readout").textContent = `${monthNames[index]} ${campus.year} · ${intFmt.format(val)} kWh${tag}`;
+    const tier = classifyNetZeroTier(val, maxVal, index === peakIdx);
+    const tag = index === peakIdx ? " · Peak Alert" : tier === "low" ? " · Low-Carbon" : " · Moderate";
+    if (readoutEl) {
+      readoutEl.dataset.nzTier = tier;
+      readoutEl.textContent = `${monthNames[index]} ${campus.year} · ${intFmt.format(val)} kWh${tag}`;
+    }
   }
   $$("#chart button").forEach((button) => {
     const activeMatch = isForecast
@@ -398,25 +416,26 @@ function setCampus(id) {
   const totalCols = campus.load.length === 12 ? 13 : 12;
   $("#chart").style.setProperty("--cols", String(totalCols));
 
-  const monthColors = [
-    "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7",
-    "#ec4899", "#f43f5e", "#f97316", "#f59e0b",
-    "#eab308", "#0ea5e9", "#0284c7", "#7c3aed"
-  ];
+  const nzPalette = {
+    low: "linear-gradient(180deg, #22c55e 0%, #15803d 100%)",
+    mid: "linear-gradient(180deg, #fbbf24 0%, #d97706 100%)",
+    high: "linear-gradient(180deg, #ef4444 0%, #b91c1c 100%)"
+  };
 
   for (let i = 0; i < 12; i++) {
     if (i < campus.load.length) {
       const val = campus.load[i];
       const isPeak = i === peakIdx;
+      const tier = classifyNetZeroTier(val, maxVal, isPeak);
       const ratio = Math.max(0.03, Math.min(1, val / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${monthColors[i % monthColors.length]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
+        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" data-nz-tier="${tier}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${nzPalette[tier]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
       );
     } else if (i === campus.load.length) {
       // Immediate next-month forecast slot for partial-year series (JNU Sep 2026)
       const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot is-forecast" data-forecast="true" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}*</span></button>`
+        `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}*</span></button>`
       );
     } else {
       slots.push(
@@ -427,7 +446,7 @@ function setCampus(id) {
   if (campus.load.length === 12) {
     const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
     slots.push(
-      `<button type="button" class="chart-slot is-forecast" data-forecast="true" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">Fcst</span></button>`
+      `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">Fcst</span></button>`
     );
   }
   $("#chart").innerHTML = slots.join("");
@@ -442,17 +461,17 @@ function setCampus(id) {
   });
   updateMonthReadout(peakIdx, false);
 
-  // Populate accessible monthly readings table
+  // Populate accessible monthly readings table with Net-Zero intensity indicators
   const tbody = $("#evidence-table-body");
   if (tbody) {
     tbody.innerHTML =
       campus.load
-        .map(
-          (val, i) =>
-            `<tr><th scope="row">${monthNames[i]} ${campus.year}</th><td class="num">${intFmt.format(val)}</td><td class="num">${intFmt.format(val / campus.days[i])}</td></tr>`
-        )
+        .map((val, i) => {
+          const tier = classifyNetZeroTier(val, maxVal, i === peakIdx);
+          return `<tr data-nz-row="${tier}"><th scope="row">${monthNames[i]} ${campus.year}</th><td class="num nz-cell-${tier}">${intFmt.format(val)}</td><td class="num">${intFmt.format(val / campus.days[i])}</td></tr>`;
+        })
         .join("") +
-      `<tr><th scope="row">${metadata.fcNextLabel} (Forecast · ${metadata.wapeText})</th><td class="num">${intFmt.format(fcVal)}</td><td class="num">—</td></tr>`;
+      `<tr data-nz-row="mid"><th scope="row">${metadata.fcNextLabel} (Forecast · ${metadata.wapeText})</th><td class="num nz-cell-mid">${intFmt.format(fcVal)}</td><td class="num">—</td></tr>`;
   }
 
   if (!reduced.matches && globalThis.gsap) {
@@ -465,6 +484,30 @@ function setCampus(id) {
 
   experiments.heat.month = Math.min(experiments.heat.month, campus.load.length - 1);
   renderExperiment();
+}
+
+function syncRangeTone(input) {
+  if (!input || input.type !== "range") return;
+  const min = Number(input.min) || 0;
+  const max = Number(input.max) || 100;
+  const val = Number(input.value) || 0;
+  const ratio = max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0;
+  const sat = Math.round(42 + ratio * 24);
+  const light = Math.round(62 - ratio * 49); // 62% light sage -> 13% Deep Forest (#0D2614)
+  const endColor = `hsl(136, ${sat}%, ${light}%)`;
+  input.style.setProperty("--range-pct", `${(ratio * 100).toFixed(2)}%`);
+  input.style.setProperty("--range-start", "hsl(136, 44%, 74%)");
+  input.style.setProperty("--range-end", endColor);
+  input.style.setProperty("--range-glow", `hsla(136, 58%, ${Math.max(16, light)}%, ${(0.18 + ratio * 0.34).toFixed(2)})`);
+  const out = document.getElementById(input.id + "-out");
+  if (out) {
+    out.style.setProperty("--out-bg", `hsla(136, ${sat}%, ${Math.max(15, light)}%, ${(0.1 + ratio * 0.85).toFixed(2)})`);
+    out.style.setProperty("--out-ink", ratio > 0.48 ? "#FFFFFF" : "#0D2614");
+  }
+}
+
+function syncAllRangeTones(root = document) {
+  root.querySelectorAll('.exp-field input[type="range"]').forEach(syncRangeTone);
 }
 
 function rangeField(id, label, val, min, max, step, unit) {
@@ -721,6 +764,7 @@ function renderExperiment() {
     }
     for (const input of form.querySelectorAll("input")) {
       $("#" + input.id + "-out").textContent = number.format(Number(input.value)) + input.dataset.unit;
+      syncRangeTone(input);
     }
     updateExperiment(true);
   });
@@ -735,6 +779,7 @@ function renderExperiment() {
       if (input) {
         input.value = n;
         $("#count-out").textContent = number.format(n);
+        syncRangeTone(input);
       }
       form.querySelectorAll("[data-fixture-preset]").forEach((b) =>
         b.setAttribute("aria-pressed", String(Number(b.dataset.fixturePreset) === n))
@@ -751,6 +796,7 @@ function renderExperiment() {
     $("#exp-reset").focus();
   });
 
+  syncAllRangeTones(form);
   updateExperiment();
 }
 
@@ -1064,33 +1110,23 @@ reelBtn?.addEventListener("click", async () => {
 $("#download")?.addEventListener("click", downloadDecision);
 $("#export-evidence-csv")?.addEventListener("click", exportEvidenceCsv);
 
-// Auth / Guest Session Dialog
-const authDialog = $("#auth-dialog");
-const authBtn = $("#auth-status-btn");
-function setAuthExpanded(isOpen) {
-  authBtn?.setAttribute("aria-expanded", String(isOpen));
+// Circular Scroll-Progress Back-to-Top Button
+const backTopBtn = $("#syn-backtop");
+if (backTopBtn) {
+  const syncBackTop = () => {
+    const docEl = document.documentElement;
+    const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    backTopBtn.style.setProperty("--scroll-p", p.toFixed(4));
+    backTopBtn.classList.toggle("is-visible", window.scrollY > 140);
+  };
+  window.addEventListener("scroll", syncBackTop, { passive: true });
+  window.addEventListener("resize", syncBackTop, { passive: true });
+  backTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+  });
+  syncBackTop();
 }
-authBtn?.addEventListener("click", () => {
-  if (!authDialog) return;
-  authDialog.showModal();
-  setAuthExpanded(true);
-});
-$$("[data-open-auth]").forEach((btn) =>
-  btn.addEventListener("click", () => {
-    const m = $(".field-menu");
-    if (m) m.open = false;
-    authDialog?.showModal();
-    setAuthExpanded(true);
-  })
-);
-$("#auth-dialog-close")?.addEventListener("click", () => {
-  authDialog?.close();
-  setAuthExpanded(false);
-});
-authDialog?.addEventListener("close", () => setAuthExpanded(false));
-authDialog?.addEventListener("click", (e) => {
-  if (e.target === authDialog) authDialog.close();
-});
 
 showCampusPhotos();
 $$("[data-hero-scene]").forEach((button) =>

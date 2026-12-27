@@ -1,101 +1,175 @@
 /* ==========================================================================
-   SYNERGY 2.0 — "THE LIVING CAMPUS" DESIGN TOKENS (Three-Layer Architecture)
-   WCAG 2.2 AA verified contrast pairs · Tabular numerals · Reduced-motion safe
+   SYNERGY 2.0 — DEEP FOREST & HIGH CONTRAST + SWISS NEO-GROTESQUE TOKENS
+   Option 01 Brand Palette · Net-Zero Traffic-Light Semantics · Liquid Glass UI
    ========================================================================== */
 
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-vietnamese.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("../assets/fonts/bevn-vietnamese-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("../assets/fonts/bevn-vietnamese-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("../assets/fonts/bevn-vietnamese-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+
 :root {
-  /* --- Layer 1: Primitive Palette --- */
-  --p-graphite-950: #070b10;
-  --p-graphite-900: #0b1118;
-  --p-graphite-850: #101823;
-  --p-graphite-800: #162130;
-  --p-graphite-700: #223247;
-  --p-graphite-600: #334863;
-  --p-graphite-400: #8fa5bf;
-  --p-graphite-300: #b8c8dc;
-  --p-graphite-100: #eaf0f7;
+  /* --- Option 01 Brand Palette: Deep Forest & High Contrast --- */
+  --syn-focal: #FA9628;          /* Icon & CTA (Vàng cam chủ đạo) */
+  --syn-focal-hover: #E58214;
+  --syn-focal-soft: rgba(250, 150, 40, 0.16);
+  --syn-deep-forest: #0D2614;    /* Nền Hero / Header / Footer */
+  --syn-moss-green: #1E4D2B;     /* Khung, Cards & Thẻ */
+  --syn-leaf-green: #4C8E43;     /* Viền & Chi tiết phụ */
+  --syn-mint-bg: #F3F8F4;        /* Nền trang chính (Mint Off-White) */
+  --syn-pure-white: #FFFFFF;     /* Nền nội dung / Thẻ */
+  --syn-charcoal: #112215;       /* Chữ tiêu đề (Forest Charcoal) */
 
-  --p-arch-50: #ffffff;
-  --p-arch-100: #f4f7fa;
-  --p-arch-150: #eaeff5;
-  --p-arch-200: #d5dfe9;
-  --p-arch-300: #b8c7d8;
-  --p-arch-700: #3b4d63;
-  --p-arch-800: #1f2e40;
-  --p-arch-900: #0b131e;
+  /* --- Net-Zero Semantic Visualization Palette (Red · Green · Yellow) --- */
+  --nz-green: #16A34A;
+  --nz-green-bright: #22C55E;
+  --nz-green-ink: #14532D;
+  --nz-green-soft: rgba(22, 163, 74, 0.13);
+  --nz-green-border: rgba(22, 163, 74, 0.36);
 
-  --p-cyan-300: #67e8f9;
-  --p-cyan-400: #22d3ee;
-  --p-cyan-500: #06b6d4;
-  --p-cyan-700: #0e7490;
-  --p-cyan-800: #155e75;
-  --p-cyan-soft: #e0f7fb;
+  --nz-yellow: #D97706;
+  --nz-yellow-bright: #FA9628;
+  --nz-yellow-ink: #92400E;
+  --nz-yellow-soft: rgba(250, 150, 40, 0.16);
+  --nz-yellow-border: rgba(245, 158, 11, 0.42);
 
-  --p-green-300: #6ee7b7;
-  --p-green-400: #34d399;
-  --p-green-500: #10b981;
-  --p-green-700: #047857;
-  --p-green-800: #065f46;
-  --p-green-soft: #e6f9f1;
-  --p-lime-300: #d9f99d;
-  --p-lime-400: #a3e635;
+  --nz-red: #DC2626;
+  --nz-red-bright: #EF4444;
+  --nz-red-ink: #991B1B;
+  --nz-red-soft: rgba(220, 38, 38, 0.12);
+  --nz-red-border: rgba(220, 38, 38, 0.36);
 
-  --p-amber-300: #fcd34d;
-  --p-amber-400: #fbbf24;
-  --p-amber-500: #f59e0b;
-  --p-amber-700: #b45309;
-  --p-amber-800: #92400e;
-  --p-amber-soft: #fef5e6;
+  /* --- Liquid Glass Surface Tokens --- */
+  --lg-light-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.62) 100%);
+  --lg-light-border: rgba(76, 142, 67, 0.24);
+  --lg-light-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 36px rgba(13, 38, 20, 0.07);
+  --lg-dark-bg: linear-gradient(135deg, rgba(30, 77, 43, 0.62) 0%, rgba(13, 38, 20, 0.52) 100%);
+  --lg-dark-border: rgba(255, 255, 255, 0.22);
+  --lg-dark-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 16px 40px rgba(6, 20, 10, 0.34);
+  --lg-blur: blur(20px) saturate(180%);
 
-  /* --- Layer 2: Semantic Tokens --- */
-  --lc-bg-void: var(--p-graphite-950);
-  --lc-bg-midnight: var(--p-graphite-900);
-  --lc-bg-stage: var(--p-graphite-850);
-  --lc-bg-stage-elevated: var(--p-graphite-800);
-  --lc-border-dark: var(--p-graphite-700);
-  --lc-border-dark-strong: var(--p-graphite-600);
-  --lc-text-on-dark: #f3f7fc;
-  --lc-text-muted-on-dark: var(--p-graphite-300);
-  --lc-text-dim-on-dark: var(--p-graphite-400);
+  /* --- Mapped Semantic Tokens --- */
+  --lc-bg-void: var(--syn-deep-forest);
+  --lc-bg-midnight: #12331C;
+  --lc-bg-stage: var(--syn-moss-green);
+  --lc-bg-stage-elevated: #275E36;
+  --lc-border-dark: rgba(76, 142, 67, 0.38);
+  --lc-border-dark-strong: rgba(134, 198, 124, 0.48);
+  --lc-text-on-dark: #F3F8F4;
+  --lc-text-muted-on-dark: #C8DCCB;
+  --lc-text-dim-on-dark: #94B699;
 
-  --lc-bg-arch: var(--p-arch-100);
-  --lc-bg-paper: var(--p-arch-50);
-  --lc-bg-subtle: var(--p-arch-150);
-  --lc-border-light: var(--p-arch-200);
-  --lc-border-light-strong: var(--p-arch-300);
-  --lc-ink: var(--p-arch-900);
-  --lc-ink-secondary: var(--p-arch-800);
-  --lc-ink-muted: var(--p-arch-700);
+  --lc-bg-arch: var(--syn-mint-bg);
+  --lc-bg-paper: var(--syn-pure-white);
+  --lc-bg-subtle: #E5EFE7;
+  --lc-border-light: rgba(76, 142, 67, 0.2);
+  --lc-border-light-strong: rgba(30, 77, 43, 0.3);
+  --lc-ink: var(--syn-charcoal);
+  --lc-ink-secondary: var(--syn-moss-green);
+  --lc-ink-muted: #3A5840;
 
-  --lc-cyan: var(--p-cyan-400);
-  --lc-cyan-ink: var(--p-cyan-700);
-  --lc-cyan-bg: var(--p-cyan-soft);
+  --lc-cyan: var(--syn-focal);
+  --lc-cyan-ink: var(--syn-moss-green);
+  --lc-cyan-bg: rgba(76, 142, 67, 0.13);
 
-  --lc-energy: var(--p-green-400);
-  --lc-energy-lime: var(--p-lime-400);
-  --lc-energy-ink: var(--p-green-700);
-  --lc-energy-bg: var(--p-green-soft);
+  --lc-energy: var(--nz-green-bright);
+  --lc-energy-lime: #84CC16;
+  --lc-energy-ink: var(--nz-green-ink);
+  --lc-energy-bg: #DCFCE7;
 
-  --lc-amber: var(--p-amber-400);
-  --lc-amber-ink: var(--p-amber-700);
-  --lc-amber-bg: var(--p-amber-soft);
+  --lc-amber: var(--syn-focal);
+  --lc-amber-ink: var(--nz-yellow-ink);
+  --lc-amber-bg: #FEF3C7;
 
-  /* --- Layer 3: Typography, Layout & Motion --- */
-  --lc-font-display: "Poppins", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --lc-font-sans: "Poppins", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --lc-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  /* --- Swiss Neo-Grotesque Font Pairing (Editorial Sans + Technical Mono) --- */
+  --lc-font-heading: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-display: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-sans: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --lc-radius-sm: 8px;
-  --lc-radius-md: 12px;
-  --lc-radius-lg: 18px;
-  --lc-radius-xl: 24px;
+  --lc-radius-sm: 10px;
+  --lc-radius-md: 14px;
+  --lc-radius-lg: 20px;
+  --lc-radius-xl: 26px;
 
-  --lc-shadow-card: 0 12px 32px rgba(11, 19, 30, 0.06);
-  --lc-shadow-dark: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --lc-shadow-card: 0 12px 32px rgba(13, 38, 20, 0.07);
+  --lc-shadow-dark: 0 24px 60px rgba(6, 18, 9, 0.48);
 
   --lc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --lc-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
-  --lc-header-h: 72px;
+  --lc-header-h: 74px;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+#public-site {
+  font-family: var(--lc-font-sans);
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+.hero h1,
+.story-topbar h2,
+.story-chapter h3,
+.evidence-stat h3,
+.plot h3 {
+  font-family: var(--lc-font-heading);
+  font-weight: 500;
+  font-synthesis: none;
+  letter-spacing: -0.036em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+:lang(vi) {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+code,
+pre,
+.formula-mono {
+  font-family: var(--lc-font-mono);
 }
 
 .tabular,
@@ -111,133 +185,55 @@ td.num,
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Status & Boundary Pills */
+/* Status & Net-Zero Boundary Pills */
 .lc-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 750;
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .lc-pill-reported {
-  background: rgba(52, 211, 153, 0.14);
-  color: #6ee7b7;
-  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(34, 197, 94, 0.18);
+  color: #86EFAC;
+  border: 1px solid rgba(34, 197, 94, 0.45);
 }
 .lc-pill-partial,
 .lc-pill-simulated {
-  background: rgba(251, 191, 36, 0.14);
-  color: #fcd34d;
-  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(250, 150, 40, 0.2);
+  color: #FDBA74;
+  border: 1px solid rgba(250, 150, 40, 0.5);
 }
 .lc-pill-cyan {
-  background: rgba(34, 211, 238, 0.14);
-  color: #67e8f9;
-  border: 1px solid rgba(34, 211, 238, 0.38);
+  background: rgba(250, 150, 40, 0.18);
+  color: #FED7AA;
+  border: 1px solid rgba(250, 150, 40, 0.48);
 }
 .lc-pill-light-reported {
-  background: var(--lc-energy-bg);
-  color: var(--lc-energy-ink);
-  border: 1px solid #a7f3d0;
+  background: var(--nz-green-soft);
+  color: var(--nz-green-ink);
+  border: 1px solid var(--nz-green-border);
 }
 .lc-pill-light-warn {
-  background: var(--lc-amber-bg);
-  color: var(--lc-amber-ink);
-  border: 1px solid #fde68a;
+  background: var(--nz-yellow-soft);
+  color: var(--nz-yellow-ink);
+  border: 1px solid var(--nz-yellow-border);
 }
 .lc-pill-light-cyan {
-  background: var(--lc-cyan-bg);
-  color: var(--lc-cyan-ink);
-  border: 1px solid #a5f3fc;
+  background: rgba(30, 77, 43, 0.09);
+  color: var(--syn-moss-green);
+  border: 1px solid rgba(76, 142, 67, 0.32);
 }
-
-/* Auth / Guest Session Trigger */
-.lc-auth-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--lc-border-dark-strong);
-  background: rgba(16, 24, 35, 0.78);
-  color: var(--lc-text-on-dark);
-  font-size: 0.79rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.2s var(--lc-ease-out), background 0.2s var(--lc-ease-out);
-}
-.lc-auth-btn:hover {
-  border-color: var(--lc-cyan);
-  background: rgba(22, 33, 48, 0.98);
-}
-.lc-auth-btn-light {
-  background: var(--lc-bg-paper);
-  color: var(--lc-ink);
-  border-color: var(--lc-border-light-strong);
-}
-.lc-auth-btn-light:hover {
-  border-color: var(--lc-cyan-ink);
-  background: var(--lc-cyan-bg);
-}
-.lc-auth-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lc-energy);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
-  flex-shrink: 0;
-}
-
-/* Auth Status Modal */
-.lc-auth-dialog {
-  border: 1px solid var(--lc-border-dark-strong);
-  border-radius: var(--lc-radius-lg);
-  background: var(--lc-bg-midnight);
-  color: var(--lc-text-on-dark);
-  padding: 24px;
-  width: min(92vw, 480px);
-  box-shadow: var(--lc-shadow-dark);
-}
-.lc-auth-dialog::backdrop {
-  background: rgba(7, 11, 16, 0.68);
-  backdrop-filter: blur(4px);
-}
-.lc-auth-dialog h2 {
-  margin: 0 0 8px;
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
-}
-.lc-auth-dialog p {
-  margin: 0 0 12px;
-  color: var(--lc-text-muted-on-dark);
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-.lc-auth-card {
-  border: 1px solid var(--lc-border-dark);
-  background: var(--lc-bg-stage);
-  border-radius: var(--lc-radius-md);
-  padding: 12px 14px;
-  margin-bottom: 10px;
-}
-.lc-auth-card strong {
-  display: block;
-  font-size: 0.88rem;
-  margin-bottom: 4px;
-  color: var(--lc-text-on-dark);
-}
-.lc-auth-card span {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--lc-text-muted-on-dark);
-  line-height: 1.45;
+.lc-pill-nz-red {
+  background: var(--nz-red-soft);
+  color: var(--nz-red-ink);
+  border: 1px solid var(--nz-red-border);
 }
 
 @page {
@@ -245,53 +241,166 @@ td.num,
   margin: 11mm 12mm;
 }
 
-/* Typography: Playfair Display headings, Poppins body (carbonfarm.tech style) */
-:root {
-  --lc-font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+
+/* ==========================================================================
+   SHARED COMPONENTS: FORMAL CREST MEDALLION · PROGRESSIVE SLIDER · BACK-TO-TOP
+   ========================================================================== */
+
+/* 1. Formal, Dignified Academic Crest Medallion */
+.formal-crest-medallion {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(30, 77, 43, 0.22);
+  box-shadow:
+    inset 0 0 0 3px rgba(243, 248, 244, 0.95),
+    0 8px 20px rgba(13, 38, 20, 0.12);
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  margin-inline: auto;
+  flex-shrink: 0;
 }
-h1, h2, h3, h4,
-.hero h1, .story-topbar h2, .story-chapter h3, .evidence-stat h3, .plot h3 {
-  font-family: var(--lc-font-heading);
-  font-weight: 700;
-  font-synthesis: none;
-  letter-spacing: 0;
-  line-height: 1.2; /* room for Vietnamese stacked diacritics */
-  text-wrap: balance;
-}
-:lang(vi) { word-break: normal; overflow-wrap: break-word; }
-
-/* Vietnamese glyph subsets so body text matches in VI (Inter/Manrope local files are Latin-only) */
-@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-vietnamese.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
-@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-vietnamese.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
-
-
-html, body, button, input, select, textarea, #public-site { font-family: var(--lc-font-sans); }
-body { font-synthesis: none; }
-
-/* CarbonFarm-inspired palette: emerald / forest / mint */
-:root {
-  --lc-cyan: #1ab385;
-  --lc-cyan-ink: #0b5a46;
-  --lc-cyan-bg: #d1f0e7;
-  --lc-bg-void: #06352a;
-  --lc-bg-midnight: #0a4a3b;
-  --lc-bg-stage: #0b5a46;
-  --lc-bg-stage-elevated: #11705a;
-  --lc-bg-arch: #d3f8e6;
-  --lc-bg-subtle: #e8f8f0;
-  --lc-bg-paper: #fdfdfd;
+.formal-crest-medallion img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 46px !important;
+  max-height: 46px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  display: block;
 }
 
-/* Playfair Display (headings) + Poppins (UI/body) + Be Vietnam Pro (Vietnamese fallback for Poppins) */
-@font-face { font-family: "Playfair Display"; src: url("../assets/fonts/playfair-vietnamese-400_700.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
-@font-face { font-family: "Playfair Display"; src: url("../assets/fonts/playfair-latin-ext-400_700.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Playfair Display"; src: url("../assets/fonts/playfair-latin-400_700.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-ext-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-ext-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-ext-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Poppins"; src: url("../assets/fonts/poppins-latin-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/bevn-vietnamese-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
-@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/bevn-vietnamese-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
-@font-face { font-family: "Be Vietnam Pro"; src: url("../assets/fonts/bevn-vietnamese-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+/* 2. Progressive Color-Deepening Range Slider (excludes invisible .shift-range-overlay) */
+input[type="range"]:not(.shift-range-overlay) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  min-height: 10px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 34, 21, 0.14);
+  background: linear-gradient(
+    90deg,
+    var(--range-start, #9EE0AC) 0%,
+    var(--range-end, #1E4D2B) var(--range-pct, 35%),
+    rgba(17, 34, 21, 0.1) var(--range-pct, 35%),
+    rgba(17, 34, 21, 0.1) 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(13, 38, 20, 0.12);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+input[type="range"]:not(.shift-range-overlay):hover,
+input[type="range"]:not(.shift-range-overlay):focus-visible {
+  box-shadow:
+    inset 0 1px 2px rgba(13, 38, 20, 0.14),
+    0 0 0 4px var(--range-glow, rgba(30, 77, 43, 0.22));
+  outline: none;
+}
+input[type="range"]:not(.shift-range-overlay)::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--range-end, #1E4D2B);
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 2px 8px rgba(13, 38, 20, 0.32),
+    0 0 0 3px var(--range-glow, rgba(30, 77, 43, 0.22));
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+input[type="range"]:not(.shift-range-overlay)::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+input[type="range"]:not(.shift-range-overlay)::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--range-end, #1E4D2B);
+  border: 2.5px solid #FFFFFF;
+  box-shadow:
+    0 2px 8px rgba(13, 38, 20, 0.32),
+    0 0 0 3px var(--range-glow, rgba(30, 77, 43, 0.22));
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+/* 3. Floating Back-to-Top Button with Circular Scroll Progress Ring & App Icon */
+.syn-backtop {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 95;
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  background: linear-gradient(135deg, rgba(13, 38, 20, 0.88), rgba(30, 77, 43, 0.82)) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 12px 28px rgba(6, 20, 10, 0.36) !important;
+  display: grid !important;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.9);
+  transition: opacity 0.26s var(--lc-ease-out), transform 0.26s var(--lc-ease-out), visibility 0.26s ease, box-shadow 0.2s ease !important;
+}
+.syn-backtop.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.syn-backtop:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 16px 34px rgba(250, 150, 40, 0.36) !important;
+}
+.syn-backtop-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.syn-backtop-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 3.4;
+}
+.syn-backtop-progress {
+  fill: none;
+  stroke: #FA9628;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 175.93;
+  stroke-dashoffset: calc(175.93 * (1 - var(--scroll-p, 0)));
+  filter: drop-shadow(0 0 4px rgba(250, 150, 40, 0.55));
+  transition: stroke-dashoffset 0.08s linear;
+}
+.syn-backtop-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.syn-backtop-icon img {
+  width: 28px !important;
+  height: 28px !important;
+  object-fit: contain !important;
+  filter: none !important;
+  display: block;
+}

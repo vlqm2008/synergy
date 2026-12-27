@@ -4,17 +4,19 @@
     <meta name="synergy-release" content="living-campus-3">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b1118" />
+    <meta name="theme-color" content="#0D2614" />
     <title>Synergy</title>
-    <link rel="stylesheet" href="field/tokens.css?v=12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" />
+    <link rel="stylesheet" href="field/tokens.css?v=25" />
     <link rel="stylesheet" href="vendor/leaflet.css" />
-    <link rel="stylesheet" href="css/style.css?v=32" />
-    <link rel="stylesheet" href="css/planner.css?v=34" />
-    <link rel="stylesheet" href="css/ai.css?v=32" />
-    <link rel="icon" href="assets/logo.svg" />
-    <link rel="stylesheet" href="css/public.css?v=6" />
-    <link rel="stylesheet" href="css/suite.css?v=17" />
-    <link rel="stylesheet" href="css/auth-flow.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=55" />
+    <link rel="stylesheet" href="css/planner.css?v=45" />
+    <link rel="stylesheet" href="css/ai.css?v=35" />
+    <link rel="icon" type="image/png" href="assets/synergy-logo.png" />
+    <link rel="stylesheet" href="css/public.css?v=12" />
+    <link rel="stylesheet" href="css/suite.css?v=106" />
   </head>
   <body data-page-shell="synergy">
     <div id="public-site" hidden></div>
@@ -28,25 +30,32 @@
     <dialog id="modal" aria-modal="true"></dialog>
     <dialog id="drawer" class="drawer" aria-label="Evidence and assumptions"></dialog>
     <div role="status" aria-live="polite" id="toast"></div>
+    <button type="button" class="syn-backtop no-print" id="syn-backtop" aria-label="Back to top" title="Back to top">
+      <svg class="syn-backtop-ring" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="syn-backtop-track" cx="32" cy="32" r="28"></circle>
+        <circle class="syn-backtop-progress" cx="32" cy="32" r="28"></circle>
+      </svg>
+      <span class="syn-backtop-icon">
+        <img src="assets/synergy-logo.png" alt="" width="30" height="30" />
+      </span>
+    </button>
     <script src="js/icons.js"></script>
     <script src="js/data.js"></script>
     <script src="js/meter.js"></script>
     <script src="js/campus.js"></script>
-    <script src="js/campuses.js?v=30"></script>
+    <script src="js/campuses.js?v=96"></script>
     <script src="js/geometry.js?v=30"></script>
     <script src="js/energy.js?v=31"></script>
     <script src="js/roof.js?v=37"></script>
     <script src="js/bills.js?v=30"></script>
-    <script src="js/planner.js?v=46"></script>
+    <script src="js/planner.js?v=96"></script>
     <script src="js/vision.js?v=34"></script>
     <script src="js/agent.js?v=32"></script>
-    <script src="field/campus-visuals.js?v=4"></script>
-    <script src="js/catalog.js?v=9"></script>
-    <script src="js/public.js?v=13"></script>
-    <script src="js/decision-context.js?v=2"></script>
-    <script src="js/decision.js?v=10"></script>
-    <script src="js/app.js?v=42"></script>
-    <script src="js/auth-config.js?v=1"></script>
-    <script src="js/auth-flow.js?v=9"></script>
+    <script src="field/campus-visuals.js?v=6"></script>
+    <script src="js/catalog.js?v=96"></script>
+    <script src="js/public.js?v=96"></script>
+    <script src="js/decision-context.js?v=96"></script>
+    <script src="js/decision.js?v=96"></script>
+    <script src="js/app.js?v=96"></script>
   </body>
 </html>

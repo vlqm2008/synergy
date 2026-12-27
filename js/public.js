@@ -10,22 +10,6 @@ const campusCards = [
   ["kmutnb", "Thailand", "KMUTNB", "Bangkok", "Simulated", "Jan–Dec 2024", "900,331 kWh · ~19.3% WAPE (10 test mo)", "Synthetic three-building scenario (B001–B003 · 27,000 m²)."],
 ];
 
-function openAuthModal() {
-  const dlg = document.getElementById("auth-dialog");
-  if (!dlg || typeof dlg.showModal !== "function") return;
-  const syncBtns = (expanded) =>
-    document.querySelectorAll(".lc-auth-btn").forEach((b) => b.setAttribute("aria-expanded", String(expanded)));
-  if (!dlg.dataset.bound) {
-    dlg.dataset.bound = "true";
-    dlg.addEventListener("close", () => syncBtns(false));
-    dlg.addEventListener("click", (e) => {
-      if (e.target === dlg) dlg.close();
-    });
-  }
-  dlg.showModal();
-  syncBtns(true);
-}
-
 function campusMedia(id, extraClass = "") {
   const image = campusVisuals[id];
   return `<span class="suite-campus-picture ${extraClass}">
@@ -46,14 +30,19 @@ function campusPicker() {
       ${campusCards
         .map(
           ([id, country, name, city, status, periodTxt, wapeTxt, scope]) => `
-        <label class="suite-campus-option">
+        <label class="suite-campus-option" data-campus-card="${id}">
           <input type="radio" name="campus" value="${id}" ${active === id ? "checked" : ""} required>
           ${campusMedia(id)}
           <span class="suite-campus-copy">
-            <span class="sp-label">${country} · ${city}</span>
-            <strong>${name}</strong>
+            <span class="suite-campus-head-row">
+              <span>
+                <span class="sp-label">${country} · ${city}</span>
+                <strong>${name}</strong>
+              </span>
+              <img class="suite-campus-crest" src="assets/logos/${id}-logo.png" alt="${name} logo" loading="lazy">
+            </span>
             <span class="suite-pill ${id === "vku" ? "suite-pill-ok" : "suite-pill-warn"}">${status}</span>
-            <span class="tabular" style="font-weight:750;color:var(--ink)">${periodTxt} · ${wapeTxt}</span>
+            <span class="tabular" style="font-weight:700;color:var(--ink)">${periodTxt} · ${wapeTxt}</span>
             <span>${scope}</span>
           </span>
         </label>`
@@ -112,7 +101,7 @@ function renderPublic(view, invalidCampus = false) {
   const content = { tools: catalogMarkup, case: campusCaseStudy, choose: campusPicker }[view]();
   const shell = document.getElementById("public-site");
   shell.innerHTML = `<header class="suite-top"><div class="suite-top-inner">
-    <a class="suite-brand" href="./index.html" aria-label="Synergy Living Campus home"><img src="assets/logo.svg" alt="" width="28" height="28"><strong>Synergy</strong><span class="suite-brand-sub">Workspace</span></a>
+    <a class="suite-brand" href="./index.html" aria-label="Synergy Living Campus home"><img src="assets/synergy-logo.png" alt="" width="34" height="34"><strong>Synergy</strong><span class="suite-brand-sub">Workspace</span></a>
     <nav class="suite-top-nav" aria-label="Public workspace navigation">
       <a href="index.html#story">Living 3D</a>
       <a href="#tools" ${view === "tools" ? 'aria-current="page"' : ""}>Explore tools</a>

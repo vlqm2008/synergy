@@ -6,7 +6,7 @@
 
 <br />
 <div align="center">
-  <img src="assets/logo.svg" alt="Synergy logo" width="96" height="96">
+  <img src="assets/synergy-logo.png" alt="Synergy logo" width="96" height="96">
 
   <h3 align="center">Synergy 2.0</h3>
 

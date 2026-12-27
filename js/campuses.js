@@ -193,6 +193,46 @@ const network = {
     },
   },
 };
+
+const campusBrands = {
+  vku: {
+    logo: "assets/logos/vku-logo.png",
+    paletteName: "VKU Signature · Red · Yellow · Blue",
+    swatches: [
+      ["#C81E2B", "Crimson Red"],
+      ["#F5931E", "Solar Yellow"],
+      ["#2B4C8C", "Navy Blue"]
+    ]
+  },
+  jnu: {
+    logo: "assets/logos/jnu-logo.png",
+    paletteName: "JNU Signature · Blue · Light Blue · Grey · Green",
+    swatches: [
+      ["#1E469B", "Cobalt Blue"],
+      ["#00A0E9", "Sky Blue"],
+      ["#7D8B96", "Crest Grey"],
+      ["#62B62F", "Leaf Green"]
+    ]
+  },
+  kmutnb: {
+    logo: "assets/logos/kmutnb-logo.png",
+    paletteName: "KMUTNB Signature · Orange · Grey · Green",
+    swatches: [
+      ["#E86328", "Vermilion Orange"],
+      ["#767A7E", "Slate Grey"],
+      ["#1E8E1E", "Kelly Green"]
+    ]
+  }
+};
+
+function renderCampusSwatches(k = active) {
+  const b = campusBrands[k];
+  if (!b) return "";
+  return `<span class="campus-swatches" title="${b.paletteName}">${b.swatches
+    .map(([hex, label]) => `<i style="--sw:${hex}" title="${label} (${hex})"></i>`)
+    .join("")}</span>`;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { network };
+  module.exports = { network, campusBrands };
 }
