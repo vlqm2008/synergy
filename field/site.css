@@ -2863,6 +2863,11 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
+/* .button-cyan sets dark text for its solid fill; the glass background needs light text. */
+.head-actions .head-workspace {
+  color: #f3faf6;
+}
+
 .site-head nav a:hover,
 .head-actions .foot-login-btn:hover,
 .head-actions .lang-toggle-btn:hover,
