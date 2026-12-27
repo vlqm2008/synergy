@@ -1,30 +1,42 @@
 <a id="readme-top"></a>
 
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-
 <br />
 <div align="center">
-  <a href="https://github.com/vlqm2008/synergy">
-    <img src="assets/synergy-logo.png" alt="Synergy logo" width="80" height="80">
+  <a href="https://vlqm2008.github.io/synergy/">
+    <img src="assets/synergy-logo.png" alt="Synergy logo" width="120" height="120">
   </a>
 
-  <h3 align="center">Synergy</h3>
+  <h1 align="center">Synergy</h1>
 
   <p align="center">
+    <b>Biến hóa đơn điện của trường đại học thành một việc tiết kiệm điện có thể kiểm chứng.</b>
+    <br />
     AI-powered energy monitoring and decision support for low-carbon campuses, built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.
     <br />
-    <a href="#about-the-project"><strong>Explore the docs »</strong></a>
     <br />
-    <br />
-    <a href="https://vlqm2008.github.io/synergy/">View Live Demo</a>
+    <a href="https://vlqm2008.github.io/synergy/"><strong>View live demo »</strong></a>
+    &middot;
+    <a href="#getting-started">Get started</a>
     &middot;
     <a href="https://github.com/vlqm2008/synergy/issues/new?labels=bug">Report Bug</a>
     &middot;
     <a href="https://github.com/vlqm2008/synergy/issues/new?labels=enhancement">Request Feature</a>
   </p>
+
+  <p align="center">
+    <img src="https://img.shields.io/badge/Campuses-3-1E4D2B?style=for-the-badge" alt="3 campuses">
+    <img src="https://img.shields.io/badge/VKU_forecast_WAPE-15.2%25-FA9628?style=for-the-badge" alt="VKU forecast WAPE 15.2%">
+    <img src="https://img.shields.io/badge/Roof_outlines-107-4C8E43?style=for-the-badge" alt="107 roof outlines">
+    <img src="https://img.shields.io/badge/Build_step-none-0D2614?style=for-the-badge" alt="No build step">
+  </p>
+
+  <a href="https://vlqm2008.github.io/synergy/"><img src=".github/assets/landing-preview.webp" alt="Synergy landing page with an aerial view of the VKU campus" width="760"></a>
+  <p align="center"><sub>Landing page. Trang chủ với cảnh quay trên cao của ba trường.</sub></p>
 </div>
+
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
 
 <details>
   <summary>Table of Contents</summary>
@@ -32,6 +44,7 @@
     <li>
       <a href="#about-the-project">About The Project</a>
       <ul>
+        <li><a href="#screens">Screens</a></li>
         <li><a href="#built-with">Built With</a></li>
         <li><a href="#project-structure">Project Structure</a></li>
       </ul>
@@ -45,14 +58,12 @@
     </li>
     <li><a href="#usage">Usage</a></li>
     <li>
-      <a href="#data--evaluation">Data &amp; Evaluation</a>
+      <a href="#data">Data</a>
       <ul>
-        <li><a href="#data-sources">Data Sources</a></li>
         <li><a href="#emission-factors">Emission Factors</a></li>
-        <li><a href="#forecast-backtest">Forecast Backtest</a></li>
-        <li><a href="#hourly-benchmarks">Hourly Benchmarks</a></li>
       </ul>
     </li>
+    <li><a href="#evaluation">Evaluation</a></li>
     <li><a href="#documentation">Documentation</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
@@ -63,228 +74,290 @@
   </ol>
 </details>
 
-## About The Project
+<a id="about-the-project"></a>
 
-![Synergy workspace: VKU energy audit and forecast](assets/workspace-preview.webp)
+## About The Project / Giới thiệu
 
-University facility managers often have past electricity bills but no clear view of what to do next. **Synergy** turns those records into a forecast, a carbon estimate, and an action they can test before spending money.
+University facility managers often have past electricity bills but no clear view of what to do next. **Synergy** turns those records into a forecast, a carbon estimate, and one action they can test on a small circuit before spending money.
 
-* **Three countries:** VKU (Da Nang, Vietnam) is the main case, with JNU Ara (Jeju, South Korea) and KMUTNB (Bangkok, Thailand) as regional benchmarks.
-* **Carbon by local grid:** each campus uses its own country's emission factor, so the same kWh gives a different result.
-* **What-if scenarios:** test lighting, schedules, a hotter month, equipment reuse, or rooftop solar, and see every formula.
+Người quản lý cơ sở vật chất thường có hóa đơn điện nhưng chưa biết nên làm gì trước. **Synergy** dùng các số liệu đó để dự báo tháng tới, ước tính phát thải CO₂ và chọn một việc có thể thử ở quy mô nhỏ trước khi đầu tư.
 
-### Key Features
+> **Note / Lưu ý:** Savings are *estimates*, not measured results. KMUTNB electricity data is **simulated**, and JNU covers only 8 months. Mức tiết kiệm là *ước tính*, chưa phải kết quả đo. Số liệu điện của KMUTNB là **mô phỏng**, còn JNU mới có 8 tháng.
 
-| Area | Capabilities |
-|---|---|
-| Overview | Electricity use, daily average, next-month forecast, and Scope-2 baseline, with 5% and 10% what-if reductions |
-| Energy audit | Monthly chart and table, peak month, and forecast error compared with simple baselines |
-| Compare actions | Lighting retrofit and schedule adjustment with live formulas, plus hotter-month and equipment reuse checks |
-| Advanced planner | Solar and budget solver, circular equipment ledger, and four-pathway and cross-campus comparisons |
-| Decision report | A4 summary with the formula, assumptions, and measurement plan. Print, save as PDF, or export CSV |
-| Solar map | 107 named OpenStreetMap roof outlines, manual corner editing, 3D preview, and usable PV area |
-| Your own data | Monthly bills from CSV, PDF, or image (OCR), and hourly meter CSV with a local next-day forecast. Files stay in the browser |
-| Energy advisor | Offline calculation tools, with optional explanations from Gemini (your own API key) or on-device Gemini Nano |
-| Landing page | Campus video hero, monthly evidence, before/after Energy Shift lab, and a five-step 3D building story, in Vietnamese and English |
-| Reference Lab | Hourly benchmarks from separate public datasets, never mixed with campus totals |
+### Features / Tính năng
 
-> **Note:** KMUTNB electricity data is **simulated**. The 3D buildings are approximations estimated from photographs, and roof outlines are for screening only, not surveyed measurements.
+| Feature | What it does | Chức năng |
+|---|---|---|
+| **Landing page** | Campus videos, monthly evidence, a before/after lighting lab, and 3D buildings you can turn 360°. English and Vietnamese | Video ba trường, số liệu từng tháng, thử thay đèn và mô hình 3D xoay 360°. Có tiếng Anh và tiếng Việt |
+| **Energy audit** | Monthly chart, peak month, next-month forecast, and its error | Biểu đồ theo tháng, tháng cao điểm, dự báo tháng tới và sai số |
+| **Compare actions** | Lighting retrofit or schedule change with the formula shown, plus hotter-month and equipment reuse scenarios | Thay đèn hoặc chỉnh giờ dùng điện, có công thức; thử thêm tháng nóng hơn và tái sử dụng thiết bị |
+| **Decision report** | A4 report per campus, or **1–3 campuses on one page**. Save as PDF; single reports also export CSV | Báo cáo A4 cho từng trường, hoặc **gộp 1–3 trường vào một trang**. Lưu PDF; báo cáo từng trường xuất được CSV |
+| **Solar map** | 107 named roofs on satellite images, editable corners, 3D preview, and usable solar panel area | 107 mái nhà có tên trên ảnh vệ tinh, chỉnh góc mái, xem 3D và tính diện tích lắp pin |
+| **Your own data** | Monthly bills from CSV, PDF, or photos, and hourly meter CSV. Files stay in the browser | Nhập hóa đơn từ CSV, PDF, ảnh và số liệu theo giờ. File không rời khỏi trình duyệt |
+| **AI advisor** | Runs the calculations offline. Gemini explanations are optional and use your own key | Tính toán ngay trên máy. Có thể bật Gemini để giải thích bằng key của bạn |
+
+### How it works / Quy trình
+
+```mermaid
+flowchart LR
+    A[Electricity bills] --> B[Energy audit and forecast]
+    B --> C[Compare actions]
+    R[Roof map] --> P[Solar and budget planner]
+    B --> P
+    C --> D[A4 decision report]
+    D --> E[Measure a pilot circuit]
+```
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-### Built With
+<a id="screens"></a>
+
+### Screens / Giao diện
+
+| 3D story / Mô hình 3D | Energy audit / Phân tích điện năng |
+|---|---|
+| <img src=".github/assets/story-3d.webp" alt="3D model of the VKU administrative building"> | <img src="assets/workspace-preview.webp" alt="VKU energy audit with monthly chart and forecast"> |
+| **Compare actions / So sánh phương án** | **Compiled report / Báo cáo gộp** |
+| <img src=".github/assets/compare-actions.webp" alt="Lighting and schedule options with live savings"> | <img src=".github/assets/compiled-report.webp" alt="Report builder with VKU, JNU and KMUTNB selected"> |
+
+The 3D buildings are approximations made from photos. The KMUTNB video and model show the Rayong campus, while its data scenario is for Bangkok. Mô hình 3D dựng gần đúng từ ảnh. Video và mô hình KMUTNB là cơ sở Rayong, còn số liệu mô phỏng dành cho Bangkok.
+
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
+
+<a id="built-with"></a>
+
+### Built With / Công nghệ
 
 * [![HTML5][HTML5-shield]][HTML5-url]
 * [![CSS][CSS-shield]][CSS-url]
 * [![JavaScript][JavaScript-shield]][JavaScript-url]
 * [![Three.js][Three.js-shield]][Three.js-url]
+* [![GSAP][GSAP-shield]][GSAP-url]
 * [![Leaflet][Leaflet-shield]][Leaflet-url]
 * [![Tesseract.js][Tesseract.js-shield]][Tesseract.js-url]
 * [![PDF.js][PDF.js-shield]][PDF.js-url]
-* [![GSAP][GSAP-shield]][GSAP-url]
+* [![Gemini][Gemini-shield]][Gemini-url]
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-### Project Structure
+<a id="project-structure"></a>
+
+### Project Structure / Cấu trúc dự án
 
 ```txt
 .
-├── index.html              # landing page (Synergy Field Lab)
-├── workspace.html          # campus decision workspace
-├── field/                  # landing page scripts, styles, 3D models, and media
-├── js/                     # workspace logic
+├── index.html              # landing page
+├── workspace.html          # campus workspace
+├── field/                  # landing page scripts, styles, 3D models, and videos
+├── js/
 │   ├── energy.js           # energy, forecast, and carbon calculations
-│   ├── decision.js         # guided audit, compare actions, and report views
-│   ├── planner.js          # advanced planner, solar map, and technical report
-│   ├── roof.js             # roof map, outline editing, and comparison
-│   ├── bills.js            # local bill reading (PDF.js + Tesseract.js)
+│   ├── campuses.js         # electricity data and grid factors of the 3 campuses
+│   ├── decision.js         # energy audit, compare actions, and decision report
+│   ├── compile-report.js   # 1-3 campuses on one A4 page
+│   ├── planner.js          # overview, advanced planner, and solar map pages
+│   ├── roof.js             # roof map and corner editing
+│   ├── bills.js            # bill reading in the browser (PDF.js + Tesseract.js)
 │   ├── meter.js            # hourly meter import and next-day forecast
-│   ├── agent.js            # deterministic and Gemini advisor
-│   └── i18n.js             # Vietnamese / English interface
+│   ├── agent.js            # offline and Gemini advisor
+│   └── i18n.js             # landing page texts in English and Vietnamese
 ├── css/                    # workspace styles
 ├── data/                   # roof outlines and sample data
-├── docs/                   # design, testing, and handoff notes
-├── tests/                  # UI tests, run with: node --test "tests/*.test.mjs"
-├── supabase/               # schema and row-level security policies
-├── assets/                 # logo, fonts, and preview image
-└── vendor/                 # bundled browser libraries and licenses
+├── tests/                  # UI tests in a real browser
+├── docs/                   # design, demo, and test notes
+├── supabase/               # database schema for a future sign-in, not connected
+├── assets/                 # logos, fonts, and preview image
+└── vendor/                 # bundled libraries and their licenses
 ```
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Getting Started
+<a id="getting-started"></a>
 
-### Prerequisites
+## Getting Started / Bắt đầu
+
+<a id="prerequisites"></a>
+
+### Prerequisites / Yêu cầu
 
 * A modern web browser
-* Python 3, or any other static HTTP server
+* Python 3, or any other static web server
+* Only for the tests: Node.js 22 or newer and Chrome or Chromium
 
-### Installation
+<a id="installation"></a>
 
-1. Clone the repository
-   ```sh
-   git clone https://github.com/vlqm2008/synergy.git
-   cd synergy
-   ```
-2. Serve the directory over HTTP
-   ```sh
-   python3 -m http.server 8080
-   ```
-3. Open `http://localhost:8080`
+### Installation / Cài đặt
 
-There is no build step. The live site is published with GitHub Pages under `/synergy/`.
+There is nothing to build or install. Không cần build hay cài thư viện:
+
+```sh
+git clone https://github.com/vlqm2008/synergy.git
+cd synergy
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080`. Sau đó mở `http://localhost:8080`.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Usage
+<a id="usage"></a>
 
-Open the [live demo](https://vlqm2008.github.io/synergy/), choose a campus, then work through the four main views in order:
+## Usage / Sử dụng
 
-| Step | View | What to do |
+Choose a campus, then follow the four steps. Chọn trường rồi đi theo bốn bước:
+
+| Step | Page | What to do / Việc cần làm |
 |---|---|---|
-| 1 | [Overview](https://vlqm2008.github.io/synergy/workspace.html#home) | Check the reporting period, data status, electricity use, and Scope-2 baseline |
-| 2 | [Energy audit](https://vlqm2008.github.io/synergy/workspace.html#audit) | Find the peak month and see how accurate the forecast is |
-| 3 | [Compare actions](https://vlqm2008.github.io/synergy/workspace.html#plan) | Enter your assumptions and choose a lighting or schedule action |
-| 4 | [Decision report](https://vlqm2008.github.io/synergy/workspace.html#report) | Print or save the A4 summary, or export the decision CSV |
+| 1 | [Overview](https://vlqm2008.github.io/synergy/workspace.html#home) | Check the period, total electricity, and CO₂. Xem kỳ dữ liệu, tổng điện và CO₂ |
+| 2 | [Energy audit](https://vlqm2008.github.io/synergy/workspace.html#audit) | Find the peak month and the forecast error. Tìm tháng cao điểm và sai số dự báo |
+| 3 | [Compare actions](https://vlqm2008.github.io/synergy/workspace.html#plan) | Enter your own numbers and pick an action. Nhập số thật của trường và chọn phương án |
+| 4 | [Decision report](https://vlqm2008.github.io/synergy/workspace.html#report) | Save the A4 report, or [compile 1–3 campuses](https://vlqm2008.github.io/synergy/workspace.html#report?view=compile). Lưu báo cáo A4 hoặc gộp 1–3 trường |
 
-Other tools support the main flow:
+More tools / Công cụ khác:
 
-* **[Advanced planner](https://vlqm2008.github.io/synergy/workspace.html#plan?view=detail):** combine savings with solar and a budget, compare keep/repair, partial retrofit, and full replacement, and compare campuses.
-* **[Solar map](https://vlqm2008.github.io/synergy/workspace.html#solar):** choose a building, adjust its roof corners, and apply the usable PV area to your scenario.
-* **[Meter CSV import](https://vlqm2008.github.io/synergy/workspace.html#import):** load at least 35 full days from one meter (15, 30, or 60-minute readings) and test a next-day forecast locally.
-* **[Energy advisor](https://vlqm2008.github.io/synergy/workspace.html#agent):** ask questions offline, or opt in to Gemini with your own key. You can inspect the outgoing payload, which contains no raw bills, roof polygons, or private documents.
-* **[Reference Lab](https://vlqm2008.github.io/synergy/workspace.html#forecasts):** compare hourly forecasting models on separate benchmark data.
+* **[Advanced planner](https://vlqm2008.github.io/synergy/workspace.html#plan?view=detail):** combine savings with solar panels and a budget.
+* **[Solar map](https://vlqm2008.github.io/synergy/workspace.html#solar):** choose a building, adjust its roof corners, and use the area in your plan.
+* **[Meter CSV import](https://vlqm2008.github.io/synergy/workspace.html#import):** load at least 35 full days from one meter (15, 30, or 60-minute readings, UTC+7) and test a next-day forecast.
+* **[AI advisor](https://vlqm2008.github.io/synergy/workspace.html#agent):** ask questions offline or turn on Gemini. The page shows what is sent; raw bills and roof outlines are never included.
+* **[Reference benchmarks](https://vlqm2008.github.io/synergy/workspace.html#forecasts):** hourly forecasts on public datasets, kept apart from campus totals.
 
-### How savings are calculated
+### How savings are calculated / Cách tính tiết kiệm
 
-* **Lighting:** `fixtures × ΔW × hours ÷ 1,000`
-* **HVAC / schedule:** `kW × hours avoided`
-* **Example:** replacing 100 fixtures of 40 W with 24 W for 2,000 hours saves an estimated 3,200 kWh, or 2.109 t CO₂ with the Vietnam 2023 factor. This is a potential saving, not a verified one, so measure a pilot circuit before scaling up.
-* **Equipment balance:** `retained + reused + recycled + disposed + unknown = original`
+| Action | Formula | Example |
+|---|---|---|
+| Lighting / Thay đèn | `fixtures × (W before − W after) × hours ÷ 1,000` | 100 lamps, 40 W → 24 W, 2,000 h = **3,200 kWh** |
+| Schedule / Giờ dùng điện | `kW × hours avoided` | 8 kW × 200 h = **1,600 kWh** |
+
+With Vietnam's 2023 grid factor, 3,200 kWh is about 2.109 t CO₂. These example numbers are also the starting values for every campus, so replace them with real ones before using a report. Các con số ví dụ này cũng là giá trị mặc định của cả ba trường, vì vậy hãy nhập số thật trước khi dùng báo cáo.
+
+### Tests / Kiểm thử
+
+```sh
+node --test "tests/*.test.mjs"
+```
+
+The tests cover the layout at several screen sizes, the 3D building, every workspace page, and the one-page PDF. See [tests/README.md](tests/README.md).
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Data & Evaluation
+<a id="data"></a>
 
-### Data Sources
+## Data / Dữ liệu
 
 | Dataset | Coverage | Status |
 |---|---|---|
-| VKU, Da Nang | 1,391,056 kWh over 12 months, 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)), paired with ERA5 monthly mean temperature | Reported |
-| JNU Ara Lot 1, Jeju | 1,897,838 kWh over 8 months, Jan–Aug 2026. Sep–Dec stay as gaps and are not annualized | Reported, partial |
-| KMUTNB, Bangkok | 900,331 kWh over 12 months, 2024, for a 3-building scenario: `B001` Academic 12,000 m², `B002` Lab 8,500 m², `B003` Office 6,500 m² | Simulated |
-| Roof outlines | 107 named buildings shown in the app (12 VKU, 56 JNU, 39 KMUTNB), from [OpenStreetMap](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Screening only |
-| Solar climatology | [NASA POWER SYN1deg](https://power.larc.nasa.gov/) monthly horizontal irradiance, 2001–2025 | Reference |
+| VKU, Da Nang | 1,391,056 kWh, 12 months of 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) | Reported |
+| JNU Ara Lot 1, Jeju | 1,897,838 kWh, Jan–Aug 2026. Missing months stay empty | Reported, partial |
+| KMUTNB, Bangkok | 900,331 kWh, 12 months of 2024, for three imagined buildings (27,000 m²) | **Simulated** |
+| Roof outlines | 107 named buildings (12 VKU, 56 JNU, 39 KMUTNB) from [OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Not surveyed |
+| Sunlight | [NASA POWER](https://power.larc.nasa.gov/) monthly averages, 2001–2025 | Reference |
 
-* JNU lists two road addresses under one lot ID, so the meter boundary still needs checking.
-* The roof files in `data/` hold 114 outlines; the app hides the 7 without a name. See the [roof data notes](data/README.md) for methods and limits.
+* JNU lists two street addresses under one lot ID, so the meter boundary still needs checking.
+* See the [roof data notes](data/README.md) for methods and limits.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-### Emission Factors
+<a id="emission-factors"></a>
 
-Scope-2 estimates multiply electricity by a national grid factor, which you can change in the workspace.
+### Emission Factors / Hệ số phát thải
+
+CO₂ is electricity multiplied by the national grid factor (Scope 2). You can change the factor in the advanced planner.
 
 | Grid | Factor | Source |
 |---|---:|---|
 | Vietnam 2023 (default for VKU) | 0.6592 kg CO₂/kWh | [DCC / Quacert](https://quacert.gov.vn/tin-tuc/chi-tiet/2539) |
-| Vietnam 2026 (alternative) | 0.6187 kg CO₂/kWh | MAE Letter 11232/BNNMT-BĐKH |
-| South Korea 2023 | 0.4173 kg CO₂e/kWh | [MCEE](https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598) |
-| Thailand 2026 | 0.5562 kg CO₂/kWh | TGO |
+| Vietnam 2026 (optional) | 0.6187 kg CO₂/kWh | MAE Letter 11232/BNNMT-BĐKH |
+| South Korea 2023 (default for JNU) | 0.4173 kg CO₂e/kWh | [MCEE](https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598) |
+| Thailand 2026 (optional) | 0.5562 kg CO₂/kWh | TGO |
 
-The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' carbon totals directly.
+KMUTNB starts without a factor because its data is simulated, so its CO₂ stays empty until you choose one. The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' totals directly.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-### Forecast Backtest
+<a id="evaluation"></a>
 
-Each forecast looks one month ahead and uses only earlier months. Scores are WAPE (total absolute error ÷ total observed kWh, lower is better); **bold** marks the method used in the app.
+## Evaluation / Đánh giá
 
-| Dataset | Test months | Last-month repeat | Expanding daily mean | Calendar-adjusted repeat |
+Scores are WAPE: total error divided by total electricity, lower is better. **Bold** marks the method the app uses. Điểm là WAPE, càng thấp càng tốt; **chữ đậm** là cách ứng dụng đang dùng.
+
+**Next-month forecast / Dự báo tháng tới.** Each test uses only earlier months.
+
+| Campus | Test months | Repeat last month | Average daily use | Last month, adjusted for days |
 |---|---:|---:|---:|---:|
 | VKU 2024 | 10 | **15.23%** | 18.26% | 15.41% |
-| JNU Ara Lot 1, Jan–Aug 2026 | 6 | 9.67% | **8.69%** | 7.84% |
+| JNU Ara, Jan–Aug 2026 | 6 | 9.67% | **8.69%** | 7.84% |
 | KMUTNB 2024 (simulated) | 10 | **19.32%** | 23.35% | 21.47% |
 
-The app picks between the first two methods by MAE on these same months. The calendar-adjusted repeat is only a benchmark for now, even though it scores better on JNU. The records are short and there is no independent holdout, so treat the scores as indicative.
+The app picks between the first two methods; the third is only a benchmark, even though it scores better on JNU. The records are short and the same months were used to pick the method, so treat the scores as a rough guide.
 
-<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
+**Next-day hourly forecast / Dự báo theo giờ.** Two public datasets, not data from the three campuses.
 
-### Hourly Benchmarks
-
-Day-ahead forecasts on two separate hourly datasets. These are not KMUTNB or JNU data. Scores are WAPE.
-
-| Dataset | Gradient boosting | Best simple baseline | Better method |
+| Dataset | Gradient boosting | Best simple method | Better |
 |---|---:|---:|---|
 | SeoulTech, Mirae Hall | 15.84% | 17.18% (weekly median) | Gradient boosting |
-| CU-BEMS Bangkok, Floor 4 lighting | 44.95% | 39.05% (historical profile) | Simple baseline |
+| CU-BEMS Bangkok, Floor 4 lighting | 44.95% | 39.05% (historical profile) | Simple method |
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Documentation
+<a id="documentation"></a>
+
+## Documentation / Tài liệu
 
 | Topic | Documents |
 |---|---|
-| Design | [UX audit](docs/UX-AUDIT.md) &middot; [UX redesign](docs/UX-REDESIGN.md) &middot; [Design system](docs/DESIGN-SYSTEM.md) &middot; [Motion design](docs/MOTION-DESIGN.md) |
-| Quality | [UI tests](tests/README.md) &middot; [Test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
 | Demo | [2-minute demo script](docs/DEMO-SCRIPT.md) &middot; [Demo 2 phút (VI)](docs/DEMO-2-PHUT.md) |
+| Design | [UX audit](docs/UX-AUDIT.md) &middot; [UX redesign](docs/UX-REDESIGN.md) &middot; [Design system](docs/DESIGN-SYSTEM.md) &middot; [Motion design](docs/MOTION-DESIGN.md) |
+| Quality | [UI tests](tests/README.md) &middot; [Earlier test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
 | Credits | [Asset and dataset credits](docs/ASSET-CREDITS.md) &middot; [Image credits](field/credits.html) |
-| Team notes (VI) | [Tiến độ](docs/PROGRESS.md) &middot; [Bàn giao UX/UI](docs/UX-UI-HANDOFF.md) &middot; [Cấu hình đăng nhập](docs/AUTH-SETUP.md) |
+| Team notes (VI) | [Tiến độ](docs/PROGRESS.md) &middot; [Bàn giao UX/UI](docs/UX-UI-HANDOFF.md) &middot; [Cấu hình đăng nhập (đã gỡ)](docs/AUTH-SETUP.md) |
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Roadmap
+<a id="roadmap"></a>
 
-- [x] Campus overview, energy audit, action comparison, and decision report
-- [x] Forecast backtests for all three campuses
-- [x] Solar map with 107 named roofs and manual corner editing
-- [x] 3D building story and Vietnamese / English interface
+## Roadmap / Lộ trình
+
+- [x] Overview, energy audit, action comparison, and decision report
+- [x] Forecast tests for all three campuses
+- [x] Solar map with 107 named roofs and corner editing
+- [x] 3D campus story and English / Vietnamese landing page
+- [x] One-page report for 1–3 campuses
+- [x] UI tests in a real browser
 - [ ] Check roof outlines against field surveys
 - [ ] Add measured KMUTNB data and building-level meters
+- [ ] Sign-in and saved scenarios
 
-See the [open issues](https://github.com/vlqm2008/synergy/issues) for a full list of proposed features and known issues.
+See the [open issues](https://github.com/vlqm2008/synergy/issues) for proposed features and known issues.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Contributing
+<a id="contributing"></a>
 
-Contributions are welcome!
+## Contributing / Đóng góp
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'feat: add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+3. Run the tests (`node --test "tests/*.test.mjs"`)
+4. Commit your Changes (`git commit -m 'feat: add some AmazingFeature'`)
+5. Push to the Branch (`git push origin feature/AmazingFeature`)
+6. Open a Pull Request
+
+Keep data labels (reported, partial, simulated) and sources with every number. Vui lòng giữ nhãn dữ liệu và nguồn đi kèm mọi con số.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## License
+<a id="license"></a>
 
-No explicit license file is currently included for the project code. Contact the authors for usage permissions. Third-party libraries, fonts, map data, and images keep their own licenses; see `vendor/`, `assets/`, and the [image credits](field/credits.html).
+## License / Giấy phép
+
+No license file is included for the project code. Contact the authors for permission to use it. Repo chưa có file giấy phép, vui lòng liên hệ nhóm để xin phép sử dụng.
+
+Libraries, fonts, map data, photos, videos, and logos belong to their owners. Permission to reuse the campus videos and logos has not been recorded; see the [credits](docs/ASSET-CREDITS.md).
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Contact
+<a id="contact"></a>
+
+## Contact / Liên hệ
 
 Team 06 - [@vlqm2008](https://github.com/vlqm2008) &middot; [@khgngx](https://github.com/khgngx)
 
@@ -292,9 +365,11 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Collaborators
+<a id="collaborators"></a>
 
-**Team 06**: five students from Vietnam, Thailand, and South Korea.
+## Collaborators / Thành viên
+
+**Team 06:** five students from Vietnam, Thailand, and South Korea. Năm sinh viên đến từ Việt Nam, Thái Lan và Hàn Quốc.
 
 | Member | University | Major |
 |---|---|---|
@@ -308,13 +383,17 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
   <a href="https://github.com/vlqm2008"><img src="https://github.com/vlqm2008.png?size=160" width="80" alt="@vlqm2008"></a>&nbsp;&nbsp;&nbsp;<a href="https://github.com/khgngx"><img src="https://github.com/khgngx.png?size=160" width="80" alt="Khang (@khgngx)"></a>
 </p>
 
+Coding assistants: [Antigravity](https://antigravity.google/) and [Claude Code](https://claude.ai/).
+
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
-## Acknowledgments
+<a id="acknowledgments"></a>
 
-* [OpenStreetMap](https://www.openstreetmap.org/copyright)
-* [NASA POWER](https://power.larc.nasa.gov/)
-* [SpringWave](https://www.springwave.io.vn/explore.html), a reference for tool discovery and navigation
+## Acknowledgments / Lời cảm ơn
+
+* Participating organizations: VKU, Jeju National University, KMUTNB, Dev Plus, Jeju Glocal University Project, Center for AI Convergence, and SW Korea
+* [OpenStreetMap](https://www.openstreetmap.org/copyright) and [NASA POWER](https://power.larc.nasa.gov/)
+* [SpringWave](https://www.springwave.io.vn/explore.html), a reference for tool discovery
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
@@ -322,7 +401,7 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
 [forks-shield]: https://img.shields.io/github/forks/vlqm2008/synergy.svg?style=for-the-badge
 [forks-url]: https://github.com/vlqm2008/synergy/network/members
 [stars-shield]: https://img.shields.io/github/stars/vlqm2008/synergy.svg?style=for-the-badge
-[stars-url]: https://github.com/vlqm2008/synergy/stargazers
+[stars-url]: https://github.com/vlqm2008/synergy
 [issues-shield]: https://img.shields.io/github/issues/vlqm2008/synergy.svg?style=for-the-badge
 [issues-url]: https://github.com/vlqm2008/synergy/issues
 [HTML5-shield]: https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white
@@ -341,3 +420,5 @@ Project Link: [https://github.com/vlqm2008/synergy](https://github.com/vlqm2008/
 [PDF.js-url]: https://mozilla.github.io/pdf.js/
 [GSAP-shield]: https://img.shields.io/badge/GSAP-0AE448?style=for-the-badge&logo=greensock&logoColor=white
 [GSAP-url]: https://gsap.com/
+[Gemini-shield]: https://img.shields.io/badge/Gemini_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white
+[Gemini-url]: https://ai.google.dev/

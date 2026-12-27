@@ -45,7 +45,7 @@ The logos belong to their organizations and only identify the team members' univ
 - **VKU Electricity (2024):** Reported monthly institutional totals ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) + Da Nang ERA5 monthly mean temperature + Vietnam Grid EF (`0.6592 kg CO₂/kWh`, DCC/Quacert 2023; `0.6187 kg CO₂/kWh`, MAE 2026).
 - **JNU Ara Electricity (Jan–Aug 2026):** Reported Ara Lot 1 monthly totals (8 months; Sep–Dec unrecorded) + KMA Jeju temperature + Korea National Grid GHG Factor (`0.4173 kg CO₂e/kWh`, MCEE 2023).
 - **KMUTNB Synthetic Scenario (2024):** Team 06 synthetic 3-building load (`B001–B003`, 27,000 m²) + Thailand TGO illustrative grid factor (`0.5562 kg CO₂/kWh`).
-- **114 Reference Roof Outlines (`data/buildings.geojson`, `data/VKU-north-wing.geojson`):** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The app shows the 107 named buildings.
+- **107 Reference Roof Outlines (`data/buildings.geojson`, `data/VKU-north-wing.geojson`):** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The app shows the 107 named buildings.
 - **Solar Irradiance:** [NASA POWER SYN1deg](https://power.larc.nasa.gov/) (2001–2025 climatology).
 
 ## 4. Bundled Open-Source Fonts & Libraries
