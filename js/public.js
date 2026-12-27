@@ -102,6 +102,7 @@ function renderPublic(view, invalidCampus = false) {
   const shell = document.getElementById("public-site");
   shell.innerHTML = `<header class="suite-top"><div class="suite-top-inner">
     <a class="suite-brand" href="./index.html" aria-label="Synergy Living Campus home"><img src="assets/synergy-logo.png" alt="" width="34" height="34"><strong>Synergy</strong><span class="suite-brand-sub">Workspace</span></a>
+    <a class="bar-home" href="./index.html" aria-label="Back to home page">${I("chevron-left")} <span>Home page</span></a>
     <nav class="suite-top-nav" aria-label="Public workspace navigation">
       <a href="index.html#story">Living 3D</a>
       <a href="#tools" ${view === "tools" ? 'aria-current="page"' : ""}>Explore tools</a>

@@ -227,6 +227,7 @@ function render() {
   $("#bar").innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;min-width:0">
       <button type="button" class="mobile" aria-label="Toggle navigation menu" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">${I("menu")} <span>Menu</span></button>
+      <a class="bar-home" href="./index.html" aria-label="Back to home page">${I("chevron-left")} <span>Home page</span></a>
       <div class="crumb">
         ${I("panels-top-left")}
         <span class="crumb-root">${isPlanner() ? "Campus Workspace" : "Benchmark Lab"}</span>
