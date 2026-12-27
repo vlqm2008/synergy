@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./field/tokens.css?v=11">
   <link rel="stylesheet" href="./css/auth-flow.css?v=4">
   <script src="./js/auth-config.js?v=1"></script>
-  <script defer src="./js/auth-flow.js?v=7"></script>
+  <script defer src="./js/auth-flow.js?v=8"></script>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -816,7 +816,7 @@
           guestLink: "Mở bản demo →",
           termsBtn: "Điều khoản sử dụng",
           privacyBtn: "Chính sách quyền riêng tư",
-          draftReady: "Kịch bản tạm thời:",
+          draftReady: "Bản nháp · Ước tính tiềm năng, chưa xác minh",
           sessionKicker: "Đang đăng nhập với tài khoản",
           sessionOpen: "Mở Workspace →",
           sessionOut: "Đăng xuất",
@@ -920,7 +920,7 @@
           guestLink: "Open guest demo →",
           termsBtn: "Terms of Use",
           privacyBtn: "Privacy Policy",
-          draftReady: "Pending scenario draft:",
+          draftReady: "Draft · Estimated potential impact, not verified",
           sessionKicker: "Signed in as",
           sessionOpen: "Open Workspace →",
           sessionOut: "Sign out",
@@ -1032,8 +1032,17 @@
         try {
           const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
           if (d && d.campus) {
+            // Localize legacy and current lighting summaries without reformatting numbers.
+            const summary = String(d.summary || "");
+            const values = summary.match(/[+−-]?[\d.,]+\s*(?:kWh|t\s*CO[₂2]e?)/gi);
+            const display = (d.mode || "lighting") === "lighting" && values?.length
+              ? values.join(" · ")
+              : summary.replace(/\s*\bavoided\b/gi, "");
+            const modeName = lang === "vi"
+              ? ({lighting: "Chiếu sáng", heat: "Nhiệt độ", reuse: "Tái sử dụng"}[d.mode || "lighting"] || d.mode)
+              : d.mode || "lighting";
             box.hidden = false;
-            box.innerHTML = `<div class="syn-draft-banner"><strong>${esc(copy[lang].draftReady)}</strong> ${esc(String(d.campus).toUpperCase())} · ${esc(d.mode || "lighting")}${d.summary ? " · " + esc(d.summary) : ""}</div>`;
+            box.innerHTML = `<div class="syn-draft-banner"><strong>${esc(copy[lang].draftReady)}</strong><br>${esc(String(d.campus).toUpperCase())} · ${esc(modeName)}${display ? " · " + esc(display) : ""}</div>`;
             return;
           }
         } catch {}

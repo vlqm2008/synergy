@@ -163,7 +163,7 @@
       if (cfg.isSupabaseConfigured) location.href = "./login.html";
       return;
     }
-    const isVi = globalThis.SynergyI18n?.getLang?.() === "vi";
+    const isVi = isVietnamese();
     const user = activeSession.user;
     const displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Synergy User";
     const initial = displayName.trim().charAt(0).toUpperCase();
@@ -219,9 +219,14 @@
     menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeAccountMenu));
   }
 
+  function isVietnamese() {
+    try { return (globalThis.SynergyI18n?.getLang?.() || localStorage.getItem("syn-lang-1")) === "vi"; }
+    catch { return false; }
+  }
+
   function syncAuthTriggers() {
     const configured = Boolean(cfg.isSupabaseConfigured);
-    const isVi = globalThis.SynergyI18n?.getLang?.() === "vi";
+    const isVi = isVietnamese();
 
     // Strict rule: hide unconfigured auth buttons completely (no fake buttons!)
     document.querySelectorAll("[data-save-draft-auth]").forEach((el) => {
@@ -272,13 +277,14 @@
     if (authBtn) {
       e.preventDefault();
       if (!cfg.isSupabaseConfigured) {
+        if (document.getElementById("note-result") && document.querySelector("[data-campus][aria-pressed=true]")) captureDraftFromLanding();
         const target = document.getElementById("bar") ? location.hash : document.querySelector("[data-workspace-plan]")?.hash;
         location.href = "./login.html?next=" + encodeURIComponent(target || "");
         return;
       }
       if (activeSession?.user) toggleAccountMenu(authBtn);
       else {
-        captureDraftFromLanding();
+        if (document.getElementById("note-result")) captureDraftFromLanding();
         location.href = "./login.html";
       }
     }

@@ -156,6 +156,7 @@ function render() {
       <span>Active campus</span>
       <a href="#choose">${active.toUpperCase()} · ${escapeHtml(network[active]?.badge || "Switch")}</a>
     </div>
+    <button type="button" class="mobile" data-open-auth>Sign in</button>
     <div class="navlabel">Decision Flow</div>
     ${primaryLinks
       .map(
