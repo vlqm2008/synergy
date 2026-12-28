@@ -58,7 +58,7 @@ function createEnvironment(renderer) {
 /**
  * Orbit stage for the campus buildings.
  * options.motion: reduced-motion media query. options.onAngle(degrees) follows every rotation.
- * options.onGrab() fires when the visitor takes hold of the model.
+ * options.onDrag() fires when the visitor starts to drag the model.
  * options.onAutoRotate(on) and options.onSpread(on) mirror state the stage changes by itself.
  */
 export function createModel(stage, options = {}) {
@@ -270,8 +270,21 @@ export function createModel(stage, options = {}) {
     if (autoRotate || glide || wheelLeft) queue();
   }
 
+  /** The side each campus shows first, which the dial calls 0°. */
+  const home = () => THREE.MathUtils.degToRad(active?.profile.home ?? 0);
+
   function reportAngle() {
-    options.onAngle?.((((view.angle % TAU) + TAU) % TAU) * (180 / Math.PI));
+    const turned = view.angle - home();
+    options.onAngle?.((((turned % TAU) + TAU) % TAU) * (180 / Math.PI));
+  }
+
+  function resetView() {
+    glide = 0;
+    wheelLeft = 0;
+    angleTween?.kill();
+    view.angle = home();
+    view.elevation = ELEVATION.rest;
+    reportAngle();
   }
 
   function setAutoRotate(on) {
@@ -316,7 +329,7 @@ export function createModel(stage, options = {}) {
     angleTween?.kill();
     wheelLeft = 0;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: view.angle, elevation: view.elevation, moves: [] };
-    options.onGrab?.();
+    options.onDrag?.();
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
@@ -342,6 +355,12 @@ export function createModel(stage, options = {}) {
     queue();
   });
   canvas.addEventListener("pointercancel", () => { drag = null; });
+  canvas.addEventListener("dblclick", () => {
+    setAutoRotate(false);
+    resetView();
+    fitCamera();
+    queue();
+  });
 
   // The wheel turns the building once the mouse has moved onto it. After one full turn in a direction the
   // wheel scrolls the page again, so the model never traps the visitor.
@@ -363,7 +382,6 @@ export function createModel(stage, options = {}) {
     wheelTurned += turn;
     setAutoRotate(false);
     angleTween?.kill();
-    options.onGrab?.();
     if (options.motion?.matches) {
       view.angle += turn;
       reportAngle();
@@ -405,10 +423,13 @@ export function createModel(stage, options = {}) {
   return {
     setCampus(id) {
       if (disposed || !modelProfiles[id]) return;
-      if (active) active.group.visible = false;
       if (!models.has(id)) models.set(id, load(id));
-      active = models.get(id);
-      active.group.visible = true;
+      if (active !== models.get(id)) {
+        if (active) active.group.visible = false;
+        active = models.get(id);
+        active.group.visible = true;
+        resetView();
+      }
       const [x0, x1, z0, z1] = active.profile.site;
       sun.target.position.set((x0 + x1) / 2, active.profile.top / 2, (z0 + z1) / 2);
       sun.position.copy(sun.target.position).add(SUN_OFFSET);
@@ -443,12 +464,12 @@ export function createModel(stage, options = {}) {
       Object.values(materials).forEach((material) => { material.wireframe = on && !material.flatShading; });
       queue();
     },
-    /** degrees: 0 faces the main front, 90 its right-hand side. */
+    /** degrees: 0 is the side the campus shows first, 90 a quarter turn to its right. */
     setAngle(degrees, smooth = false) {
       wheelLeft = 0;
       setAutoRotate(false);
       angleTween?.kill();
-      let target = THREE.MathUtils.degToRad(degrees);
+      let target = home() + THREE.MathUtils.degToRad(degrees);
       if (smooth) target = view.angle + Math.atan2(Math.sin(target - view.angle), Math.cos(target - view.angle));
       const follow = () => { reportAngle(); queue(); };
       if (smooth) angleTween = animate({ angle: target }, 0.8, follow);

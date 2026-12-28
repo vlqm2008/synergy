@@ -1072,7 +1072,7 @@ async function loadModel() {
   const wire = $("#model-wire");
   const orbit = $("#orbit-slider");
   try {
-    const { createModel } = await import("./campus-model.js?v=10");
+    const { createModel } = await import("./campus-model.js?v=11");
     model = createModel($("#model-stage"), {
       motion: reduced,
       onAngle(degrees) {
@@ -1082,7 +1082,7 @@ async function loadModel() {
         $("#orbit").style.setProperty("--turn", String(Number(orbit.value) / 360));
         $("#orbit-value").textContent = `${value}°`;
       },
-      onGrab: () => { $("#orbit-hint").hidden = true; },
+      onDrag: () => { $("#orbit-hint").hidden = true; },
       onAutoRotate: (on) => turn.setAttribute("aria-pressed", String(on)),
       onSpread: (on) => floors.setAttribute("aria-pressed", String(on))
     });

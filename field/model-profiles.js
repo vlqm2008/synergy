@@ -1,6 +1,7 @@
 // Stage set-up for the three campus buildings drawn in campus-buildings.js.
 // cuts: heights where the storeys separate. site/footprint: [x0, x1, z0, z1] of the base and of the building,
 // which the camera keeps in frame up to the height `top`.
+// home: compass side, in degrees clockwise from the main front, that the building shows first. The dial calls it 0°.
 // plates: floor outlines [x0, x1, z0, z1] lit up between separated storeys. crates: [x, z] of the reuse piles.
 export const modelProfiles = {
   vku: {
@@ -8,6 +9,7 @@ export const modelProfiles = {
     nameVi: "Tòa nhà hành chính VKU",
     cuts: [2.4, 5.06],
     gap: 1.7,
+    home: 334,
     site: [-16.3, 16.3, -12.3, 13.3],
     footprint: [-12.2, 12.2, -8.5, 1.6],
     top: 10.4,
@@ -19,6 +21,7 @@ export const modelProfiles = {
     nameVi: "Tòa nhà hành chính JNU (Bon-gwan)",
     cuts: [2, 3.65],
     gap: 1.7,
+    home: 334,
     site: [-24.8, 23.8, -11.3, 13.3],
     footprint: [-22, 21.7, -7.3, 1.3],
     top: 8.2,
@@ -30,6 +33,7 @@ export const modelProfiles = {
     nameVi: "Tòa nhà KMUTNB, cơ sở Rayong",
     cuts: [3.85, 5.92, 7.54, 9.16, 10.78, 12.4, 14.02],
     gap: 0.75,
+    home: 58,
     site: [-13.3, 16.3, -20.3, 11.3],
     footprint: [-7, 8, -17.4, 0.5],
     top: 18,

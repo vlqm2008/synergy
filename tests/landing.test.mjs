@@ -113,6 +113,29 @@ test("the mouse wheel turns the 3D building, then lets the page scroll", () => o
   await page.until((before) => scrollY > before, start.scroll);
 }));
 
+for (const campus of ["vku", "jnu", "kmutnb"]) {
+  test(`the ${campus} building starts at 0 degrees and turns when dragged`, () => onLanding({ reducedMotion: true, query: `?campus=${campus}` }, async (page) => {
+    const show = () => page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
+    const angle = () => page.run(() => [document.querySelector("#orbit-value").textContent, document.querySelector("#orbit-slider").value]);
+    await show();
+    await page.until(() => document.querySelector("#model-stage").dataset.ready === "true");
+    await show();
+    assert.deepEqual(await angle(), ["0°", "0"]);
+    assert.equal(await page.run(async (id) => (await import("/field/model-profiles.js")).modelProfiles[id].home, campus), { vku: 334, jnu: 334, kmutnb: 58 }[campus]);
+
+    const { x, y, width } = await page.run(() => { const box = document.querySelector("#model-stage").getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width }; });
+    await page.mouse("mouseMoved", x, y);
+    await page.mouse("mousePressed", x, y, { button: "left", buttons: 1, clickCount: 1 });
+    await page.mouse("mouseMoved", x - width / 8, y, { button: "left", buttons: 1 });
+    await page.mouse("mouseMoved", x - width / 4, y, { button: "left", buttons: 1 });
+    const [, turned] = await angle();
+    assert.ok(Math.abs(turned - 90) <= 1, `a quarter of the width turned it to ${turned}`);
+    await new Promise((resolve) => setTimeout(resolve, 100)); // hold still, so it does not glide on
+    await page.mouse("mouseReleased", x - width / 4, y, { button: "left", clickCount: 1 });
+    assert.equal((await angle())[1], turned);
+  }));
+}
+
 test("every team card and organization shows its logo", () => onLanding({}, async (page) => {
   const logos = await page.run(async () => {
     const images = [...document.querySelectorAll(".team-card img, .partner-logos img")];
