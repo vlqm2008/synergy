@@ -17,15 +17,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="preload" href="./field/assets/hero/vku.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="./field/tokens.css?v=25">
-  <link rel="stylesheet" href="./field/site.css?v=57">
+  <link rel="stylesheet" href="./field/tokens.css?v=26">
+  <link rel="stylesheet" href="./field/site.css?v=58">
   <link rel="stylesheet" href="./field/story.css?v=2">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
   <script defer src="./field/campus-visuals.js?v=7"></script>
   <script defer src="./js/campuses.js?v=98"></script>
-  <script defer src="./js/i18n.js?v=16"></script>
-  <script type="module" src="./field/site.js?v=49"></script>
+  <script defer src="./js/i18n.js?v=17"></script>
+  <script type="module" src="./field/site.js?v=50"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -43,7 +43,23 @@
         <a href="#projects" data-i18n="nav.projects">Projects</a>
       </nav>
       <div class="head-actions">
-        <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch language to Vietnamese" aria-pressed="false">EN</button>
+        <div class="lang-globe-menu" data-lang-menu>
+          <button type="button" class="lang-toggle-btn lang-globe-btn" data-lang-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Select language">
+            <svg class="lang-globe-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.6 12h18.8"></path>
+              <path d="M12 2.5c2.9 2.6 4.5 6 4.5 9.5s-1.6 6.9-4.5 9.5c-2.9-2.6-4.5-6-4.5-9.5s1.6-6.9 4.5-9.5z"></path>
+            </svg>
+            <span class="lang-code" data-lang-code>EN</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="lang-dropdown" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-set-lang="en" aria-checked="true"><span>English</span><b>EN</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="vi" aria-checked="false"><span>Tiếng Việt</span><b>VI</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="ko" aria-checked="false"><span>한국어</span><b>KO</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="th" aria-checked="false"><span>ภาษาไทย</span><b>TH</b></button>
+          </div>
+        </div>
         <a class="button button-cyan head-workspace" data-workspace-plan data-i18n="nav.workspace" href="./workspace.html#plan?campus=vku">Open workspace</a>
       </div>
       <details class="field-menu">
@@ -54,7 +70,15 @@
           <a href="#story" data-i18n="nav.story">3D Story</a>
           <a href="#projects" data-i18n="nav.projects">Projects</a>
           <a data-workspace data-i18n="nav.workspace" href="./workspace.html#home?campus=vku">Open workspace</a>
-          <button type="button" class="mobile-lang-trigger" data-lang-toggle>EN</button>
+          <div class="mobile-lang-bar" role="group" aria-label="Language selection">
+            <span class="mobile-lang-globe" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><path d="M2.6 12h18.8"></path><path d="M12 2.5c2.9 2.6 4.5 6 4.5 9.5s-1.6 6.9-4.5 9.5c-2.9-2.6-4.5-6-4.5-9.5s1.6-6.9 4.5-9.5z"></path></svg>
+            </span>
+            <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+            <button type="button" data-set-lang="vi" aria-pressed="false">VI</button>
+            <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+            <button type="button" data-set-lang="th" aria-pressed="false">TH</button>
+          </div>
         </nav>
       </details>
     </div>
@@ -742,7 +766,23 @@
       <div class="afoot-bottom">
         <a class="afoot-brand" href="#landing"><img src="./field/assets/synergy-logo.png" alt="" width="22" height="22">Synergy</a>
         <p data-i18n="foot.copyright">Copyright © 2026 Synergy. All rights reserved.</p>
-        <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch language to Vietnamese" aria-pressed="false">EN</button>
+        <div class="lang-globe-menu lang-globe-up" data-lang-menu>
+          <button type="button" class="lang-toggle-btn lang-globe-btn" data-lang-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Select language">
+            <svg class="lang-globe-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.6 12h18.8"></path>
+              <path d="M12 2.5c2.9 2.6 4.5 6 4.5 9.5s-1.6 6.9-4.5 9.5c-2.9-2.6-4.5-6-4.5-9.5s1.6-6.9 4.5-9.5z"></path>
+            </svg>
+            <span class="lang-code" data-lang-code>EN</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="lang-dropdown" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-set-lang="en" aria-checked="true"><span>English</span><b>EN</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="vi" aria-checked="false"><span>Tiếng Việt</span><b>VI</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="ko" aria-checked="false"><span>한국어</span><b>KO</b></button>
+            <button type="button" role="menuitemradio" data-set-lang="th" aria-checked="false"><span>ภาษาไทย</span><b>TH</b></button>
+          </div>
+        </div>
       </div>
     </div>
   </footer>

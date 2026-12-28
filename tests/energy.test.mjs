@@ -131,7 +131,7 @@ test("each campus starts with the documented example and no solar", () => {
     assert.equal(r.used, 0, key);
   }
   near(app.balance(app.network.vku, app.defaults("vku")).co2, 2.10944);
-  assert.equal(app.balance(app.network.kmutnb, app.defaults("kmutnb")).co2, null, "KMUTNB has no factor until one is chosen");
+  assert.ok(app.balance(app.network.kmutnb, app.defaults("kmutnb")).co2 > 0, "KMUTNB starts with the Thai grid factor");
 });
 
 test("next month gets an equal share of the hours", () => {

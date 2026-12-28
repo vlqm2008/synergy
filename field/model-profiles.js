@@ -7,6 +7,8 @@ export const modelProfiles = {
   vku: {
     name: "VKU Administrative Building",
     nameVi: "Tòa nhà hành chính VKU",
+    nameKo: "VKU 대학본부 행정동",
+    nameTh: "อาคารบริหารกลาง VKU",
     cuts: [2.4, 5.06],
     gap: 1.7,
     home: 334,
@@ -19,6 +21,8 @@ export const modelProfiles = {
   jnu: {
     name: "JNU Main Administration Building (Bon-gwan)",
     nameVi: "Tòa nhà hành chính JNU (Bon-gwan)",
+    nameKo: "제주대학교 대학본부 (본관)",
+    nameTh: "อาคารบริหารหลัก JNU (Bon-gwan)",
     cuts: [2, 3.65],
     gap: 1.7,
     home: 334,
@@ -31,6 +35,8 @@ export const modelProfiles = {
   kmutnb: {
     name: "KMUTNB Building, Rayong Campus",
     nameVi: "Tòa nhà KMUTNB, cơ sở Rayong",
+    nameKo: "KMUTNB 라용 캠퍼스 건물",
+    nameTh: "อาคารมหาวิทยาลัย KMUTNB วิทยาเขตระยอง",
     cuts: [3.85, 5.92, 7.54, 9.16, 10.78, 12.4, 14.02],
     gap: 0.75,
     home: 58,

@@ -1,5 +1,5 @@
-import { campusRecords } from "./campus-data.js?v=2";
-import { modelProfiles } from "./model-profiles.js";
+import { campusRecords } from "./campus-data.js?v=3";
+import { modelProfiles } from "./model-profiles.js?v=2";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -95,8 +95,60 @@ const modeCopyVi = {
   }
 };
 
-const isViLang = () => globalThis.SynergyI18n?.getLang?.() === "vi";
-const activeModeCopy = (m = mode) => (isViLang() ? modeCopyVi[m] : modeCopy[m]);
+const activeLang = () => {
+  const lang = globalThis.SynergyI18n?.getLang?.();
+  return ["vi", "ko", "th"].includes(lang) ? lang : "en";
+};
+const L = (en, vi, ko, th) => ({ en, vi, ko, th })[activeLang()];
+const activeModeCopy = (m = mode) => ({ en: modeCopy, vi: modeCopyVi, ko: modeCopyKo, th: modeCopyTh })[activeLang()][m];
+
+const modeCopyKo = {
+  lighting: {
+    name: "고효율 LED 조명 설비 개체",
+    layer: "조명 분전 회로 · 감축 시나리오",
+    afterTag: "시나리오 · LED 개체",
+    prompt: "정의된 재실 점등 스케줄에 걸쳐 기존 고전력 등기구를 고효율 LED로 교체합니다.",
+    verify: "등기구 정격 소비전력(W)과 실제 가동 시간을 실사한 뒤, 교체 전·후 동일 학사일 조건에서 시범 회로 서브미터링으로 검증합니다."
+  },
+  heat: {
+    name: "외기 온도 상승 냉방 민감도 (+°C)",
+    layer: "냉방 부하 응력 · 기후 민감도",
+    afterTag: "시나리오 · +°C 고온 월",
+    prompt: "기준 월 전력량에 외기 온도 상승분(+°C)과 명시적 냉방 부하 민감도 계수를 적용합니다.",
+    verify: "월별 전력 사용량과 기상 관측 데이터를 대조하고, 온도 요인 귀속 전 재실 밀도 및 공조기(HVAC) 설정온도를 먼저 점검합니다."
+  },
+  reuse: {
+    name: "순환형 조명 설비 재사용",
+    layer: "순환 자산 원장 · 설비 인벤토리",
+    afterTag: "시나리오 · 순환 인벤토리",
+    prompt: "기존 등기구 100개를 현위치 계속 사용, 타 공간 전환 재배치, 공인 자재 재활용으로 배분합니다.",
+    verify: "등기구별 자산 태그를 부착·실사하여 계속 사용, 부속 공간 재배치, 재활용 반출 수량을 물리적으로 대조 확인합니다."
+  }
+};
+
+const modeCopyTh = {
+  lighting: {
+    name: "การปรับปรุงโคมไฟประสิทธิภาพสูง LED",
+    layer: "วงจรแสงสว่าง · มาตรการลดคาร์บอน",
+    afterTag: "มาตรการ · เปลี่ยนโคม LED",
+    prompt: "เปลี่ยนโคมไฟกำลังวัตต์สูงเดิมเป็นโคม LED ประสิทธิภาพสูงตามตารางชั่วโมงการใช้งานจริงของอาคาร",
+    verify: "ตรวจวัดพิกัดกำลังวัตต์และชั่วโมงเปิดใช้งานจริง จากนั้นติดตั้งซับมิเตอร์วัดวงจรนำร่องในวันทำการเทียบเท่ากันทั้งก่อนและหลังปรับปรุง"
+  },
+  heat: {
+    name: "ความไวภาระทำความเย็นเมื่ออุณหภูมิเพิ่ม (+°C)",
+    layer: "ภาระระบบปรับอากาศ · ความไวต่ออุณหภูมิ",
+    afterTag: "มาตรการ · เดือนร้อนขึ้น +°C",
+    prompt: "กำหนดอุณหภูมิแวดล้อมที่เพิ่มขึ้น (+°C) และค่าความไวภาระทำความเย็นต่อเดือนฐานที่เลือก",
+    verify: "เทียบข้อมูลการใช้ไฟฟ้ารายเดือนกับอุณหภูมิเฉลี่ย พร้อมตรวจสอบตารางการเรียนและค่าตั้งอุณหภูมิระบบปรับอากาศก่อนสรุปผล"
+  },
+  reuse: {
+    name: "การหมุนเวียนใช้ซ้ำอุปกรณ์ตามหลักเศรษฐกิจหมุนเวียน",
+    layer: "บัญชีครุภัณฑ์หมุนเวียน · คลังอุปกรณ์",
+    afterTag: "มาตรการ · บัญชีหมุนเวียน",
+    prompt: "จัดสรรชุดโคมไฟเดิม 100 ชุด แบ่งเป็นการคงใช้งานต่อ การย้ายไปใช้ซ้ำในพื้นที่รอง และการส่งรีไซเคิลอย่างถูกวิธี",
+    verify: "ตรวจนับและติดป้ายรหัสครุภัณฑ์จริง เพื่อยืนยันจำนวนที่คงใช้งานต่อ ย้ายติดตั้งภายใน หรือส่งมอบเข้าสู่กระบวนการรีไซเคิล"
+  }
+};
 
 const defaults = {
   lighting: { count: 100, before: 40, after: 24, hours: 2000 },
@@ -163,11 +215,20 @@ function buildWorkspaceLinks() {
   // Workspace imports explicit scenario parameters on navigation only.
 }
 
+const PHOTO_TEXT = {
+  vi: { vku: ["Đà Nẵng, Việt Nam", "2024 · Tổng điện toàn trường"], jnu: ["Jeju, Hàn Quốc", "9/2025–8/2026 · Công tơ khu đất"], kmutnb: ["Bangkok, Thái Lan", "2024 · Điện năng mô phỏng"] },
+  ko: { vku: ["베트남 다낭", "2024 · 대학 전체 보고 전력량"], jnu: ["대한민국 제주", "2025년 9월–2026년 8월 · 부지 계량기"], kmutnb: ["태국 방콕", "2024 · 모의 전력 사용량"] },
+  th: { vku: ["ดานัง เวียดนาม", "2024 · ยอดรวมทั้งสถาบันตามรายงาน"], jnu: ["เชจู เกาหลีใต้", "ก.ย. 2025–ส.ค. 2026 · มิเตอร์พื้นที่"], kmutnb: ["กรุงเทพฯ ไทย", "2024 · การใช้ไฟฟ้าจำลอง"] }
+};
+
 function showCampusPhotos() {
   const visuals = getVisuals();
   const host = $("#field-places");
   if (!visuals || !host) return;
-  const cards = Object.entries(visuals).map(([key, photo]) => ({ key, ...photo }));
+  const cards = Object.entries(visuals).map(([key, photo]) => {
+    const [location, status] = PHOTO_TEXT[activeLang()]?.[key] || [photo.location, photo.status];
+    return { key, ...photo, location, status };
+  });
   host.innerHTML = cards
     .map(
       (photo) => `
@@ -181,7 +242,7 @@ function showCampusPhotos() {
         <h3>${photo.name}</h3>
         <p>${photo.status}</p>
         <div class="field-place-links">
-          <a class="button button-paper button-sm" data-lab-campus="${photo.key}" href="#lab">Test ${photo.name}</a>
+          <a class="button button-paper button-sm" data-lab-campus="${photo.key}" href="#lab">${L(`Test ${photo.name}`, `Thử ${photo.name}`, `${photo.name} 분석`, `วิเคราะห์ ${photo.name}`)}</a>
         </div>
       </div>
     </article>`
@@ -230,7 +291,9 @@ function updateMonthReadout(index, isForecast = false) {
 const CAMPUS_LABELS = { vku: "VKU · Da Nang", jnu: "JNU Ara · Jeju", kmutnb: "KMUTNB · Bangkok" };
 const METER_SCOPE = {
   en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter", kmutnb: "Three simulated buildings" },
-  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1", kmutnb: "Ba tòa nhà mô phỏng" }
+  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1", kmutnb: "Ba tòa nhà mô phỏng" },
+  ko: { vku: "캠퍼스 전체", jnu: "아라 1번지 부지 계량기", kmutnb: "모의 건물 3개 동" },
+  th: { vku: "ทั้งวิทยาเขต", jnu: "มิเตอร์แปลง Ara Lot 1", kmutnb: "อาคารจำลอง 3 หลัง" }
 };
 
 function setCampus(id) {
@@ -283,7 +346,7 @@ function setCampus(id) {
   const dailyAvg = Math.round(totalKwh / Math.max(1, totalDays));
   const maxVal = Math.max(...campus.load);
   const peakIdx = campus.load.indexOf(maxVal);
-  const isVi = globalThis.SynergyI18n?.getLang?.() === "vi";
+  const lang = activeLang();
   const viNotes = {
     vku: {
       badge: "Tổng điện thực tế toàn trường",
@@ -307,66 +370,91 @@ function setCampus(id) {
       fcMethod: "Bằng tháng mô phỏng gần nhất"
     }
   };
-  const vn = viNotes[campus.id];
+  const otherNotes = {
+    ko: {
+      vku: { badge: "대학 전체 보고 전력량", shortBadge: "보고값 2024", scope: "다낭 VKU 캠퍼스 전체 전력량.", limit: "캠퍼스 전체 계량값입니다. 실별 절감은 따로 측정해야 합니다.", fcMethod: "가장 최근 기록 월과 동일" },
+      jnu: { badge: "부지 계량기 보고값", shortBadge: "보고값 2025–26", scope: "제주 아라 1번지 부지 계량기.", limit: "한 지번에 주소가 세 개입니다. 사용 전 계량 범위를 확인하세요.", fcMethod: "가장 최근 기록 월과 동일" },
+      kmutnb: { badge: "모의 3개 동 부하", shortBadge: "모의값 2024", scope: "방콕의 모의 건물 3개 동 (27,000 m²).", limit: "모의 데이터이며 실측값이 아닙니다.", fcMethod: "가장 최근 모의 월과 동일" }
+    },
+    th: {
+      vku: { badge: "ยอดรวมทั้งวิทยาเขตตามรายงาน", shortBadge: "ตามรายงาน 2024", scope: "ไฟฟ้าทั้งวิทยาเขต VKU ดานัง", limit: "มิเตอร์ทั้งวิทยาเขต การประหยัดรายห้องต้องวัดแยก", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
+      jnu: { badge: "มิเตอร์พื้นที่ตามรายงาน", shortBadge: "ตามรายงาน 2025–26", scope: "มิเตอร์แปลง Ara Lot 1 เชจู", limit: "หนึ่งแปลงมีสามที่อยู่ ควรยืนยันขอบเขตมิเตอร์ก่อนใช้งาน", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
+      kmutnb: { badge: "โหลดจำลอง 3 อาคาร", shortBadge: "ข้อมูลจำลอง 2024", scope: "อาคารจำลอง 3 หลัง กรุงเทพฯ (27,000 ตร.ม.)", limit: "ข้อมูลจำลอง ไม่ใช่ค่าที่วัดได้", fcMethod: "เท่ากับเดือนจำลองล่าสุด" }
+    }
+  };
+  const vn = lang === "vi" ? viNotes[campus.id] : otherNotes[lang]?.[campus.id];
 
   const avgMonthly = totalKwh / Math.max(1, campus.load.length);
   const peakPct = ((maxVal - avgMonthly) / Math.max(1, avgMonthly)) * 100;
   const peakMonth = monthOf(campus, peakIdx);
-  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = isVi ? "Tháng cao nhất" : "Peak month";
+  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = L("Peak month", "Tháng cao nhất", "최대 사용 월", "เดือนที่ใช้สูงสุด");
   if ($("#anomaly-flag")) {
-    const versus = `${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% ${isVi ? "so với TB" : "vs avg"}`;
+    const versus = `${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% ${L("vs avg", "so với TB", "평균 대비", "เทียบค่าเฉลี่ย")}`;
     $("#anomaly-flag").textContent = `${monthLabel(campus, peakIdx)} · ${intFmt.format(maxVal)} kWh (${versus})`;
   }
   if ($("#anomaly-action")) {
-    $("#anomaly-action").textContent = isVi
-      ? `Kiểm tra giờ chạy điều hòa và lịch hoạt động tháng ${peakMonth.month + 1}.`
-      : `Check cooling hours and schedules for ${fullMonths[peakMonth.month]}.`;
+    $("#anomaly-action").textContent = L(
+      `Check cooling hours and schedules for ${fullMonths[peakMonth.month]}.`,
+      `Kiểm tra giờ chạy điều hòa và lịch hoạt động tháng ${peakMonth.month + 1}.`,
+      `${peakMonth.month + 1}월의 냉방 가동 시간과 일정을 점검하세요.`,
+      `ตรวจสอบชั่วโมงทำความเย็นและตารางใช้งานของ ${monthNames[peakMonth.month]}`
+    );
   }
   const fcVal = metadata.computeForecast(campus);
 
-  $("#data-badge").textContent = isVi && vn ? vn.badge : metadata.badge;
+  $("#data-badge").textContent = vn ? vn.badge : metadata.badge;
   $("#data-badge").dataset.kind = metadata.kind;
-  $("#campus-title").textContent = isVi ? `Điện năng tiêu thụ ${campus.title}` : `${campus.title} electricity use`;
+  $("#campus-title").textContent = L(`${campus.title} electricity use`, `Điện năng tiêu thụ ${campus.title}`, `${campus.title} 전력 사용량`, `การใช้ไฟฟ้า ${campus.title}`);
   $("#campus-total").textContent = intFmt.format(totalKwh);
-  $("#campus-period").textContent = isVi
-    ? `${period(campus)} · ${totalDays} ngày (${intFmt.format(dailyAvg)} kWh/ngày)`
-    : `${period(campus)} · ${totalDays} days (${intFmt.format(dailyAvg)} kWh/day)`;
-  $("#campus-scope").textContent = isVi && vn ? vn.scope : metadata.scope;
-  $("#data-note").textContent = isVi && vn ? vn.limit : metadata.limit;
+  const daysLine = L(
+    `${totalDays} days (${intFmt.format(dailyAvg)} kWh/day)`,
+    `${totalDays} ngày (${intFmt.format(dailyAvg)} kWh/ngày)`,
+    `${totalDays}일 (${intFmt.format(dailyAvg)} kWh/일)`,
+    `${totalDays} วัน (${intFmt.format(dailyAvg)} kWh/วัน)`
+  );
+  $("#campus-period").textContent = `${period(campus)} · ${daysLine}`;
+  $("#campus-scope").textContent = vn ? vn.scope : metadata.scope;
+  $("#data-note").textContent = vn ? vn.limit : metadata.limit;
 
   $("#fc-month-label").textContent = metadata.fcNextLabel;
   $("#fc-kwh-value").textContent = `${intFmt.format(fcVal)} kWh`;
-  $("#fc-method-note").textContent = isVi && vn ? vn.fcMethod : metadata.fcMethod;
+  $("#fc-method-note").textContent = vn ? vn.fcMethod : metadata.fcMethod;
 
   const efByCampus = {
     vku: {
       en: "<strong>Grid factor:</strong> 0.6592 kg CO₂/kWh · Vietnam 2023",
-      vi: "<strong>Hệ số phát thải:</strong> 0.6592 kg CO₂/kWh · Việt Nam 2023"
+      vi: "<strong>Hệ số phát thải:</strong> 0.6592 kg CO₂/kWh · Việt Nam 2023",
+      ko: "<strong>배출계수:</strong> 0.6592 kg CO₂/kWh · 베트남 2023",
+      th: "<strong>ค่าการปล่อย:</strong> 0.6592 kg CO₂/kWh · เวียดนาม 2023"
     },
     jnu: {
       en: "<strong>Grid factor:</strong> 0.4173 kg CO₂e/kWh · South Korea 2023",
-      vi: "<strong>Hệ số phát thải:</strong> 0.4173 kg CO₂e/kWh · Hàn Quốc 2023"
+      vi: "<strong>Hệ số phát thải:</strong> 0.4173 kg CO₂e/kWh · Hàn Quốc 2023",
+      ko: "<strong>배출계수:</strong> 0.4173 kg CO₂e/kWh · 대한민국 2023",
+      th: "<strong>ค่าการปล่อย:</strong> 0.4173 kg CO₂e/kWh · เกาหลีใต้ 2023"
     },
     kmutnb: {
-      en: "<strong>Grid factor:</strong> not set for simulated data",
-      vi: "<strong>Hệ số phát thải:</strong> chưa đặt cho số mô phỏng"
+      en: "<strong>Grid factor:</strong> 0.5562 kg CO₂/kWh · Thailand 2026 (simulated load)",
+      vi: "<strong>Hệ số phát thải:</strong> 0.5562 kg CO₂/kWh · Thái Lan 2026 (tải mô phỏng)",
+      ko: "<strong>배출계수:</strong> 0.5562 kg CO₂/kWh · 태국 2026 (모의 부하)",
+      th: "<strong>ค่าการปล่อย:</strong> 0.5562 kg CO₂/kWh · ไทย 2026 (โหลดจำลอง)"
     }
   };
   if ($("#ef-source-note")) {
     const efLine = efByCampus[campus.id] || efByCampus.vku;
-    $("#ef-source-note").innerHTML = isVi ? efLine.vi : efLine.en;
+    $("#ef-source-note").innerHTML = efLine[lang];
   }
   // Story chapters 1-2 & HUD badges
-  const buildingName = isVi ? modelProfiles[id].nameVi : modelProfiles[id].name;
+  const buildingName = L(modelProfiles[id].name, modelProfiles[id].nameVi, modelProfiles[id].nameKo, modelProfiles[id].nameTh);
   $("#model-name").textContent = buildingName;
   $("#st-campus").textContent = CAMPUS_LABELS[id];
-  $("#st-status").textContent = isVi && vn ? vn.shortBadge : metadata.shortBadge;
-  $("#st-period").textContent = isVi ? `${monthOf(campus, 0).month + 1}/${monthOf(campus, 0).year}–${monthOf(campus, campus.load.length - 1).month + 1}/${monthOf(campus, campus.load.length - 1).year}` : period(campus);
-  $("#st-scope").textContent = (isVi ? METER_SCOPE.vi : METER_SCOPE.en)[id];
+  $("#st-status").textContent = vn ? vn.shortBadge : metadata.shortBadge;
+  $("#st-period").textContent = lang === "vi" ? `${monthOf(campus, 0).month + 1}/${monthOf(campus, 0).year}–${monthOf(campus, campus.load.length - 1).month + 1}/${monthOf(campus, campus.load.length - 1).year}` : period(campus);
+  $("#st-scope").textContent = METER_SCOPE[lang][id];
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[monthOf(campus, peakIdx).month]} · ${intFmt.format(maxVal)} kWh`;
-  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge}`;
-  if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${isVi && vn ? vn.shortBadge : metadata.shortBadge}`;
+  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${vn ? vn.shortBadge : metadata.shortBadge}`;
+  if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${vn ? vn.shortBadge : metadata.shortBadge}`;
 
   // Build 12-or-13-column chart with explicit forecast & unrecorded gap slots
   const chartMax = Math.ceil(Math.max(maxVal, fcVal) / 50000) * 50000;
@@ -481,39 +569,37 @@ function rangeField(id, label, val, min, max, step, unit) {
 
 function controlsMarkup() {
   const v = experiments[mode];
-  const vi = isViLang();
   if (mode === "lighting") {
     return (
       `<div class="fixture-presets" role="group" aria-label="Quick fixture scale presets">
-        <button type="button" data-fixture-preset="100" aria-pressed="${v.count === 100}">${vi ? "100 bộ đèn (Thí điểm)" : "100 fixtures (Pilot)"}</button>
-        <button type="button" data-fixture-preset="1000" aria-pressed="${v.count === 1000}">${vi ? "1,000 bộ đèn (Nhân rộng)" : "1,000 fixtures (Scale)"}</button>
+        <button type="button" data-fixture-preset="100" aria-pressed="${v.count === 100}">${L("100 fixtures (Pilot)", "100 bộ đèn (Thí điểm)", "100개 (시범)", "100 ชุด (นำร่อง)")}</button>
+        <button type="button" data-fixture-preset="1000" aria-pressed="${v.count === 1000}">${L("1,000 fixtures (Scale)", "1,000 bộ đèn (Nhân rộng)", "1,000개 (확대)", "1,000 ชุด (ขยายผล)")}</button>
       </div>` +
-      rangeField("count", vi ? "Số bộ đèn thay mới" : "Fixtures retrofitted", v.count, 0, 1500, 10, "") +
-      rangeField("before", vi ? "Công suất đèn cũ" : "Existing fixture power", v.before, 20, 80, 2, " W") +
-      rangeField("after", vi ? "Công suất đèn LED mới" : "Retrofit LED power", v.after, 8, 40, 2, " W") +
-      rangeField("hours", vi ? "Số giờ bật trong kỳ" : "Operating hours in period", v.hours, 0, 4000, 100, " h")
+      rangeField("count", L("Fixtures retrofitted", "Số bộ đèn thay mới", "교체 등기구 수", "จำนวนโคมที่เปลี่ยน"), v.count, 0, 1500, 10, "") +
+      rangeField("before", L("Existing fixture power", "Công suất đèn cũ", "기존 등기구 소비전력", "กำลังไฟโคมเดิม"), v.before, 20, 80, 2, " W") +
+      rangeField("after", L("Retrofit LED power", "Công suất đèn LED mới", "교체 LED 소비전력", "กำลังไฟโคม LED ใหม่"), v.after, 8, 40, 2, " W") +
+      rangeField("hours", L("Operating hours in period", "Số giờ bật trong kỳ", "기간 내 점등 시간", "ชั่วโมงใช้งานในช่วงเวลา"), v.hours, 0, 4000, 100, " h")
     );
   }
   if (mode === "heat") {
     return (
-      `<label class="exp-field"><span>${vi ? "Tháng đối chiếu" : "Recorded month"}</span><select name="month">
+      `<label class="exp-field"><span>${L("Recorded month", "Tháng đối chiếu", "기준 월", "เดือนอ้างอิง")}</span><select name="month">
         ${campus.load
-          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${vi ? `${monthLabel(campus, i)}` : `${fullMonths[monthOf(campus, i).month]} ${monthOf(campus, i).year}`}</option>`)
+          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${L(`${fullMonths[monthOf(campus, i).month]} ${monthOf(campus, i).year}`, `${monthLabel(campus, i)}`, `${monthOf(campus, i).year}년 ${monthOf(campus, i).month + 1}월`, `${monthNames[monthOf(campus, i).month]} ${monthOf(campus, i).year}`)}</option>`)
           .join("")}
       </select></label>` +
-      rangeField("delta", vi ? "Mức tăng nhiệt độ (+°C)" : "Temperature increase (+°C)", v.delta, 0, 6, 0.5, " °C") +
-      rangeField("sensitivity", vi ? "Độ nhạy làm mát giả định" : "Assumed cooling sensitivity", v.sensitivity, 0, 120, 5, " kWh/day/°C")
+      rangeField("delta", L("Temperature increase (+°C)", "Mức tăng nhiệt độ (+°C)", "기온 상승 (+°C)", "อุณหภูมิที่เพิ่มขึ้น (+°C)"), v.delta, 0, 6, 0.5, " °C") +
+      rangeField("sensitivity", L("Assumed cooling sensitivity", "Độ nhạy làm mát giả định", "가정 냉방 민감도", "ความไวการทำความเย็นที่สมมติ"), v.sensitivity, 0, 120, 5, " kWh/day/°C")
     );
   }
   return (
-    rangeField("keep", vi ? "Giữ lại vận hành" : "Keep in service", v.keep, 0, 100, 1, vi ? " bộ" : " fixtures") +
-    rangeField("elsewhere", vi ? "Điều chuyển tái sử dụng" : "Reuse elsewhere", v.elsewhere, 0, 100 - v.keep, 1, vi ? " bộ" : " fixtures")
+    rangeField("keep", L("Keep in service", "Giữ lại vận hành", "계속 사용", "ใช้งานต่อ"), v.keep, 0, 100, 1, L(" fixtures", " bộ", "개", " ชุด")) +
+    rangeField("elsewhere", L("Reuse elsewhere", "Điều chuyển tái sử dụng", "다른 곳에 재사용", "นำไปใช้ที่อื่น"), v.elsewhere, 0, 100 - v.keep, 1, L(" fixtures", " bộ", "개", " ชุด"))
   );
 }
 
 function summarize() {
   const v = experiments[mode];
-  const vi = isViLang();
   const simulated = notes[campus.id].kind === "simulated"; const baseTotal = campus.load.reduce((a, b) => a + b, 0);
 
   if (mode === "lighting") {
@@ -522,25 +608,25 @@ function summarize() {
     const avoidedTonnes = campus.ef ? (kwh * campus.ef.value) / 1000 : null;
     const baseTonnes = campus.ef ? (baseTotal * campus.ef.value) / 1000 : null;
     const carbonShort = avoidedTonnes != null
-      ? vi ? `Ước tính −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)` : `Est. −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`
-      : vi ? "Chưa gán hệ số EF" : "Grid EF unset";
-    const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : vi ? " · Chưa có hệ số phát thải lưới" : " · Grid factor unavailable";
+      ? L(`Est. −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`, `Ước tính −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`, `추정 −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`, `ประมาณ −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} (Scope 2)`)
+      : L("Grid EF unset", "Chưa gán hệ số EF", "배출계수 미설정", "ยังไม่กำหนดค่า EF");
+    const emissionsNote = avoidedTonnes != null ? ` · ${carbonShort}` : L(" · Grid factor unavailable", " · Chưa có hệ số phát thải lưới", " · 배출계수 없음", " · ไม่มีค่าสัมประสิทธิ์การปล่อย");
     return {
-      label: vi ? "Điện năng tiết kiệm tiềm năng (mô phỏng)" : "Potential electricity saved (modeled)",
+      label: L("Potential electricity saved (modeled)", "Điện năng tiết kiệm tiềm năng (mô phỏng)", "잠재 전력 절감량 (모형 추정)", "ไฟฟ้าที่อาจประหยัดได้ (จากแบบจำลอง)"),
       amount: kwh,
       unit: "kWh",
-      hudImpact: vi ? `Ước tính −${number.format(kwh)} kWh (tiềm năng)` : `Est. −${number.format(kwh)} kWh (potential)`,
-      result: vi ? `Ước tính −${number.format(kwh)} kWh (tiềm năng, chưa xác minh)${emissionsNote}` : `Est. −${number.format(kwh)} kWh (potential, not verified)${emissionsNote}`,
+      hudImpact: L(`Est. −${number.format(kwh)} kWh (potential)`, `Ước tính −${number.format(kwh)} kWh (tiềm năng)`, `추정 −${number.format(kwh)} kWh (잠재)`, `ประมาณ −${number.format(kwh)} kWh (ศักยภาพ)`),
+      result: L(`Est. −${number.format(kwh)} kWh (potential, not verified)${emissionsNote}`, `Ước tính −${number.format(kwh)} kWh (tiềm năng, chưa xác minh)${emissionsNote}`, `추정 −${number.format(kwh)} kWh (잠재, 미검증)${emissionsNote}`, `ประมาณ −${number.format(kwh)} kWh (ศักยภาพ ยังไม่ทวนสอบ)${emissionsNote}`),
       formula: `${v.count} fixtures × (${v.before} − ${Math.min(v.before, v.after)}) W × ${intFmt.format(v.hours)} h ÷ 1,000 = ${number.format(kwh)} kWh.`,
       carbonShort,
-      beforeEyebrow: vi ? `TRƯỚC · MẠCH NỀN ${v.before} W` : `BEFORE · ${v.before} W BASELINE CIRCUIT`,
+      beforeEyebrow: L(`BEFORE · ${v.before} W BASELINE CIRCUIT`, `TRƯỚC · MẠCH NỀN ${v.before} W`, `변경 전 · ${v.before} W 기준 회로`, `ก่อน · วงจรฐาน ${v.before} W`),
       beforeMain: `${intFmt.format(baseTotal)} kWh`,
-      beforeSub: baseTonnes != null ? `${simulated ? (vi ? "Nền mô phỏng" : "Simulated baseline") : vi ? "Nền ghi nhận" : "Reported baseline"} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : vi ? "Điện nền kỳ ghi nhận" : "Reported campus period baseline",
-      afterEyebrow: vi ? `KỊCH BẢN · ĐÈN LED ${Math.min(v.before, v.after)} W` : `SCENARIO · ${Math.min(v.before, v.after)} W LED RETROFIT`,
+      beforeSub: baseTonnes != null ? `${simulated ? (L("Simulated baseline", "Nền mô phỏng", "모의 기준선", "ค่าฐานจำลอง")) : L("Reported baseline", "Nền ghi nhận", "보고 기준선", "ค่าฐานตามรายงาน")} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : L("Reported campus period baseline", "Điện nền kỳ ghi nhận", "보고 기간 기준 전력량", "ค่าฐานของช่วงที่รายงาน"),
+      afterEyebrow: L(`SCENARIO · ${Math.min(v.before, v.after)} W LED RETROFIT`, `KỊCH BẢN · ĐÈN LED ${Math.min(v.before, v.after)} W`, `시나리오 · ${Math.min(v.before, v.after)} W LED 교체`, `สถานการณ์ · เปลี่ยนเป็น LED ${Math.min(v.before, v.after)} W`),
       afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
-      afterSub: `${vi ? "Ước tính" : "Est."} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} · ${vi ? "tiềm năng" : "potential"}` : vi ? "Chưa gán EF" : "EF unset"})`,
-      deltaChip: `${vi ? "Ước tính" : "Est."} −${number.format(kwh)} kWh`,
-      carbonChip: avoidedTonnes != null ? `${vi ? "Ước tính" : "Est."} −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Factor unset",
+      afterSub: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} · ${L("potential", "tiềm năng", "잠재", "ศักยภาพ")}` : L("EF unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF")})`,
+      deltaChip: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh`,
+      carbonChip: avoidedTonnes != null ? `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : L("Factor unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF"),
       cues: { mode, amount: kwh, count: v.count, before: v.before, after: v.after }
     };
   }
@@ -550,18 +636,18 @@ function summarize() {
     const added = v.delta * v.sensitivity * days;
     const monthBase = campus.load[v.month];
     const addedTonnes = campus.ef ? (added * campus.ef.value) / 1000 : null;
-    const carbonShort = addedTonnes != null ? `+${carbon.format(addedTonnes)} t ${campus.ef.gasBasis}` : vi ? "Chưa gán EF" : "Grid EF unset";
+    const carbonShort = addedTonnes != null ? `+${carbon.format(addedTonnes)} t ${campus.ef.gasBasis}` : L("Grid EF unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนดค่า EF");
     return {
-      label: vi ? "Điện làm mát tăng thêm (mô phỏng)" : "Additional cooling electricity (modeled)",
+      label: L("Additional cooling electricity (modeled)", "Điện làm mát tăng thêm (mô phỏng)", "추가 냉방 전력 (모형 추정)", "ไฟฟ้าทำความเย็นที่เพิ่มขึ้น (จากแบบจำลอง)"),
       amount: added,
       unit: "kWh",
-      result: vi ? `+${number.format(added)} kWh tăng thêm trong ${monthNames[monthOf(campus, v.month).month]}` : `+${number.format(added)} kWh added in ${fullMonths[monthOf(campus, v.month).month]}`,
+      result: L(`+${number.format(added)} kWh added in ${fullMonths[monthOf(campus, v.month).month]}`, `+${number.format(added)} kWh tăng thêm trong ${monthNames[monthOf(campus, v.month).month]}`, `${monthOf(campus, v.month).month + 1}월 +${number.format(added)} kWh 증가`, `เพิ่ม +${number.format(added)} kWh ใน ${monthNames[monthOf(campus, v.month).month]}`),
       formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[monthOf(campus, v.month).month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
       carbonShort,
-      beforeEyebrow: `${simulated ? (vi ? "MÔ PHỎNG" : "SIMULATED") : vi ? "GHI NHẬN" : "RECORDED"} · ${monthLabel(campus, v.month).toUpperCase()}`,
+      beforeEyebrow: `${simulated ? (L("SIMULATED", "MÔ PHỎNG", "모의", "จำลอง")) : L("RECORDED", "GHI NHẬN", "기록", "บันทึกจริง")} · ${monthLabel(campus, v.month).toUpperCase()}`,
       beforeMain: `${intFmt.format(monthBase)} kWh`,
-      beforeSub: simulated ? (vi ? "Nền tháng mô phỏng" : "Simulated monthly baseline") : vi ? `${days} ngày · nền tháng thực tế` : `${days} calendar days · observed month baseline`,
-      afterEyebrow: vi ? `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C` : `STRESSED · +${v.delta} °C WARMER MONTH`,
+      beforeSub: simulated ? (L("Simulated monthly baseline", "Nền tháng mô phỏng", "모의 월 기준선", "ค่าฐานรายเดือนจำลอง")) : L(`${days} calendar days · observed month baseline`, `${days} ngày · nền tháng thực tế`, `${days}일 · 실측 월 기준선`, `${days} วัน · ค่าฐานเดือนที่บันทึก`),
+      afterEyebrow: L(`STRESSED · +${v.delta} °C WARMER MONTH`, `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C`, `시나리오 · +${v.delta} °C 더운 달`, `สถานการณ์ · เดือนที่ร้อนขึ้น +${v.delta} °C`),
       afterMain: `${intFmt.format(monthBase + added)} kWh`,
       afterSub: `+${number.format(added)} kWh (${carbonShort})`,
       deltaChip: `+${number.format(added)} kWh`,
@@ -573,22 +659,25 @@ function summarize() {
   const recycled = Math.max(0, 100 - v.keep - v.elsewhere);
   const keptOrReused = v.keep + v.elsewhere;
   return {
-    label: vi ? "Bộ đèn giữ lại hoặc tái sử dụng" : "Fixtures kept or reused",
+    label: L("Fixtures kept or reused", "Bộ đèn giữ lại hoặc tái sử dụng", "유지·재사용 등기구", "โคมที่เก็บไว้หรือใช้ซ้ำ"),
     amount: keptOrReused,
-    unit: vi ? "/ 100 bộ" : "of 100",
-    result: vi
-      ? `${keptOrReused}/100 bộ đèn giữ lại hoặc tái sử dụng (${recycled} bộ chuyển tái chế)`
-      : `${keptOrReused} of 100 fixtures retained or reused (${recycled} sent for recycling)`,
+    unit: L("of 100", "/ 100 bộ", "/ 100", "จาก 100"),
+    result: L(
+      `${keptOrReused} of 100 fixtures retained or reused (${recycled} sent for recycling)`,
+      `${keptOrReused}/100 bộ đèn giữ lại hoặc tái sử dụng (${recycled} bộ chuyển tái chế)`,
+      `100개 중 ${keptOrReused}개 유지·재사용 (${recycled}개 재활용)`,
+      `เก็บหรือใช้ซ้ำ ${keptOrReused} จาก 100 ชุด (รีไซเคิล ${recycled} ชุด)`
+    ),
     formula: `${v.keep} kept in service + ${v.elsewhere} reused elsewhere + ${recycled} sent for recycling = 100 original fixtures. No unverified embodied carbon assigned.`,
-    carbonShort: vi ? "Theo dõi kiểm kê thiết bị" : "Tracked as hardware ledger",
-    beforeEyebrow: vi ? "THAY MỚI TOÀN BỘ · 0 GIỮ LẠI" : "FULL REPLACEMENT · 0 RETAINED",
-    beforeMain: vi ? "100 bộ mới" : "100 new units",
-    beforeSub: vi ? "Tháo bỏ 100 bộ không phân loại tái sử dụng" : "100 fixtures removed without reuse sorting",
-    afterEyebrow: vi ? "KIỂM KÊ TUẦN HOÀN · CÂN BẰNG" : "CIRCULAR LEDGER · BALANCED INVENTORY",
-    afterMain: vi ? `${keptOrReused} giữ lại/tái dùng` : `${keptOrReused} retained/reused`,
-    afterSub: vi ? `${v.keep} giữ lại · ${v.elsewhere} tái dùng · ${recycled} tái chế` : `${v.keep} kept · ${v.elsewhere} reused · ${recycled} recycled`,
-    deltaChip: vi ? `${keptOrReused} / 100 bộ` : `${keptOrReused} / 100 units`,
-    carbonChip: vi ? "Không suy đoán LCA" : "No LCA guesswork",
+    carbonShort: L("Tracked as hardware ledger", "Theo dõi kiểm kê thiết bị", "설비 목록으로 관리", "ติดตามในบัญชีอุปกรณ์"),
+    beforeEyebrow: L("FULL REPLACEMENT · 0 RETAINED", "THAY MỚI TOÀN BỘ · 0 GIỮ LẠI", "전량 교체 · 유지 0", "เปลี่ยนใหม่ทั้งหมด · เก็บไว้ 0"),
+    beforeMain: L("100 new units", "100 bộ mới", "신규 100개", "โคมใหม่ 100 ชุด"),
+    beforeSub: L("100 fixtures removed without reuse sorting", "Tháo bỏ 100 bộ không phân loại tái sử dụng", "재사용 분류 없이 100개 철거", "ถอด 100 ชุดโดยไม่คัดแยกใช้ซ้ำ"),
+    afterEyebrow: L("CIRCULAR LEDGER · BALANCED INVENTORY", "KIỂM KÊ TUẦN HOÀN · CÂN BẰNG", "순환 원장 · 수량 일치", "บัญชีหมุนเวียน · จำนวนครบ"),
+    afterMain: L(`${keptOrReused} retained/reused`, `${keptOrReused} giữ lại/tái dùng`, `${keptOrReused}개 유지·재사용`, `เก็บ/ใช้ซ้ำ ${keptOrReused} ชุด`),
+    afterSub: L(`${v.keep} kept · ${v.elsewhere} reused · ${recycled} recycled`, `${v.keep} giữ lại · ${v.elsewhere} tái dùng · ${recycled} tái chế`, `유지 ${v.keep} · 재사용 ${v.elsewhere} · 재활용 ${recycled}`, `เก็บ ${v.keep} · ใช้ซ้ำ ${v.elsewhere} · รีไซเคิล ${recycled}`),
+    deltaChip: L(`${keptOrReused} / 100 units`, `${keptOrReused} / 100 bộ`, `${keptOrReused} / 100개`, `${keptOrReused} / 100 ชุด`),
+    carbonChip: L("No LCA guesswork", "Không suy đoán LCA", "LCA 추측 없음", "ไม่คาดเดาค่า LCA"),
     cues: { mode, amount: keptOrReused, keep: v.keep, elsewhere: v.elsewhere }
   };
 }
@@ -597,7 +686,7 @@ function syncShiftVisuals() {
   const viewport = $("#shift-viewport");
   if (viewport) viewport.style.setProperty("--split", `${shiftPct}%`);
   if ($("#shift-pct-readout")) {
-    $("#shift-pct-readout").textContent = isViLang() ? `So sánh ${shiftPct}%` : `${shiftPct}% intervention reveal`;
+    $("#shift-pct-readout").textContent = L(`${shiftPct}% intervention reveal`, `So sánh ${shiftPct}%`, `비교 ${shiftPct}%`, `เปรียบเทียบ ${shiftPct}%`);
   }
   model?.setShift(shiftPct / 100);
 }
@@ -605,7 +694,6 @@ function syncShiftVisuals() {
 function updateExperiment(animate = false) {
   summary = summarize();
   const info = activeModeCopy(mode);
-  const vi = isViLang();
 
   $("#exp-label").textContent = summary.label;
   $("#exp-unit").textContent = summary.unit;
@@ -631,10 +719,10 @@ function updateExperiment(animate = false) {
   $("#shift-m-base").textContent = `${intFmt.format(baseTotal)} kWh`;
   $("#shift-m-delta-label").textContent =
     mode === "heat"
-      ? vi ? "Tải làm mát tăng thêm" : "Cooling stress delta"
+      ? L("Cooling stress delta", "Tải làm mát tăng thêm", "냉방 부하 증가분", "ภาระทำความเย็นที่เพิ่ม")
       : mode === "reuse"
-        ? vi ? "Thiết bị giữ lại/tái dùng" : "Hardware retained"
-        : vi ? "Chênh lệch kWh (tiềm năng)" : "Modeled kWh delta (potential)";
+        ? L("Hardware retained", "Thiết bị giữ lại/tái dùng", "유지 설비", "อุปกรณ์ที่เก็บไว้")
+        : L("Modeled kWh delta (potential)", "Chênh lệch kWh (tiềm năng)", "kWh 변화 (잠재)", "ผลต่าง kWh (ศักยภาพ)");
   $("#shift-m-delta").textContent = summary.deltaChip;
   $("#shift-m-carbon").textContent = summary.carbonChip;
 
@@ -651,13 +739,8 @@ function updateExperiment(animate = false) {
   });
 
   // Sync Decision Note
-  const viBadgeMap = {
-    vku: "Tổng điện thực tế toàn trường",
-    jnu: "Dữ liệu thực tế (thiếu 4 tháng)",
-    kmutnb: "Kịch bản mô phỏng 3 tòa nhà"
-  };
   $("#note-heading").textContent = info.name;
-  $("#note-source").textContent = `${campus.title} · ${period(campus)} · ${vi ? viBadgeMap[campus.id] || notes[campus.id].badge : notes[campus.id].badge}`;
+  $("#note-source").textContent = `${campus.title} · ${period(campus)} · ${$("#data-badge").textContent}`;
   $("#note-result").textContent = summary.result;
   $("#note-verify").textContent = info.verify;
 
@@ -683,7 +766,6 @@ function updateExperiment(animate = false) {
 
 function renderExperiment() {
   const info = activeModeCopy(mode);
-  const vi = isViLang();
   $$("[data-mode]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
   );
@@ -699,8 +781,8 @@ function renderExperiment() {
     </div>
     <span id="exp-announcement" class="sr-only" role="status"></span>
     <div class="exp-bottom-actions">
-      <button id="exp-reset" type="button" class="exp-reset">${vi ? "Đặt lại giả định" : "Reset assumptions"}</button>
-      <a class="button button-dark button-sm" data-workspace-plan href="./workspace.html#plan?campus=${campus.id}">${vi ? "Mở trong #plan →" : "Open in #plan →"}</a>
+      <button id="exp-reset" type="button" class="exp-reset">${L("Reset assumptions", "Đặt lại giả định", "가정 초기화", "รีเซ็ตสมมติฐาน")}</button>
+      <a class="button button-dark button-sm" data-workspace-plan href="./workspace.html#plan?campus=${campus.id}">${L("Open in #plan →", "Mở trong #plan →", "#plan에서 열기 →", "เปิดใน #plan →")}</a>
     </div>
   `;
 
@@ -993,6 +1075,7 @@ function installStoryAndMotion() {
     setCampus(campus.id);
     syncShiftVisuals();
     showStep(storyStep);
+    showCampusPhotos();
   });
 
   if (!globalThis.gsap || !globalThis.ScrollTrigger) return;

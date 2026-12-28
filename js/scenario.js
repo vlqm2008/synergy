@@ -116,7 +116,13 @@ function loadPlans() {
   };
   const campus = (key) => (Object.hasOwn(network, key || "") ? key : "vku");
   const saved = read(PLAN_KEY);
-  if (saved) return { active: campus(saved.active), scenarios: saved.scenarios || {} };
+  if (saved) {
+    const scenarios = saved.scenarios || {};
+    // KMUTNB used to start without a factor. Drop that old empty default once, so the new one applies.
+    const old = scenarios.kmutnb;
+    if (old && !old.efVersion && old.ef === "") for (const key of ["ef", "efPreset", "efGas", "efDoc"]) delete old[key];
+    return { active: campus(saved.active), scenarios };
+  }
   const plans = read("syn-plans-2") || {};
   const guided = read("syn-decisions-1") || {};
   const migrated = {};

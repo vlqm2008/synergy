@@ -272,7 +272,7 @@ CO₂ is electricity multiplied by the national grid factor (Scope 2). You can c
 | South Korea 2023 (default for JNU) | 0.4173 kg CO₂e/kWh | [MCEE](https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598) |
 | Thailand 2026 (optional) | 0.5562 kg CO₂/kWh | TGO |
 
-KMUTNB starts without a factor because its data is simulated, so its CO₂ stays empty until you choose one. The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' totals directly.
+KMUTNB starts with the Thai factor. Its electricity data is simulated, so treat its CO₂ as illustrative. The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' totals directly.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 

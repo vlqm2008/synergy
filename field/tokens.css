@@ -115,9 +115,9 @@
   --lc-amber-bg: #FEF3C7;
 
   /* --- Swiss Neo-Grotesque Font Pairing (Editorial Sans + Technical Mono) --- */
-  --lc-font-heading: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --lc-font-display: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --lc-font-sans: "Inter", "Be Vietnam Pro", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-heading: "Inter", "Be Vietnam Pro", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Thai", "Thonburi", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-display: "Inter", "Be Vietnam Pro", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Thai", "Thonburi", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --lc-font-sans: "Inter", "Be Vietnam Pro", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans Thai", "Thonburi", "Helvetica Neue", Arial, system-ui, sans-serif;
   --lc-font-mono: "Space Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --lc-radius-sm: 10px;

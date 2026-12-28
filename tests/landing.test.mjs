@@ -43,9 +43,9 @@ for (const width of [1440, 1100, 940]) {
 }
 
 for (const [width, height] of [[1440, 900], [1024, 700], [690, 900], [375, 812]]) {
-  test(`landing page fits a ${width}px screen in English and Vietnamese`, () => onLanding({ width, height }, async (page) => {
-    for (const lang of ["en", "vi"]) {
-      await page.run((next) => { if (document.documentElement.lang !== next) document.querySelector("[data-lang-toggle]").click(); }, lang);
+  test(`landing page fits a ${width}px screen in all four languages`, () => onLanding({ width, height }, async (page) => {
+    for (const lang of ["en", "vi", "ko", "th"]) {
+      await page.run((next) => document.querySelector(`[data-set-lang="${next}"]`).click(), lang);
       await page.until((next) => document.documentElement.lang === next, lang);
       assert.equal(await page.run(() => document.documentElement.scrollWidth - innerWidth), 0, `${lang} scrolls sideways`);
       const covered = await page.run(() => {

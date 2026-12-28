@@ -13,9 +13,10 @@ let { active, scenarios } = loadPlans(),
 function defaults(k) {
   const siteKey = k && Object.hasOwn(network, k) ? k : null;
   const d = siteKey ? network[siteKey] : null;
-  const preset = siteKey && siteKey !== "kmutnb" ? d?.efPresets?.[0] : null;
+  const preset = d?.efPresets?.[0] ?? null;
   const { lighting, schedule } = exampleAction;
   return {
+    efVersion: 2, // 2: every campus starts with its national grid factor
     roof: 0, // no solar until a roof area is entered or traced
     pr: 80,
     use: 70,

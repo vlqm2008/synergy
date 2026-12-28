@@ -7,5 +7,5 @@ export const campusRecords = Object.entries(network).map(([id, d]) => ({
   load: d.load,
   history: d.history ?? null,
   days: d.days,
-  ef: id === "kmutnb" ? null : d.efPresets[0],
+  ef: d.efPresets[0],
 }));

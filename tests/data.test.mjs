@@ -78,13 +78,12 @@ test("the landing page and the campus chooser print the figures the engine compu
   for (const file of ["index.html", "js/public.js", "field/site.js"]) assert.doesNotMatch(read(file), /WAPE/, file);
 });
 
-test("Compare Actions saves the same energy at every campus and carbon only with a factor", () => {
-  const expected = { vku: 2.10944, jnu: 1.33536, kmutnb: null };
+test("Compare Actions saves the same energy at every campus and carbon with each national factor", () => {
+  const expected = { vku: 2.10944, jnu: 1.33536, kmutnb: 1.77984 };
   for (const [key, co2] of Object.entries(expected)) {
     const r = app.balance(app.network[key], app.defaults(key));
     assert.equal(r.saved, 3200);
-    if (co2 === null) assert.equal(r.co2, null);
-    else assert.ok(Math.abs(r.co2 - co2) < 1e-6, `${key} ${r.co2}`);
+    assert.ok(Math.abs(r.co2 - co2) < 1e-6, `${key} ${r.co2}`);
     assert.ok(Math.abs(r.base - total(app.network[key])) < 1e-6, "same baseline as the dataset");
   }
 });
