@@ -235,6 +235,7 @@ function renderContextHeader(d, s, r, fc, fit) {
           <small>Scenario grid imports (${period(d)})</small>
           <strong>${fmt(r.grid, 0)} kWh</strong>
           <span class="nz-inline-green">−${fmt(r.avoid, 0)} kWh (−${fmt(r.pct, 1)}% vs ${s.goal}% target)</span>
+          <span>${decisionNames[s.actionMode]}: −${fmt(r.saved, 0)} kWh · Solar: ${r.panels ? `−${fmt(r.used, 0)} kWh` : "not added"}</span>
         </div>
         <div class="kpi-item accent-campus">
           <small>Operational emissions (Scope 2)</small>
@@ -809,7 +810,7 @@ function homeUI(d, s, r, fit, fc) {
         ${!em.available ? renderMissingEfPrompt(d) : ""}
 
         <dl class="meta-list">
-          <div><dt>Assumption source</dt><dd>Editable ${d.title} facility baseline (${s.roofSource === "manual" ? "manual 500 m² PV area" : escapeHtml(s.roofSource)})</dd></div>
+          <div><dt>Assumption source</dt><dd>Editable ${d.title} facility baseline (${s.roofSource === "manual" ? `manual ${fmt(s.roof, 0)} m² PV area` : escapeHtml(s.roofSource)})</dd></div>
           <div><dt>Responsible role</dt><dd>${escapeHtml(d.sampleAction?.role || "Campus Facility Manager")}</dd></div>
           <div><dt>Verification step</dt><dd>Sub-meter one pilot circuit for 14 matched occupied teaching days before &amp; after rollout.</dd></div>
         </dl>
@@ -1159,51 +1160,15 @@ function slide(k, l, max, min = 0) {
 }
 
 function setLightOption(opt) {
-  const s = state(),
-    d = campusData();
+  const s = state();
   s.actionMode = "lighting";
-  s.lightOption = opt;
-  const orig = Math.max(1, Math.round(Number(s.origFixtures) || 100));
-  s.origFixtures = orig;
-  if (opt === "repair") {
-    s.retroFixtures = orig;
-    s.keptCount = orig;
-    s.reusedCount = 0;
-    s.recycleCount = 0;
-    s.disposedCount = 0;
-    s.unknownCount = 0;
-    s.newUnitsCount = 0;
-  } else if (opt === "partial") {
-    const retro = Math.round(orig * 0.6);
-    const kept = orig - retro;
-    const reused = Math.floor(retro * 0.25);
-    const disp = Math.floor(retro * 0.05);
-    s.retroFixtures = retro;
-    s.keptCount = kept;
-    s.reusedCount = reused;
-    s.recycleCount = retro - reused - disp;
-    s.disposedCount = disp;
-    s.unknownCount = 0;
-    s.newUnitsCount = retro;
-  } else {
-    const reused = Math.floor(orig * 0.15);
-    const disp = Math.floor(orig * 0.1);
-    s.retroFixtures = orig;
-    s.keptCount = 0;
-    s.reusedCount = reused;
-    s.recycleCount = orig - reused - disp;
-    s.disposedCount = disp;
-    s.unknownCount = 0;
-    s.newUnitsCount = orig;
-  }
-  s.opHoursPeriod = (Number(s.opHoursMonth) || 220) * d.load.length;
+  Object.assign(s, splitFixtures(opt, Math.max(1, Math.round(Number(s.origFixtures) || 100))));
   persist();
   render();
 }
 
 function updateActionField(fieldKey, rawVal, isInt = false) {
-  const s = state(),
-    d = campusData();
+  const s = state();
   if (rawVal === "" && fieldKey === "unitMassKg") {
     s.unitMassKg = "";
   } else {
@@ -1214,11 +1179,6 @@ function updateActionField(fieldKey, rawVal, isInt = false) {
       return;
     }
     s[fieldKey] = isInt ? Math.round(num) : num;
-  }
-  if (fieldKey === "opHoursMonth") {
-    s.opHoursPeriod = s.opHoursMonth * d.load.length;
-  } else if (fieldKey === "schedHoursMonth") {
-    s.schedHoursPeriod = s.schedHoursMonth * d.load.length;
   }
   persist();
   render();
@@ -1262,7 +1222,7 @@ function renderStickyDelta(d, s, r, fc) {
 }
 
 function renderCircularTradeoffTable(d, s, isNext) {
-  const hrs = isNext ? Number(s.opHoursMonth) || 220 : Number(s.opHoursPeriod) || 220 * d.load.length;
+  const hrs = isNext ? monthlyHours(s.opHoursPeriod, d) : Number(s.opHoursPeriod);
   const orig = Math.max(1, Number(s.origFixtures) || 100);
   const wb = Number(s.wattsBefore) || 40;
   const wa = Number(s.wattsAfter) || 24;
@@ -1488,7 +1448,7 @@ function planUI(d, s, r, fit, fc) {
               <label>Active changed fixtures<input id="c-retro" type="number" min="0" step="1" value="${s.lightOption === "partial" ? s.retroFixtures : s.origFixtures}" ${s.lightOption !== "partial" ? "disabled" : ""} onchange="updateActionField('retroFixtures',this.value,true)"/></label>
               <label>Existing wattage (W)<input id="c-wb" type="number" min="0" step="0.1" value="${s.wattsBefore}" onchange="updateActionField('wattsBefore',this.value)"/></label>
               <label>Post-action wattage (W)<input id="c-wa" type="number" min="0" step="0.1" value="${s.lightOption === "repair" ? Math.max(0, s.wattsBefore - 4) : s.wattsAfter}" ${s.lightOption === "repair" ? "disabled" : ""} onchange="updateActionField('wattsAfter',this.value)"/></label>
-              <label>Operating hours / month<input id="c-hm" type="number" min="0" max="744" step="1" value="${s.opHoursMonth}" onchange="updateActionField('opHoursMonth',this.value)"/></label>
+              <label>Operating hours in period<input id="c-hp" type="number" min="0" step="any" value="${s.opHoursPeriod}" onchange="updateActionField('opHoursPeriod',this.value)"/></label>
               <label>Mass per fixture (kg · opt.)<input id="c-mass" type="number" min="0" step="0.01" value="${s.unitMassKg}" placeholder="Counts only" onchange="updateActionField('unitMassKg',this.value)"/></label>
             </div>
             <div class="callout ${act.valid ? "" : "err-box"}">
@@ -1531,7 +1491,7 @@ function planUI(d, s, r, fit, fc) {
               ? `
               <div class="fields">
                 <label>Curtailable power (kW)<input type="number" min="0" step="0.5" value="${s.schedKw}" onchange="updateActionField('schedKw',this.value)"/></label>
-                <label>Hours avoided / month<input type="number" min="0" max="744" step="1" value="${s.schedHoursMonth}" onchange="updateActionField('schedHoursMonth',this.value)"/></label>
+                <label>Hours avoided in period<input type="number" min="0" step="any" value="${s.schedHoursPeriod}" onchange="updateActionField('schedHoursPeriod',this.value)"/></label>
               </div>
               <label class="check-row">
                 <input type="checkbox" ${s.comfortChecked ? "checked" : ""} onchange="state().comfortChecked=this.checked;persist();render()"/>
@@ -1600,6 +1560,8 @@ function updatePlan() {
   const d = campusData(),
     s = state(),
     r = balance(d, s);
+  const header = $(".ctx-bar");
+  if (header) header.outerHTML = renderContextHeader(d, s, r, forecastNextMonth(d), auditFit(d));
   if (page === "solar") {
     if ($("#solarTotals")) $("#solarTotals").innerHTML = solarTotals(r);
     const tb = $("#solarResourceTable tbody");

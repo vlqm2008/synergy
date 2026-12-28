@@ -74,7 +74,7 @@ function agentUI(d, s, r) {
           <dl class="meta-list" style="margin-top:6px">
             <div><dt>Data status</dt><dd>${statusBadgeHtml(d)} (${period(d)})</dd></div>
             <div><dt>Baseline load</dt><dd>${fmt(r.base, 0)} kWh</dd></div>
-            <div><dt>Rooftop PV</dt><dd>${fmt(s.roof, 0)} m² usable (${s.poly.length ? "map estimate" : "manual assumption"})</dd></div>
+            <div><dt>Rooftop PV</dt><dd>${s.roof ? `${fmt(s.roof, 0)} m² usable (${s.poly.length ? "map estimate" : "manual assumption"})` : "Not added"}</dd></div>
             <div><dt>Grid factor</dt><dd>${escapeHtml(efMeta.label)}</dd></div>
           </dl>
           <small style="display:block;margin-top:8px">Advisory decision support only. Always verify against sub-metered measurements before procurement.</small>
@@ -354,6 +354,9 @@ const advisor = (() => {
     }
     if (tool === "budget") {
       return `To reach ${data.targetPercent}% grid reduction at ${data.campus}, ${data.requiredModules == null ? "current direct-use and shading caps cannot reach the target" : `${data.requiredModules} whole 400 W modules are needed (${data.fitsRoof ? "fits within" : "exceeds"} ${data.usableRoofM2} m² usable area)`}. ${data.optimizedCost != null ? `Within your ${data.currency} budget, the solver selects ${data.optimizedModules} modules + ${data.optimizedEfficiencyPercent}% operational reduction (${fmt(data.optimizedReductionPercent, 1)}% total reduction).` : "Add unit costs and a budget in Scenario Planner to run capital optimization."}`;
+    }
+    if (tool === "solar" && !data.modules) {
+      return `No roof area is set for ${data.campus} yet, so solar output is 0 kWh. Choose a roof on the Solar Map or enter a usable area in Compare Actions, then ask again.`;
     }
     return `For ${data.campus} (${data.period}), a ${data.efficiencyPercent}% what-if operational reduction represents ${fmt(data.operationalSavedKWh, 0)} kWh of potential savings; combined with ${data.modules} solar modules (${fmt(data.solarDirectUsedKWh, 0)} kWh used on site, ${fmt(data.solarSurplusUncreditedKWh, 0)} kWh uncredited surplus), projected grid imports move from ${fmt(data.baselineKWh, 0)} to ${fmt(data.gridKWh, 0)} kWh (−${data.gridReductionPercent}%). Note: potential Scope-2 planning estimate — actual savings require implementation and sub-metered M&V.`;
   }

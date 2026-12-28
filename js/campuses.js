@@ -59,13 +59,8 @@ const network = {
     endUse: null,
     sampleAction: {
       role: "Campus Facility & Electrical Operations Manager",
-      fixtures: 450,
-      wattsBefore: 40,
-      wattsAfter: 24,
-      opHoursMonth: 220,
       unitMassKg: 1.4,
-      schedKw: 35,
-      schedHoursMonth: 60,
+      coolingTrimKw: 35,
     },
   },
   jnu: {
@@ -110,13 +105,8 @@ const network = {
     endUse: null,
     sampleAction: {
       role: "Ara Campus Building Energy Manager",
-      fixtures: 600,
-      wattsBefore: 42,
-      wattsAfter: 24,
-      opHoursMonth: 240,
       unitMassKg: 1.5,
-      schedKw: 55,
-      schedHoursMonth: 65,
+      coolingTrimKw: 55,
     },
   },
   kmutnb: {
@@ -183,13 +173,8 @@ const network = {
     },
     sampleAction: {
       role: "Academic Building Operations Coordinator (Scenario)",
-      fixtures: 320,
-      wattsBefore: 36,
-      wattsAfter: 20,
-      opHoursMonth: 210,
       unitMassKg: 1.3,
-      schedKw: 28,
-      schedHoursMonth: 55,
+      coolingTrimKw: 28,
     },
   },
 };

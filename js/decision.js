@@ -1,51 +1,61 @@
-/* Guided decisions share the audited calculations and preserve advanced scenarios. */
-const decisionDefaults = Object.freeze({
-  lighting: { count: 100, before: 40, after: 24, hours: 2000 },
-  schedule: { kw: 8, hours: 200, confirmed: false }
-});
-
-let decisionStore = {};
+/* Guided pages: energy audit, compare actions and decision report. */
 let syncedFromLabBanner = false;
-try {
-  decisionStore = JSON.parse(localStorage.getItem("syn-decisions-1")) || {};
-} catch {}
 
+/** The guided form's view of the shared campus scenario. Assigning a section saves it in the scenario. */
 function decisionData() {
-  return (decisionStore[active] ??= {
-    lighting: { ...decisionDefaults.lighting },
-    schedule: { ...decisionDefaults.schedule },
-    selected: "lighting"
-  });
-}
-
-function saveDecision() {
-  try {
-    localStorage.setItem("syn-decisions-1", JSON.stringify(decisionStore));
-  } catch {}
+  const s = state();
+  return {
+    get selected() { return s.actionMode; },
+    set selected(kind) { s.actionMode = kind; },
+    get lighting() { return lightingInputs(s); },
+    set lighting(values) { setLightingInputs(s, values); },
+    get schedule() { return { kw: s.schedKw, hours: s.schedHoursPeriod, confirmed: s.comfortChecked }; },
+    set schedule(values) { Object.assign(s, { schedKw: values.kw, schedHoursPeriod: values.hours, comfortChecked: values.confirmed }); },
+    get heat() { return s.reportHeat; },
+    set heat(values) { s.reportHeat = values; },
+    get reuse() {
+      return {
+        enabled: s.reuseInReport, retained: s.keptCount, reused: s.reusedCount,
+        recycled: s.recycleCount, disposed: s.disposedCount, unknown: s.unknownCount
+      };
+    },
+    set reuse(values) {
+      Object.assign(s, {
+        reuseInReport: values.enabled, keptCount: values.retained, reusedCount: values.reused,
+        recycleCount: values.recycled, disposedCount: values.disposed, unknownCount: values.unknown
+      });
+    }
+  };
 }
 
 function syncDecisionFromUrlParams(params) {
   if (!params) return;
   const hasLabSync = ["count", "before", "after", "hours", "heatDelta", "keep"].some((k) => params.has(k));
   if (!hasLabSync) return;
-  const data = decisionContextData();
+  const data = decisionData();
   const numOr = (key, fallback) => {
     const raw = params.get(key);
     if (raw === null || raw === "") return fallback;
     const v = Number(raw);
     return Number.isFinite(v) && v >= 0 ? v : fallback;
   };
-  data.lighting.count = Math.round(numOr("count", data.lighting.count));
-  data.lighting.before = numOr("before", data.lighting.before);
-  data.lighting.after = Math.min(data.lighting.before, numOr("after", data.lighting.after));
-  data.lighting.hours = numOr("hours", data.lighting.hours);
+  const now = data.lighting;
+  const before = numOr("before", now.before);
+  data.lighting = {
+    count: Math.round(numOr("count", now.count)),
+    before,
+    after: Math.min(before, numOr("after", now.after)),
+    hours: numOr("hours", now.hours)
+  };
   data.selected = "lighting";
 
   if (params.has("heatDelta")) {
-    data.heat.enabled = true;
-    data.heat.month = Math.min(campusData().load.length - 1, Math.max(0, Math.round(numOr("heatMonth", 0))));
-    data.heat.delta = Math.min(8, numOr("heatDelta", 2));
-    data.heat.sensitivity = numOr("heatSens", 45);
+    data.heat = {
+      enabled: true,
+      month: Math.min(campusData().load.length - 1, Math.max(0, Math.round(numOr("heatMonth", 0)))),
+      delta: Math.min(8, numOr("heatDelta", 2)),
+      sensitivity: numOr("heatSens", 45)
+    };
   }
   if (params.has("keep")) {
     const keep = Math.round(numOr("keep", 60));
@@ -53,44 +63,25 @@ function syncDecisionFromUrlParams(params) {
     const total = data.lighting.count || 100;
     const scaledKeep = Math.min(total, Math.round((keep / 100) * total));
     const scaledReused = Math.min(total - scaledKeep, Math.round((elsewhere / 100) * total));
-    data.reuse.enabled = true;
-    data.reuse.retained = scaledKeep;
-    data.reuse.reused = scaledReused;
-    data.reuse.recycled = Math.max(0, total - scaledKeep - scaledReused);
-    data.reuse.disposed = 0;
-    data.reuse.unknown = 0;
+    data.reuse = {
+      enabled: true,
+      retained: scaledKeep,
+      reused: scaledReused,
+      recycled: Math.max(0, total - scaledKeep - scaledReused),
+      disposed: 0,
+      unknown: 0
+    };
   }
   syncedFromLabBanner = true;
-  saveDecision();
+  persist();
 }
 
-const decisionNames = { lighting: "Lighting retrofit", schedule: "Schedule adjustment" };
+const decisionNames = { lighting: "Lighting retrofit", schedule: "Schedule adjustment", percent: "Assumed reduction" };
 const decisionEnergy = (value) => fmt(value, 1) + " kWh";
 
 function decisionEstimate(kind, d, s, r, compareOnly = false) {
-  const config = decisionData()[kind];
-  if (!config) return { valid: false, error: "Select an action." };
-  const numeric =
-    kind === "lighting"
-      ? [config.count, config.before, config.after, config.hours]
-      : [config.kw, config.hours];
-  if (!numeric.every(Number.isFinite)) return { valid: false, error: "Enter all required numeric inputs." };
-  const limits = { maxHours: _sum(d.days.slice(0, d.load.length)) * 24, baselineKwh: r.base };
-  const estimate =
-    kind === "lighting"
-      ? computeLightingAction({
-          fixtures: config.count,
-          wattsBefore: config.before,
-          wattsAfter: config.after,
-          hours: config.hours,
-          ...limits
-        })
-      : computeScheduleAction({
-          powerKw: config.kw,
-          hoursAvoided: config.hours,
-          comfortChecked: compareOnly || config.confirmed,
-          ...limits
-        });
+  if (!Object.hasOwn(decisionNames, kind)) return { valid: false, error: "Select an action." };
+  const estimate = evaluateOperationalAction(d, compareOnly ? { ...s, comfortChecked: true } : s, kind);
   if (!estimate.valid) return estimate;
   const grid = r.base - estimate.savedKwh;
   const ef = activeEfMeta(d, s);
@@ -321,7 +312,7 @@ function decisionField(name, label, value, step = "any", max = "") {
 
 function decisionPlan(d, s, r, fit, fc) {
   const config = decisionData();
-  const activeChoice = Object.hasOwn(decisionNames, config.selected) ? config.selected : "lighting";
+  const activeChoice = config.selected;
   const options = [
     [
       "lighting",
@@ -469,7 +460,7 @@ function bindDecisionPlan(d, s, r) {
   let refreshExtras;
 
   function updateStickyAside() {
-    const preferred = Object.hasOwn(decisionNames, decisionData().selected) ? decisionData().selected : "lighting";
+    const preferred = decisionData().selected;
     const est = decisionEstimate(preferred, d, s, r, true);
     if ($("#live-aside-title")) $("#live-aside-title").textContent = decisionNames[preferred];
     if ($("#mobile-live-name")) $("#mobile-live-name").textContent = decisionNames[preferred];
@@ -503,7 +494,7 @@ function bindDecisionPlan(d, s, r) {
       }
       if (id === "schedule") values.confirmed = data.has("confirmed");
       decisionData()[id] = values;
-      saveDecision();
+      persist();
       const est = form.checkValidity()
         ? decisionEstimate(id, d, s, r, true)
         : { valid: false, error: "Enter all inputs as valid, nonnegative numbers." };
@@ -525,7 +516,7 @@ function bindDecisionPlan(d, s, r) {
     form.addEventListener("focusin", () => {
       if (decisionData().selected !== id) {
         decisionData().selected = id;
-        saveDecision();
+        persist();
         document.querySelectorAll("[data-decision]").forEach((f) => {
           const match = f.dataset.decision === id;
           f.classList.toggle("is-selected-action", match);
@@ -543,7 +534,7 @@ function bindDecisionPlan(d, s, r) {
       event.preventDefault();
       if (!sync()) return;
       decisionData().selected = id;
-      saveDecision();
+      persist();
       location.hash = "report?campus=" + active;
     });
   });
@@ -560,6 +551,10 @@ const decisionMvSteps = {
   schedule: [
     "Confirm occupancy schedule and thermal comfort thresholds with building users.",
     "Compare interval meter readings across 14 matched operating days before and after schedule curtailment."
+  ],
+  percent: [
+    "Replace the assumed percentage with a physical action before spending money.",
+    "Sub-meter the chosen circuit across 14 matched occupied teaching days before and after the change."
   ]
 };
 
@@ -570,12 +565,8 @@ function decisionTariff(est, s) {
 }
 
 function decisionReport(d, s, r, fit, fc) {
-  if (!Object.hasOwn(decisionNames, decisionData().selected)) {
-    decisionData().selected = "lighting";
-    saveDecision();
-  }
   const choice = decisionData().selected;
-  const est = Object.hasOwn(decisionNames, choice) ? decisionEstimate(choice, d, s, r) : null;
+  const est = decisionEstimate(choice, d, s, r);
   const intro = decisionContext(
     d,
     fc,
@@ -583,7 +574,7 @@ function decisionReport(d, s, r, fit, fc) {
     "Verify the selected operational action, reproducible calculation, dataset boundary, and field M&V plan before printing or exporting.",
     "report"
   );
-  if (!est?.valid || decisionExtraError(choice, d, s)) {
+  if (!est.valid || decisionExtraError(choice, d, s)) {
     return (
       intro +
       '<section class="ws-card"><h2>Confirm action inputs to generate the report</h2><p>One or more inputs need review before printing.</p><a class="btn solid" href="#plan">Return to Compare Actions</a></section><p class="dc-secondary"><a href="#report?view=detail">Advanced scenario report</a></p>'
@@ -706,7 +697,7 @@ function exportDecision() {
   const d = campusData(),
     s = state(),
     r = balance(d, s);
-  const choice = Object.hasOwn(decisionNames, decisionData().selected) ? decisionData().selected : "lighting";
+  const choice = decisionData().selected;
   const est = decisionEstimate(choice, d, s, r);
   if (!est.valid || decisionExtraError(choice, d, s)) return;
   downloadRows(`synergy-${active}-decision`, [

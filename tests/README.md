@@ -1,6 +1,6 @@
-# UI tests
+# Tests
 
-They open the site in a real headless browser and check what a visitor sees. Nothing to install: only Node.js 22 or newer and Chrome or Chromium.
+Most open the site in a real headless browser and check what a visitor sees. `energy.test.mjs` checks the calculations without a browser. Nothing to install: only Node.js 22 or newer and Chrome or Chromium.
 
 ```bash
 node --test "tests/*.test.mjs"
@@ -10,6 +10,8 @@ node --test "tests/*.test.mjs"
 |---|---|
 | `landing.test.mjs` | Header alignment, screen sizes in both languages, hero videos and campus cards, mouse wheel on the 3D building, logos |
 | `workspace.test.mjs` | Sidebar buttons, top bar alignment, every page, the home page button, the compiled A4 report |
+| `scenario.test.mjs` | The same scenario on every page, edits that reach the other pages, data saved by earlier versions |
+| `energy.test.mjs` | Savings, emissions, solar, budget solver, forecast, published campus totals |
 | `files.test.mjs` | Links to missing files, texts missing in one language |
 
 - Set `CHROME_PATH` if Chrome is not found.

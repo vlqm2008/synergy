@@ -18,8 +18,7 @@ function compileCampus(key) {
     const d = campusData(),
       s = state(),
       r = balance(d, s);
-    const saved = decisionData().selected;
-    const choice = Object.hasOwn(decisionNames, saved) ? saved : "lighting";
+    const choice = decisionData().selected;
     const est = decisionEstimate(choice, d, s, r);
     const error = est.valid ? decisionExtraError(choice, d, s) : est.error;
     if (error) return { key, d, error };

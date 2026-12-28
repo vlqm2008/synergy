@@ -6,41 +6,17 @@ const MONTH_NAMES = [
 ];
 const _sum = (a) => a.reduce((v, b) => v + b, 0);
 
-let active = "vku",
-  scenarios = {},
+let { active, scenarios } = loadPlans(),
   overrides = {},
   focusMonth = 0;
-
-try {
-  if (typeof localStorage !== "undefined") {
-    const old = JSON.parse(localStorage.getItem("syn-plans-2"));
-    if (old && Object.hasOwn(network, old.active)) {
-      active = old.active;
-      scenarios = old.scenarios || {};
-    }
-  }
-} catch {}
 
 function defaults(k) {
   const siteKey = k && Object.hasOwn(network, k) ? k : null;
   const d = siteKey ? network[siteKey] : null;
   const preset = siteKey && siteKey !== "kmutnb" ? d?.efPresets?.[0] : null;
-  const sa = d?.sampleAction || {
-    role: "Campus Facility Manager",
-    fixtures: 400,
-    wattsBefore: 40,
-    wattsAfter: 24,
-    opHoursMonth: 220,
-    unitMassKg: 1.4,
-    schedKw: 30,
-    schedHoursMonth: 60,
-  };
-  const nMonths = d ? d.load.length : 12;
-  const orig = sa.fixtures;
-  const retro = Math.round(orig * 0.6); // default partial retrofit: 60% replaced, 40% retained
-  const rem = orig - retro;
+  const { lighting, schedule } = exampleAction;
   return {
-    roof: 500,
+    roof: 0, // no solar until a roof area is entered or traced
     pr: 80,
     use: 70,
     shade: 0,
@@ -71,31 +47,24 @@ function defaults(k) {
     actionMode: siteKey ? "lighting" : "percent",
     horizonMode: "period", // "period" (recorded window) or "next_month" (operational next month)
     // Theme 1 & 4: Lighting & Circular Economy equipment decision
-    lightOption: "partial", // "repair" | "partial" | "replace"
-    origFixtures: orig,
-    retroFixtures: retro,
-    wattsBefore: sa.wattsBefore,
-    wattsAfter: sa.wattsAfter,
-    opHoursPeriod: sa.opHoursMonth * nMonths,
-    opHoursMonth: sa.opHoursMonth,
-    unitMassKg: sa.unitMassKg,
+    ...splitFixtures("replace", lighting.count), // lightOption: "repair" | "partial" | "replace"
+    wattsBefore: lighting.before,
+    wattsAfter: lighting.after,
+    opHoursPeriod: lighting.hours, // hours over the whole recorded period
+    unitMassKg: d?.sampleAction?.unitMassKg ?? 1.4,
     destBasis: "User assumption",
-    keptCount: rem,
-    reusedCount: Math.floor(retro * 0.25),
-    recycleCount: retro - Math.floor(retro * 0.25) - Math.max(0, Math.floor(retro * 0.05)),
-    disposedCount: Math.max(0, Math.floor(retro * 0.05)),
-    unknownCount: 0,
-    newUnitsCount: retro,
     // Theme 1: Reproducible schedule intervention (kW × hours avoided)
-    schedKw: sa.schedKw,
-    schedHoursPeriod: sa.schedHoursMonth * nMonths,
-    schedHoursMonth: sa.schedHoursMonth,
-    comfortChecked: true,
+    schedKw: schedule.kw,
+    schedHoursPeriod: schedule.hours,
+    comfortChecked: schedule.confirmed,
+    // Optional sections of the Decision Report
+    reuseInReport: false,
+    reportHeat: { enabled: false, month: 0, delta: 2, sensitivity: null },
     // Theme 3: Environment — Hotter month sensitivity
     heatDeltaC: 0,
     coolingSens: "", // kWh/day/°C; empty uses fitted slope or isolated example when toggled
     coolingSensBasis: "fitted", // "fitted" | "assumed"
-    heatSchedKw: sa.schedKw,
+    heatSchedKw: d?.sampleAction?.coolingTrimKw ?? 30,
     heatSchedHoursMonth: 40,
     heatComfortChecked: true,
     // Optional user-supplied end-use share (%) when not measured/simulated
@@ -109,10 +78,11 @@ function defaults(k) {
   };
 }
 
+/** Adds missing fields in place, so references to a scenario stay valid. */
 function hydrateState(obj, k = active) {
   const base = defaults(k);
   if (!obj || typeof obj !== "object") return base;
-  return { ...base, ...obj };
+  return Object.assign(obj, { ...base, ...obj });
 }
 
 function state(k = active) {
@@ -124,7 +94,7 @@ function state(k = active) {
 function persist() {
   try {
     if (typeof localStorage !== "undefined") {
-      localStorage.setItem("syn-plans-2", JSON.stringify({ active, scenarios }));
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ active, scenarios }));
     }
   } catch {
     if (typeof toast === "function") toast("Session only · Storage unavailable");
@@ -160,6 +130,8 @@ const money = (n, k = active) =>
         maximumFractionDigits: 0,
       }).format(Number(n));
 
+const isBlank = (v) => v === null || v === undefined || v === "";
+
 const totalField = (a, k) => _sum(a.map((r) => r[k]));
 
 // --- Theme 1: Reproducible Operational Energy Interventions ---
@@ -175,7 +147,7 @@ function computeLightingAction({
     wb = Number(wattsBefore),
     wa = Number(wattsAfter),
     h = Number(hours);
-  if (![f, wb, wa, h].every(Number.isFinite) || f < 0 || wb < 0 || wa < 0 || h < 0) {
+  if ([fixtures, wattsBefore, wattsAfter, hours].some(isBlank) || ![f, wb, wa, h].every(Number.isFinite) || f < 0 || wb < 0 || wa < 0 || h < 0) {
     return { valid: false, savedKwh: 0, error: "Counts, wattages and hours must be nonnegative numbers." };
   }
   if (!Number.isInteger(f)) {
@@ -210,7 +182,7 @@ function computeScheduleAction({
 }) {
   const kw = Number(powerKw),
     h = Number(hoursAvoided);
-  if (![kw, h].every(Number.isFinite) || kw < 0 || h < 0) {
+  if ([powerKw, hoursAvoided].some(isBlank) || ![kw, h].every(Number.isFinite) || kw < 0 || h < 0) {
     return { valid: false, savedKwh: 0, error: "Power (kW) and hours avoided must be nonnegative." };
   }
   if (maxHours != null && h > maxHours) {
@@ -499,6 +471,8 @@ function combineScenarioWindow({
   };
 }
 
+const monthlyHours = (periodHours, d) => Number((Number(periodHours) / Math.max(1, d.load.length)).toFixed(2));
+
 // Resolve active operational action kWh over the full recorded campus period (or next month) without double counting
 function evaluateOperationalAction(d, s, modeOverride = null, forNextMonth = false) {
   const mode = modeOverride || s.actionMode || "percent";
@@ -509,36 +483,25 @@ function evaluateOperationalAction(d, s, modeOverride = null, forNextMonth = fal
     ? forecastNextMonth(d).forecastKwh
     : _sum(d.load);
   const maxHours = totalDays * 24;
+  // Saved hours cover the recorded period. One future month gets an equal share of them.
+  const windowHours = (hours) => (isBlank(hours) || !forNextMonth ? hours : monthlyHours(hours, d));
 
   if (mode === "lighting") {
-    const hours = forNextMonth
-      ? Number(s.opHoursMonth ?? Math.round((Number(s.opHoursPeriod) || 0) / Math.max(1, d.load.length)))
-      : Number(s.opHoursPeriod);
-    const activeFixtures =
-      s.lightOption === "repair"
-        ? Number(s.origFixtures)
-        : s.lightOption === "replace"
-          ? Number(s.origFixtures)
-          : Number(s.retroFixtures);
-    const wb = Number(s.wattsBefore);
-    const wa = s.lightOption === "repair" ? Math.max(0, wb - 4) : Number(s.wattsAfter);
+    const { count, before, after, hours } = lightingInputs(s);
     const res = computeLightingAction({
-      fixtures: activeFixtures,
-      wattsBefore: wb,
-      wattsAfter: wa,
-      hours,
+      fixtures: count,
+      wattsBefore: before,
+      wattsAfter: after,
+      hours: windowHours(hours),
       maxHours,
       baselineKwh: baseTotal,
     });
     return { mode: "lighting", ...res, effectivePct: baseTotal > 0 ? (res.savedKwh / baseTotal) * 100 : 0 };
   }
   if (mode === "schedule") {
-    const hours = forNextMonth
-      ? Number(s.schedHoursMonth ?? Math.round((Number(s.schedHoursPeriod) || 0) / Math.max(1, d.load.length)))
-      : Number(s.schedHoursPeriod);
     const res = computeScheduleAction({
       powerKw: s.schedKw,
-      hoursAvoided: hours,
+      hoursAvoided: windowHours(s.schedHoursPeriod),
       comfortChecked: s.comfortChecked,
       maxHours,
       baselineKwh: baseTotal,

@@ -31,7 +31,7 @@ workspace.html (Unified Decision Suite)
 ## 2. Signature Interaction: "The Energy Shift"
 
 - **Dual Input Ergonomics:** Users scrub a high-contrast Before/After split viewport (`#shift-slider`, accessible via pointer drag, touch drag, and Left/Right keyboard arrows) while adjusting physical sliders (`Fixtures`, `Watts before`, `Watts after`, `Operating hours`, `+Δ°C`, `Cooling sensitivity`, `Keep / Reuse`).
-- **Cross-Route Continuity:** Every edit updates `localStorage` (`syn-decisions-1`) AND serializes query parameters (`#plan?campus=vku&from=lab&mode=lighting&count=100&before=40&after=24&hours=2000`). Opening Workspace `#plan` hydrates those exact values and confirms synchronization with a status banner.
+- **Cross-Route Continuity:** Every edit updates `localStorage` (`syn-plans-3`) AND serializes query parameters (`#plan?campus=vku&from=lab&mode=lighting&count=100&before=40&after=24&hours=2000`). Opening Workspace `#plan` hydrates those exact values and confirms synchronization with a status banner.
 
 ## 3. Unified Workspace Shell & Responsive Ergonomics
 

@@ -104,12 +104,13 @@ test("the compiled report puts one to three campuses on one A4 page", () => onWo
     assert.ok(Math.abs(width - 595) < 2 && Math.abs(height - 842) < 2, `page is ${width} x ${height} pt, not A4`);
   };
   await check(["vku", "jnu", "kmutnb"]);
-  // The fullest report: every campus also has a hotter month and an equipment reuse plan.
+  // The fullest report: every campus also has a hotter month, an equipment reuse plan and solar.
   await page.run(() => {
     for (const campus of Object.keys(network)) withCampus(campus, () => {
-      const data = decisionContextData();
+      const data = decisionData();
       data.heat = { enabled: true, month: 0, delta: 2, sensitivity: 45 };
       data.reuse = { enabled: true, retained: 60, reused: 20, recycled: 20, disposed: 0, unknown: 0 };
+      state().roof = 5000;
     });
     render();
   });

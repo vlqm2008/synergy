@@ -151,6 +151,7 @@ The 3D buildings are approximations made from photos. The KMUTNB video and model
 ├── field/                  # landing page scripts, styles, 3D models, and videos
 ├── js/
 │   ├── energy.js           # energy, forecast, and carbon calculations
+│   ├── scenario.js         # the saved scenario every page shares
 │   ├── campuses.js         # electricity data and grid factors of the 3 campuses
 │   ├── decision.js         # energy audit, compare actions, and decision report
 │   ├── compile-report.js   # 1-3 campuses on one A4 page
@@ -162,7 +163,7 @@ The 3D buildings are approximations made from photos. The KMUTNB video and model
 │   └── i18n.js             # landing page texts in English and Vietnamese
 ├── css/                    # workspace styles
 ├── data/                   # roof outlines and sample data
-├── tests/                  # UI tests in a real browser
+├── tests/                  # calculation tests and UI tests in a real browser
 ├── docs/                   # design, demo, and test notes
 ├── supabase/               # database schema for a future sign-in, not connected
 ├── assets/                 # logos, fonts, and preview image
@@ -227,7 +228,7 @@ More tools / Công cụ khác:
 | Lighting / Thay đèn | `fixtures × (W before − W after) × hours ÷ 1,000` | 100 lamps, 40 W → 24 W, 2,000 h = **3,200 kWh** |
 | Schedule / Giờ dùng điện | `kW × hours avoided` | 8 kW × 200 h = **1,600 kWh** |
 
-With Vietnam's 2023 grid factor, 3,200 kWh is about 2.109 t CO₂. These example numbers are also the starting values for every campus, so replace them with real ones before using a report. Các con số ví dụ này cũng là giá trị mặc định của cả ba trường, vì vậy hãy nhập số thật trước khi dùng báo cáo.
+With Vietnam's 2023 grid factor, 3,200 kWh is about 2.109 t CO₂. These example numbers are also the starting values for every campus, so replace them with real ones before using a report. Every page uses the same scenario, and solar counts only after you set a roof area. Các con số ví dụ này cũng là giá trị mặc định của cả ba trường, vì vậy hãy nhập số thật trước khi dùng báo cáo. Mọi trang dùng chung một kịch bản, và pin mặt trời chỉ được tính sau khi bạn nhập diện tích mái.
 
 ### Tests / Kiểm thử
 
@@ -235,7 +236,7 @@ With Vietnam's 2023 grid factor, 3,200 kWh is about 2.109 t CO₂. These example
 node --test "tests/*.test.mjs"
 ```
 
-The tests cover the layout at several screen sizes, the 3D building, every workspace page, and the one-page PDF. See [tests/README.md](tests/README.md).
+The tests cover the calculations, the shared scenario, the layout at several screen sizes, the 3D building, every workspace page, and the one-page PDF. See [tests/README.md](tests/README.md).
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 

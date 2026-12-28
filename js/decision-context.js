@@ -1,14 +1,8 @@
 const reuseLabels = {
  retained: "Keep in service", reused: "Reuse elsewhere", recycled: "Send for recycling", disposed: "Dispose", unknown: "Destination unknown"
 };
-function decisionContextData() {
- const data = decisionData();
- data.heat ??= { enabled:false, month:0, delta:2, sensitivity:null };
- data.reuse ??= { enabled:false, retained:null, reused:null, recycled:null, disposed:null, unknown:null };
- return data;
-}
 function decisionHeat(d,s) {
- const {heat} = decisionContextData();
+ const {heat} = decisionData();
  if (!heat.enabled) return null;
  const {month,delta,sensitivity} = heat;
  if (![month,delta].every(Number.isFinite) || !Number.isInteger(month) || month < 0 || month >= d.load.length || delta < 0 || delta > 8) return {valid:false,error:"Choose a recorded month and enter warming between 0 and 8 °C."};
@@ -20,12 +14,13 @@ function decisionHeat(d,s) {
  return {...result, title:months[month]+" "+d.year, baseline:d.load[month]};
 }
 function decisionReuse() {
- const {reuse,lighting} = decisionContextData();
+ const {reuse} = decisionData();
+ const total = state().origFixtures;
  if (!reuse.enabled) return null;
- if (!Number.isInteger(lighting.count)) return {valid:false,error:"Enter a valid fixture count in the lighting option."};
+ if (!Number.isInteger(total)) return {valid:false,error:"Enter a valid fixture count in the lighting option."};
  if (Object.keys(reuseLabels).some(key=>reuse[key]===null)) return {valid:false,error:"Enter a count for every destination. Enter zero where applicable."};
  return computeCircularInventory({
-  originalCount:lighting.count, retainedInService:reuse.retained, reusedElsewhere:reuse.reused,
+  originalCount:total, retainedInService:reuse.retained, reusedElsewhere:reuse.reused,
   sentForRecycling:reuse.recycled, disposed:reuse.disposed, unknown:reuse.unknown
  });
 }
@@ -39,7 +34,7 @@ function decisionCampusTable() {
  </tbody></table></div><p>Daily averages describe different sites and reporting periods. Use them to check coverage and scale.</p></details>`;
 }
 function decisionExtraForms(d) {
- const {heat,reuse}=decisionContextData();
+ const {heat,reuse}=decisionData();
  return `<div class="dc-extras">
  <details class="dc-detail" ${heat.enabled?"open":""}><summary>Hotter month scenario (+°C)</summary>
   <form data-context="heat">
@@ -73,17 +68,22 @@ function decisionExtraSummary(choice,d,s) {
  ["Fixture destinations",`${reuse.retainedInService} kept · ${reuse.reusedElsewhere} reused elsewhere · ${reuse.sentForRecycling} sent for recycling · ${reuse.disposed} disposed · ${reuse.unknown} unknown`],
  ["Fixture inventory",`${reuse.accountedCount}/${reuse.originalCount} accounted for · user assumptions`]
  ]:[];
- return [...heatRows,...reuseRows];
+ // The action above stands alone, so solar from the advanced planner gets its own line.
+ const plan=balance(d,s);
+ const solarRows=plan.panels?[["Rooftop solar",`${fmt(plan.kw,1)} kWp could cover ${fmt(plan.used,0)} kWh more on site. Grid use with both: ${fmt(plan.grid,0)} kWh`]]:[];
+ return [...heatRows,...reuseRows,...solarRows];
 }
 function bindDecisionExtras(d,s,syncActions) {
  const forms=[...document.querySelectorAll("[data-context]")];
  function renderResults() {
   syncActions();
-  const data=decisionContextData();
+  const data=decisionData();
   for(const form of forms) {
    const key=form.dataset.context;
    const output=form.querySelector("output");
    const active=data[key].enabled;
+   // A new lamp count plans new destinations; show them until the visitor takes over.
+   if(key==="reuse"&&!active) for(const name of Object.keys(reuseLabels)) form.elements[name].value=data.reuse[name]??"";
    const result=key==="heat"?decisionHeat(d,s):decisionReuse();
    output.textContent=!active?"Enable to include this scenario.":!result.valid?result.error:key==="heat"
     ? `${decisionEnergy(result.addedKwh)} additional cooling · ${decisionEnergy(result.stressedBaselineKwh)} total for ${result.title}`
@@ -94,12 +94,13 @@ function bindDecisionExtras(d,s,syncActions) {
   const key=form.dataset.context;
   form.addEventListener("submit",event=>event.preventDefault());
   form.addEventListener("input",()=>{
-   const stored=decisionContextData()[key];
+   const stored={...decisionData()[key]};
    for(const field of form.elements) {
     if(!field.name) continue;
     stored[field.name]=field.type==="checkbox"?field.checked:field.value===""?null:Number(field.value);
    }
-   saveDecision();
+   decisionData()[key]=stored;
+   persist();
    renderResults();
   });
  }
