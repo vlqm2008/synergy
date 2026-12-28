@@ -3058,8 +3058,9 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
 .orbit path {
   vector-effect: non-scaling-stroke;
 }
-/* The native slider sits invisibly on top; its thumb is as wide as the handle, so both share one travel. */
-.orbit input {
+/* The native slider sits invisibly on top; its thumb is as wide as the handle, so both share one travel.
+   The id outranks the general range style in tokens.css, which would shrink the drag area to a 10px strip. */
+.orbit #orbit-slider {
   -webkit-appearance: none;
   appearance: none;
   position: absolute;
@@ -3073,15 +3074,15 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   cursor: grab;
   touch-action: pan-y;
 }
-.orbit input:active {
+.orbit #orbit-slider:active {
   cursor: grabbing;
 }
-.orbit input::-webkit-slider-thumb {
+.orbit #orbit-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 44px;
   height: 78px;
 }
-.orbit input::-moz-range-thumb {
+.orbit #orbit-slider::-moz-range-thumb {
   width: 44px;
   height: 78px;
   border: 0;

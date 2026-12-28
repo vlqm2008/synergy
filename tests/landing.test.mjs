@@ -113,6 +113,36 @@ test("the mouse wheel turns the 3D building, then lets the page scroll", () => o
   await page.until((before) => scrollY > before, start.scroll);
 }));
 
+for (const width of [1440, 375]) {
+  test(`the 360 degree handle can be pressed and dragged with the mouse at ${width}px`, () => onLanding({ reducedMotion: true, width }, async (page) => {
+    const show = () => page.run(() => document.querySelector("#orbit").scrollIntoView({ behavior: "instant", block: "center" }));
+    await page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
+    await page.until(() => !document.querySelector("#orbit").hidden && document.querySelector("#model-stage").dataset.ready === "true");
+    await show();
+    const handle = () => page.run(() => {
+      const box = document.querySelector(".orbit-handle").getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, track: document.querySelector("#orbit").getBoundingClientRect().width };
+    });
+    const angle = () => page.run(() => Number(document.querySelector("#orbit-slider").value));
+    const drag = async (from, to) => {
+      const held = { button: "left", buttons: 1 };
+      await page.mouse("mouseMoved", from.x, from.y);
+      await page.mouse("mousePressed", from.x, from.y, { ...held, clickCount: 1 });
+      for (let i = 1; i <= 8; i++) await page.mouse("mouseMoved", from.x + ((to - from.x) * i) / 8, from.y, held);
+      await page.mouse("mouseReleased", to, from.y, { button: "left", clickCount: 1 });
+    };
+
+    const start = await handle();
+    await drag(start, start.x + start.track / 4);
+    assert.ok(Math.abs((await angle()) - 90) <= 3, `turned to ${await angle()}, not 90`);
+
+    // The handle has moved along the arc: grab it where it is now and bring it back.
+    const moved = await handle();
+    await drag(moved, start.x);
+    assert.ok((await angle()) <= 3, `did not come back, at ${await angle()}`);
+  }));
+}
+
 for (const campus of ["vku", "jnu", "kmutnb"]) {
   test(`the ${campus} building starts at 0 degrees and turns when dragged`, () => onLanding({ reducedMotion: true, query: `?campus=${campus}` }, async (page) => {
     const show = () => page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
