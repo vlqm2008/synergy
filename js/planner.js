@@ -398,21 +398,40 @@ function renderForecastHorizonBridge(d, fc) {
   `;
 }
 
+/** Every campus with its use per day. The rows open that campus. */
+function overviewCampuses() {
+  return `<ul class="tp-campuses">${Object.keys(network)
+    .map((key) => {
+      const campus = campusData(key);
+      const days = _sum(campus.days.slice(0, campus.load.length)) || 1;
+      return `<li><a href="#home?campus=${key}" ${key === active ? 'aria-current="true"' : ""}>
+        <img src="${campusBrands[key].logo}" alt="" width="36" height="36">
+        <span><strong>${campus.title}</strong><small>${period(campus)}${campus.isSynthetic ? " · simulated" : ""}</small></span>
+        <b class="tabular">${fmt(_sum(campus.load) / days, 0)} <small>kWh/day</small></b>
+      </a></li>`;
+    })
+    .join("")}</ul>`;
+}
+
 function renderWorkspaceStart(d, s, r, fit, fc) {
   const audit = auditTopics(d, s, r, fit, fc);
-  const usage = audit.find((topic) => topic.id === "usage");
-  const peak = audit.find((topic) => topic.id === "peak");
+  const topic = (id) => audit.find((item) => item.id === id);
+  const [usage, peak, forecast, carbon] = ["usage", "peak", "forecast", "carbon"].map(topic);
   const { selected } = decisionData();
   const est = decisionEstimate(selected, d, s, r);
   const ready = est.valid && !decisionExtraError(selected, d, s);
   const steps = [
-    { id: "audit", label: "1 · Energy audit", value: peak.value, note: `Peak month · ${peak.note}`, tone: "red", href: topicHref("audit") },
+    { id: "audit", label: "1 · Energy audit", value: peak.value, note: `Peak month · ${peak.note}`, tone: "red", href: topicHref("audit"), facts: peak.facts },
     {
       id: "plan",
       label: "2 · Compare actions",
       value: est.valid ? `−${fmt(est.savedKwh, 0)} <small>kWh</small>` : "Check inputs",
       note: `${decisionNames[selected] ?? "No action"} · potential`,
       tone: "green",
+      facts: [
+        ...planTopics(d, s, r).filter(({ id }) => id !== selected && Object.hasOwn(decisionMvSteps, id)).slice(0, 1).map(({ label, value }) => [label, value]),
+        ["A 5% cut would be", `−${fmt(r.base * 0.05, 0)} kWh`]
+      ],
       href: topicHref("plan")
     },
     {
@@ -421,8 +440,13 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
       value: ready ? "Ready" : "Not ready",
       note: ready ? "One A4 page to print" : "Confirm the action first",
       tone: "amber",
+      facts: ready ? [["Of all electricity", `${fmt(est.savingsPct, 2)}%`], ["Carbon avoided", decisionCarbon(est)]] : undefined,
       href: topicHref("report")
     }
+  ];
+  const more = [
+    { id: "solar", label: "Solar roof map", value: "107 <small>roof outlines</small>", note: "Pick a roof and see what panels could produce", href: topicHref("solar") },
+    { id: "agent", label: "AI advisor", value: "Ask a question", note: `Answers use the ${d.title} figures`, href: topicHref("agent") }
   ];
   return `
     ${renderUnifiedShellHeader(d, "home", topicHref("audit"), "Energy audit")}
@@ -432,12 +456,30 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
           <img src="${campusBrands[active].logo}" alt="${d.title} logo" width="52" height="52">
           <div><h1>${d.title} energy overview</h1><p>${escapeHtml(d.name)}</p></div>
         </div>
-        ${topicCard("audit", { ...usage, label: d.isSynthetic ? "Simulated electricity" : "Reported electricity" }, "tp-card-plain tp-card-hero")}
+        ${topicCard("audit", { ...usage, facts: undefined, label: d.isSynthetic ? "Simulated electricity" : "Reported electricity" }, "tp-card-plain tp-card-hero")}
+        ${topicStats([
+          ["Average per day", usage.facts[0][1]],
+          [`Forecast · ${fc.nextMonthLabel}`, forecast.value],
+          [carbon.label, carbon.value]
+        ])}
       </div>
       ${campusMedia(active)}
     </section>
     ${topicCards("home", steps)}
-    ${topicLinks([[topicHref("solar"), "Solar roof map"], [topicHref("agent"), "AI advisor"], ["#home?view=detail", "Advanced dashboard"]])}
+    <div class="tp-duo">
+      <section class="tp-lead">
+        <h2>Month by month</h2>
+        ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+        ${topicLinks([[topicHref("audit", "usage"), "See every month"]])}
+      </section>
+      <section class="tp-lead">
+        <h2>The three campuses</h2>
+        ${overviewCampuses()}
+        <p class="tp-note">The sites and periods differ, so this shows scale only.</p>
+      </section>
+    </div>
+    ${topicCards("home", more)}
+    ${topicLinks([["#home?view=detail", "Advanced dashboard"]])}
   `;
 }
 

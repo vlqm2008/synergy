@@ -112,6 +112,7 @@ function navigate() {
     syncDecisionFromUrlParams(options);
   }
   const publicView = Object.hasOwn(publicPages, view);
+  const before = topicPanelState();
   document.body.classList.remove("open");
   document.body.dataset.surface = publicView ? "public" : "workspace";
   document.body.dataset.campus = active;
@@ -128,7 +129,7 @@ function navigate() {
   page = nav.find((r) => r[0] === rawHash)?.[0] || "home";
   document.body.classList.remove("open");
   render();
-  window.scrollTo(0, 0);
+  settleTopicPanel(before);
 }
 
 function render() {

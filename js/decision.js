@@ -171,56 +171,76 @@ function exportAuditMonthlyCsv() {
   downloadRows(`synergy-${active}-audit-monthly`, rows);
 }
 
+/** kWh per day over the whole recorded period. */
+const averagePerDay = (d, r) => r.base / (_sum(d.days.slice(0, d.load.length)) || 1);
+
 function auditTopics(d, s, r, fit, fc) {
   const ef = activeEfMeta(d, s);
+  const average = averagePerDay(d, r);
+  const lowest = fit.daily.indexOf(Math.min(...fit.daily));
+  const change = fc.forecastKwh / d.load.at(-1) - 1;
   return [
     {
       id: "usage",
       label: "Monthly electricity",
       value: `${fmt(r.base, 0)} <small>kWh</small>`,
-      note: period(d)
+      note: period(d),
+      facts: [
+        ["Average per day", `${fmt(average, 0)} kWh`],
+        ["Average per month", `${fmt(r.base / d.load.length, 0)} kWh`]
+      ]
     },
     {
       id: "peak",
       label: "Peak month",
       value: `${months[fit.peak]} ${d.year}`,
       note: `${fmt(fit.daily[fit.peak], 0)} kWh/day`,
-      tone: "red"
+      tone: "red",
+      facts: [
+        ["Above average", `${fmt((fit.daily[fit.peak] / average - 1) * 100, 0)}%`],
+        [`Lowest · ${months[lowest]}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+      ]
     },
     {
       id: "forecast",
       label: "Next-month forecast",
       value: `${fmt(fc.forecastKwh, 0)} <small>kWh</small>`,
-      note: `${fc.nextMonthLabel} · ${fc.selectedWapePct == null ? "last month repeated" : `${fmt(fc.selectedWapePct, 1)}% typical error`}`,
-      tone: "amber"
+      note: fc.nextMonthLabel,
+      tone: "amber",
+      facts: [
+        ["Typical error", fc.selectedWapePct == null ? "Not tested" : `${fmt(fc.selectedWapePct, 1)}%`],
+        [`Against ${months[d.load.length - 1]}`, Math.abs(change) < 0.0005 ? "Same" : `${change > 0 ? "+" : "−"}${fmt(Math.abs(change) * 100, 1)}%`]
+      ]
     },
     {
       id: "carbon",
       label: "Carbon from electricity",
       value: ef.available ? `${fmt((r.base * ef.value) / 1000, 1)} <small>t ${ef.gas}</small>` : "Factor needed",
       note: ef.available ? "Scope 2" : "Choose a grid factor",
-      tone: ef.available ? "green" : "plain"
+      tone: ef.available ? "green" : "plain",
+      facts: ef.available
+        ? [["Grid factor", `${ef.value} kg/kWh`], ["Average per month", `${fmt((r.base * ef.value) / 1000 / d.load.length, 1)} t`]]
+        : undefined
     },
     {
       id: "data",
       label: "Data source",
       value: escapeHtml(d.badge || d.kind),
-      note: `${d.load.length} ${d.load.length === 1 ? "month" : "months"} · whole campus`
+      note: period(d),
+      facts: [
+        ["Months recorded", String(d.load.length)],
+        ["Meters", d.isSynthetic ? "Simulated" : "One site total"]
+      ]
     }
   ];
 }
 
 function auditUsage(d, s, r, fit, fc) {
   const maxLoad = Math.max(...d.load);
-  return `${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
-  <div class="controls">
-    <button type="button" onclick="exportAuditMonthlyCsv()">${I("download")} Export CSV</button>
-    <button type="button" onclick="billDialog()">${I("upload")} Import bills</button>
-  </div>
-  <div class="dc-table-wrap">
+  const table = `<div class="dc-table-wrap">
     <table class="dc-table tabular">
       <thead>
-        <tr><th scope="col">Month</th><th scope="col" class="num">Electricity (kWh)</th><th scope="col" class="num">Per day (kWh)</th></tr>
+        <tr><th scope="col">Month</th><th scope="col" class="num">Total (kWh)</th><th scope="col" class="num">Per day (kWh)</th></tr>
       </thead>
       <tbody>
         ${d.load
@@ -237,83 +257,125 @@ function auditUsage(d, s, r, fit, fc) {
       </tbody>
     </table>
   </div>`;
+  const jump = fit.biggestJumpIdx;
+  return `${topicStats([
+    ["Total", `${fmt(r.base, 0)} kWh`, period(d)],
+    ["Average per day", `${fmt(averagePerDay(d, r), 0)} kWh`]
+  ])}
+  ${topicFolds([
+    ["Every month", table],
+    ...(jump
+      ? [["Biggest change", `<p>Use per day ${fit.biggestJumpDelta >= 0 ? "rose" : "fell"} by <strong>${fmt(Math.abs(fit.biggestJumpDelta), 0)} kWh</strong> from ${months[jump - 1]} to ${months[jump]} ${d.year}.</p>`]]
+      : []),
+    [
+      "Export or import",
+      `<div class="controls">
+        <button type="button" onclick="exportAuditMonthlyCsv()">${I("download")} Export CSV</button>
+        <button type="button" onclick="billDialog()">${I("upload")} Import bills</button>
+      </div>`
+    ]
+  ])}`;
 }
 
 function auditPeak(d, s, r, fit) {
-  const average = r.base / (_sum(d.days.slice(0, d.load.length)) || 1);
+  const average = averagePerDay(d, r);
   const highest = fit.daily[fit.peak];
   const lowest = fit.daily.indexOf(Math.min(...fit.daily));
+  const above = fit.daily.flatMap((value, i) => (value > average ? [[value, i]] : [])).sort((a, b) => b[0] - a[0]);
   return `${topicStats([
     [`Peak · ${months[fit.peak]}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
     ["Average", `${fmt(average, 0)} kWh/day`],
     [`Lowest · ${months[lowest]}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
   ])}
-  <figure class="tp-bars" aria-label="Electricity per day in each month">
-    ${fit.daily
-      .map((value, i) => `<div class="${i === fit.peak ? "is-peak" : ""}"><b class="tabular">${fmt(value, 0)}</b><i style="--share:${(value / highest).toFixed(3)}"></i><span>${months[i]}</span></div>`)
-      .join("")}
-  </figure>
-  <p class="tp-note">kWh per day, so long and short months compare fairly.</p>`;
+  ${topicFolds([
+    [
+      "Use per day in each month",
+      `<figure class="tp-bars" aria-label="Electricity per day in each month">
+        ${fit.daily
+          .map((value, i) => `<div class="${i === fit.peak ? "is-peak" : ""}"><b class="tabular">${fmt(value, 0)}</b><i style="--share:${(value / highest).toFixed(3)}"></i><span>${months[i]}</span></div>`)
+          .join("")}
+      </figure>
+      <p class="tp-note">kWh per day, so long and short months compare fairly.</p>`
+    ],
+    [
+      "Months above average",
+      above.length
+        ? `<ul class="tp-rows tabular">${above.map(([value, i]) => `<li><span>${months[i]} ${d.year}</span><strong>+${fmt((value / average - 1) * 100, 0)}%</strong></li>`).join("")}</ul>`
+        : "<p>Every month used the same amount per day.</p>"
+    ]
+  ])}`;
 }
 
 function auditForecast(d, s, r, fit, fc) {
   const percent = (value) => (value == null ? "—" : `${fmt(value, 1)}%`);
   const row = (name, wape, mae, wins) =>
     `<tr class="${wins ? "is-win-row" : ""}"><th scope="row">${name}${wins ? ' <span class="lc-pill lc-pill-light-reported">Used</span>' : ""}</th><td class="num">${percent(wape)}</td><td class="num">${mae == null ? "—" : `${fmt(mae, 0)} kWh`}</td></tr>`;
-  return `${topicStats([
-    [fc.nextMonthLabel, `${fmt(fc.forecastKwh, 0)} kWh`, `${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day`],
-    ["Typical error (WAPE)", percent(fc.selectedWapePct), fc.scoresSuppressed ? "Too few months to test" : `${fc.sampleCount} test months`]
-  ])}
-  ${
-    fc.scoresSuppressed
-      ? ""
-      : `<div class="dc-table-wrap"><table class="dc-table tabular">
+  const methods = `<div class="dc-table-wrap"><table class="dc-table tabular">
     <thead><tr><th scope="col">Method</th><th scope="col" class="num">WAPE</th><th scope="col" class="num">Mean error</th></tr></thead>
     <tbody>
       ${row("Repeat last month", fc.baselineWapePct, fc.baselineMaeKwh, fc.baselineWon)}
       ${row("Average day so far", fc.candidateWapePct, fc.candidateMaeKwh, !fc.baselineWon)}
       ${row("Calendar-adjusted (reference)", fc.calendarWapePct, null, false)}
     </tbody>
-  </table></div>`
-  }
-  <p class="tp-note">${forecastEvidence(d, fc)}</p>
-  <p class="tp-note">24-hour forecasts need hourly meters, so they run on separate reference data.</p>
-  ${topicLinks([["#forecasts", "24-hour forecasts"], ["#import", "Test your own 24-hour CSV"]])}`;
+  </table></div>`;
+  return `${topicStats([
+    [fc.nextMonthLabel, `${fmt(fc.forecastKwh, 0)} kWh`, `${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day`],
+    ["Typical error (WAPE)", percent(fc.selectedWapePct), fc.scoresSuppressed ? "Too few months to test" : `${fc.sampleCount} test months`]
+  ])}
+  ${topicFolds([
+    ...(fc.scoresSuppressed ? [] : [["Methods compared", methods]]),
+    ["How far to trust it", `<p>${forecastEvidence(d, fc)}</p>`],
+    [
+      "24-hour forecasts",
+      `<p>These need hourly meters, so they run on separate reference data.</p>
+      ${topicLinks([["#forecasts", "24-hour forecasts"], ["#import", "Test your own 24-hour CSV"]])}`
+    ]
+  ])}`;
 }
 
 function auditCarbon(d, s, r) {
   const ef = activeEfMeta(d, s);
   if (!ef.available) return renderMissingEfPrompt(d);
+  const tonnes = `${fmt((r.base * ef.value) / 1000, 1)} t ${ef.gas}`;
   return `${topicStats([
-    ["Electricity", `${fmt(r.base, 0)} kWh`, period(d)],
-    ["Grid factor", escapeHtml(ef.short)],
-    ["Emissions", `${fmt((r.base * ef.value) / 1000, 1)} t ${ef.gas}`, "Scope 2, purchased electricity"]
+    ["Emissions", tonnes, "Scope 2, purchased electricity"],
+    ["Electricity", `${fmt(r.base, 0)} kWh`, period(d)]
   ])}
-  <p class="tp-formula tabular">${fmt(r.base, 0)} kWh × ${ef.value} ÷ 1,000 = <strong>${fmt((r.base * ef.value) / 1000, 1)} t ${ef.gas}</strong></p>
-  <p class="tp-note">Source: ${ef.url ? `<a href="${escapeHtml(ef.url)}" target="_blank" rel="noopener">${escapeHtml(ef.source)}</a>` : escapeHtml(ef.source)}</p>
-  ${topicLinks([["#audit?view=detail", "Change the grid factor"]])}`;
+  ${topicFolds([
+    ["Calculation", `<p class="tp-formula tabular">${fmt(r.base, 0)} kWh × ${ef.value} ÷ 1,000 = <strong>${tonnes}</strong></p>`],
+    [
+      "Grid factor",
+      `<p>${escapeHtml(ef.short)}</p>
+      <p class="tp-note">Source: ${ef.url ? `<a href="${escapeHtml(ef.url)}" target="_blank" rel="noopener">${escapeHtml(ef.source)}</a>` : escapeHtml(ef.source)}</p>
+      ${topicLinks([["#audit?view=detail", "Change the grid factor"]])}`
+    ]
+  ])}`;
 }
 
 function auditData(d) {
-  return `<p>${escapeHtml(d.scope)}</p>
-  <p class="tp-note">${escapeHtml(mvpBuildingScopeText(d))}</p>
-  <h2>All three campuses</h2>
-  ${decisionCampusTable()}`;
+  return `${topicStats([
+    ["Status", escapeHtml(d.badge || d.kind)],
+    ["Period", period(d), `${d.load.length} ${d.load.length === 1 ? "month" : "months"}`]
+  ])}
+  ${topicFolds([
+    ["What the figures cover", `<p>${escapeHtml(d.scope)}</p>`],
+    ["Buildings", `<p>${escapeHtml(mvpBuildingScopeText(d))}</p>`],
+    ["All three campuses", decisionCampusTable()]
+  ])}`;
 }
 
 function decisionAudit(d, s, r, fit, fc) {
   const topics = auditTopics(d, s, r, fit, fc);
   const details = { usage: auditUsage, peak: auditPeak, forecast: auditForecast, carbon: auditCarbon, data: auditData };
-  if (Object.hasOwn(details, openTopic)) {
-    return topicPage(d, "audit", "Energy audit", topics, openTopic, details[openTopic](d, s, r, fit, fc));
-  }
+  const id = Object.hasOwn(details, openTopic) ? openTopic : "usage";
   const [usage, ...others] = topics;
+  const list = `<section class="tp-lead">
+      ${topicCard("audit", usage, "tp-card-plain", id === "usage")}
+      ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+    </section>
+    ${topicCards("audit", others, id)}`;
   return `${pageHead(d, "audit", "Energy audit", topicHref("plan"), "Compare actions")}
-  <section class="tp-lead">
-    ${topicCard("audit", usage, "tp-card-plain")}
-    ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
-  </section>
-  ${topicCards("audit", others)}
+  ${topicSplit("audit", "Energy audit", topics, id, list, details[id](d, s, r, fit, fc))}
   ${topicLinks([["#audit?view=detail", "Advanced audit"]])}`;
 }
 
@@ -322,40 +384,48 @@ function decisionField(name, label, value, step = "any", max = "") {
 }
 
 function planTopics(d, s, r) {
-  const { selected, schedule, heat, reuse } = decisionData();
-  const action = (id, note) => {
+  const { selected, lighting, schedule, heat, reuse } = decisionData();
+  const ef = activeEfMeta(d, s);
+  const action = (id, note, inputs) => {
     const est = decisionEstimate(id, d, s, r, true);
     return {
       id,
       label: decisionNames[id],
       value: est.valid ? `−${fmt(est.savedKwh, 0)} <small>kWh</small>` : "Check inputs",
       note: selected === id ? `<span class="lc-pill lc-pill-light-reported">In the report</span>` : note,
-      tone: "green"
+      tone: "green",
+      facts: est.valid
+        ? [["Of all electricity", `${fmt(est.savingsPct, 2)}%`], ["Carbon avoided", decisionCarbon(est)], inputs]
+        : undefined
     };
   };
   const heatResult = decisionHeat(d, s);
   const reuseResult = decisionReuse();
+  const tonnes = (kwh) => (ef.available ? `−${fmt((kwh * ef.value) / 1000, 2)} t` : "Factor needed");
   return [
-    action("lighting", "Swap lamps for LED"),
-    action("schedule", schedule.confirmed ? "Switch off unused loads" : "Needs a comfort check"),
-    {
-      id: "targets",
-      label: "5% and 10% targets",
-      value: `−${fmt(r.base * 0.05, 0)} <small>kWh</small>`,
-      note: "What a 5% cut would mean"
-    },
+    action("lighting", "Swap lamps for LED", ["Lamps", `${fmt(lighting.count, 0)} · ${lighting.before} → ${lighting.after} W`]),
+    action("schedule", schedule.confirmed ? "Switch off unused loads" : "Needs a comfort check", ["Switched off", `${schedule.kw} kW · ${fmt(schedule.hours, 0)} h`]),
     {
       id: "heat",
       label: "Hotter month",
       value: !heat.enabled ? "Not included" : heatResult.valid ? `+${fmt(heatResult.addedKwh, 0)} <small>kWh</small>` : "Check inputs",
       note: "Extra cooling if it gets warmer",
-      tone: heat.enabled ? "amber" : "plain"
+      tone: heat.enabled ? "amber" : "plain",
+      facts: [["Warmer by", heat.delta == null ? "—" : `${heat.delta} °C`], ["Month", months[heat.month] ?? "—"]]
     },
     {
       id: "reuse",
       label: "Old lamps",
       value: !reuse.enabled ? "Not included" : reuseResult.valid ? `${reuseResult.accountedCount} <small>of ${reuseResult.originalCount} planned</small>` : "Check inputs",
-      note: "Keep, reuse or recycle"
+      note: "Keep, reuse or recycle",
+      facts: [["Keep or reuse", fmt((reuse.retained ?? 0) + (reuse.reused ?? 0), 0)], ["Recycle", fmt(reuse.recycled ?? 0, 0)]]
+    },
+    {
+      id: "targets",
+      label: "5% and 10% targets",
+      value: `−${fmt(r.base * 0.05, 0)} <small>kWh</small>`,
+      note: "What a 5% cut would mean",
+      facts: [["Carbon at 5%", tonnes(r.base * 0.05)], ["A 10% cut", `−${fmt(r.base * 0.1, 0)} kWh`]]
     }
   ];
 }
@@ -373,23 +443,44 @@ function planAction(kind) {
       decisionField("hours", "Hours switched off", schedule.hours) +
       `<label class="dc-check"><input type="checkbox" name="confirmed" ${schedule.confirmed ? "checked" : ""}> Building users agreed, and comfort is safe</label>`
   }[kind]();
-  return `<form class="tp-action" data-decision="${kind}">
+  const form = `<form class="tp-action" data-decision="${kind}">
     <div class="dc-fields">${fields}</div>
     <output class="tp-result tabular" aria-live="polite"></output>
     <button class="solid" type="submit">Use in the report ${I("arrow-right")}</button>
-  </form>
-  <p class="tp-note">Modeled estimate. Real savings need a meter check before and after.</p>`;
+  </form>`;
+  return topicFolds([
+    ["Your numbers", form],
+    ["Check on site", `<ol class="tp-list">${decisionMvSteps[kind].map((step) => `<li>${step}</li>`).join("")}</ol>`],
+    [
+      "What the estimate leaves out",
+      `<p>This is a modeled estimate. Real savings need a meter check before and after.</p>
+      ${topicLinks([["#plan?view=detail", "Set the electricity price"]])}`
+    ]
+  ]);
 }
 
 function planTargets(d, s, r) {
   const ef = activeEfMeta(d, s);
+  const reach = ["lighting", "schedule"].map((kind) => {
+    const est = decisionEstimate(kind, d, s, r, true);
+    return `<tr><th scope="row">${decisionNames[kind]}</th><td class="num">${est.valid ? `${fmt(est.savedKwh, 0)} kWh` : "Check inputs"}</td><td class="num">${est.valid && r.base > 0 ? `${fmt((est.savedKwh / (r.base * 0.05)) * 100, 1)}%` : "—"}</td></tr>`;
+  });
   return `${topicStats(
     [5, 10].map((percent) => {
       const kwh = (r.base * percent) / 100;
       return [`${percent}% less electricity`, `−${fmt(kwh, 0)} kWh`, ef.available ? `−${fmt((kwh * ef.value) / 1000, 2)} t ${ef.gas}` : "Grid factor needed"];
     })
   )}
-  <p class="tp-note">Shares of the ${fmt(r.base, 0)} kWh used in ${period(d)}. They show scale and are not a plan.</p>`;
+  ${topicFolds([
+    [
+      "How far each action gets",
+      `<div class="dc-table-wrap"><table class="dc-table tabular">
+        <thead><tr><th scope="col">Action</th><th scope="col" class="num">Saving</th><th scope="col" class="num">Of the 5% target</th></tr></thead>
+        <tbody>${reach.join("")}</tbody>
+      </table></div>`
+    ],
+    ["What the targets mean", `<p>Shares of the ${fmt(r.base, 0)} kWh used in ${period(d)}. They show scale and are not a plan.</p>`]
+  ])}`;
 }
 
 function decisionPlan(d, s, r) {
@@ -401,10 +492,8 @@ function decisionPlan(d, s, r) {
     heat: () => decisionHeatForm(d),
     reuse: () => decisionReuseForm()
   };
-  if (Object.hasOwn(details, openTopic)) {
-    return topicPage(d, "plan", "Compare actions", topics, openTopic, details[openTopic]());
-  }
   const { selected } = decisionData();
+  const id = [openTopic, selected].find((name) => Object.hasOwn(details, name)) ?? "lighting";
   const est = decisionEstimate(selected, d, s, r);
   const synced = syncedFromLabBanner ? `<p class="tp-note" role="status">The numbers you brought are filled in.</p>` : "";
   // The advanced planner can choose an assumed percentage, which has no card here.
@@ -413,8 +502,7 @@ function decisionPlan(d, s, r) {
     : "";
   return `${pageHead(d, "plan", "Compare actions", topicHref("report"), "Decision report")}
   ${synced}${assumed}
-  ${topicCards("plan", topics.slice(0, 2))}
-  ${topicCards("plan", topics.slice(2))}
+  ${topicSplit("plan", "Compare actions", topics, id, topicCards("plan", topics, id), details[id]())}
   ${topicLinks([["#plan?view=detail", "Advanced planner"], [topicHref("solar"), "Solar roofs"]])}`;
 }
 
@@ -426,6 +514,11 @@ function decisionExtraError(kind, d, s) {
 
 function bindDecisionPlan(d, s, r) {
   const updates = [];
+  // The cards beside the form show the same figures, so they follow every edit.
+  const refreshCards = () => {
+    const id = document.querySelector(".tp-panel").dataset.topic;
+    document.querySelector("[data-topic-list]").innerHTML = topicCards("plan", planTopics(d, s, r), id);
+  };
   document.querySelectorAll("[data-decision]").forEach((form) => {
     const id = form.dataset.decision;
     const output = form.querySelector("output");
@@ -443,14 +536,17 @@ function bindDecisionPlan(d, s, r) {
         : { valid: false, error: "Enter all inputs as valid, nonnegative numbers." };
       const extraError = decisionExtraError(id, d, s);
       output.innerHTML = est.valid
-        ? `<span>Potential saving</span><strong>−${decisionEnergy(est.savedKwh)}</strong><span>${est.emissions.available ? `−${decisionCarbon(est)}` : "Grid factor needed for carbon"} · ${fmt(est.savingsPct, 2)}% of all electricity</span><code>${est.formula}</code>${extraError ? '<span class="err-text">Check the hotter month and old lamps pages first.</span>' : ""}`
+        ? `<span>Potential saving</span><strong>−${decisionEnergy(est.savedKwh)}</strong><span>${est.emissions.available ? `−${decisionCarbon(est)}` : "Grid factor needed for carbon"} · ${fmt(est.savingsPct, 2)}% of all electricity</span><code>${est.formula}</code>${extraError ? '<span class="err-text">Check Hotter month and Old lamps first.</span>' : ""}`
         : `<span class="err-text">${est.error}</span>`;
       const canApply = est.valid && !extraError && (id !== "schedule" || values.confirmed);
       form.querySelector('button[type="submit"]').disabled = !canApply;
       return canApply;
     };
     updates.push(sync);
-    form.addEventListener("input", sync);
+    form.addEventListener("input", () => {
+      sync();
+      refreshCards();
+    });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!sync()) return;
@@ -459,7 +555,10 @@ function bindDecisionPlan(d, s, r) {
       location.hash = topicHref("report");
     });
   });
-  bindDecisionExtras(d, s, () => updates.forEach((update) => update()));
+  bindDecisionExtras(d, s, () => {
+    updates.forEach((update) => update());
+    refreshCards();
+  });
 }
 
 const decisionMvSteps = {

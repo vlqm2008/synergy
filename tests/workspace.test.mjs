@@ -139,32 +139,125 @@ test("the compiled report fits a phone screen", () => onWorkspace("report?view=c
   assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth));
 }));
 
-const TOPICS = {
+const SPLIT = {
   audit: ["usage", "peak", "forecast", "carbon", "data"],
-  plan: ["lighting", "schedule", "targets", "heat", "reuse"],
-  report: ["saving", "grid", "carbon", "check"]
+  plan: ["lighting", "schedule", "heat", "reuse", "targets"]
 };
-for (const campus of ["vku", "jnu", "kmutnb"]) {
-  test(`every figure for ${campus} opens its own page, and the arrows walk through them`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
-    const click = (selector) => page.run((target) => document.querySelector(target).click(), selector);
-    for (const [route, topics] of Object.entries(TOPICS)) {
-      await page.run((next) => { location.hash = next; }, `${route}?campus=${campus}`);
-      await page.until((next) => location.hash.startsWith(`#${next}`) && document.querySelector(".tp-cards") && !document.querySelector(".tp-detail"), route);
-      assert.deepEqual(await page.run(() => [...document.querySelectorAll("[data-topic-card]")].map((el) => el.dataset.topicCard)), topics);
+const REPORT = ["saving", "grid", "carbon", "check"];
+const click = (page, selector) => page.run((target) => document.querySelector(target).click(), selector);
+const showsTopic = (page, topic) => page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topic);
+const cards = () => [...document.querySelectorAll("[data-topic-card]")].map((el) => el.dataset.topicCard);
 
-      await click(`[data-topic-card="${topics[0]}"]`);
-      for (const topic of [...topics, topics[0]]) {
-        await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topic);
-        assert.equal(await page.run(() => document.querySelectorAll(".tp-detail").length), 1);
-        assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth), `${route} ${topic} scrolls sideways`);
-        await click('[data-step="next"]');
+for (const campus of ["vku", "jnu", "kmutnb"]) {
+  test(`cards on the left swap the details on the right for ${campus}`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
+    for (const [route, topics] of Object.entries(SPLIT)) {
+      await page.run((next) => { location.hash = next; }, `${route}?campus=${campus}`);
+      await page.until((next) => document.body.dataset.page === next && document.querySelector(".tp-panel"), route);
+      assert.deepEqual(await page.run(cards), topics);
+      await showsTopic(page, topics[0]);
+
+      for (const topic of [...topics.slice(1), topics[0]]) {
+        await click(page, `[data-topic-card="${topic}"]`);
+        await showsTopic(page, topic);
+        const view = await page.run(() => {
+          const list = document.querySelector("[data-topic-list]").getBoundingClientRect();
+          const panel = document.querySelector(".tp-panel").getBoundingClientRect();
+          return {
+            beside: panel.left >= list.right,
+            share: list.width / (list.width + panel.width),
+            chosen: [...document.querySelectorAll('[data-topic-card][aria-current="true"]')].map((el) => el.dataset.topicCard),
+            fits: document.documentElement.scrollWidth <= innerWidth
+          };
+        });
+        assert.ok(view.beside, `${route} ${topic}: the details are not on the right`);
+        assert.ok(view.share > 0.55 && view.share < 0.62, `${route}: the cards take ${view.share.toFixed(2)} of the width`);
+        assert.deepEqual(view.chosen, [topic]);
+        assert.ok(view.fits, `${route} ${topic} scrolls sideways`);
       }
-      await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topics[1]);
-      await click('[data-step="previous"]');
-      await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topics[0]);
-      await click(".tp-back");
-      await page.until(() => document.querySelector(".tp-cards") && !document.querySelector(".tp-detail"));
+      await click(page, '[data-step="next"]');
+      await showsTopic(page, topics[1]);
+      await click(page, '[data-step="previous"]');
+      await showsTopic(page, topics[0]);
     }
+  }));
+
+  test(`every report figure for ${campus} opens its own page, and the arrows walk through them`, () => onWorkspace(`report?campus=${campus}`, {}, async (page) => {
+    await page.until(() => document.querySelector(".tp-cards"));
+    assert.deepEqual(await page.run(cards), REPORT);
+    await click(page, `[data-topic-card="${REPORT[0]}"]`);
+    for (const topic of REPORT) {
+      await showsTopic(page, topic);
+      assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth), `${topic} scrolls sideways`);
+      await click(page, '[data-step="next"]');
+    }
+    await showsTopic(page, REPORT[0]);
+    await click(page, ".tp-back");
+    await page.until(() => document.querySelector(".tp-cards") && !document.querySelector(".tp-detail"));
+  }));
+}
+
+test("choosing a card keeps the reading position and the keyboard focus", () => onWorkspace("audit?campus=vku", {}, async (page) => {
+  await page.until(() => document.querySelector(".tp-panel"));
+  const before = await page.run(() => {
+    window.scrollTo(0, 300);
+    const card = document.querySelector('[data-topic-card="carbon"]');
+    card.focus({ preventScroll: true });
+    card.click();
+    return window.scrollY;
+  });
+  await showsTopic(page, "carbon");
+  assert.ok(before > 0);
+  assert.deepEqual(await page.run(() => [window.scrollY, document.activeElement.dataset.topicCard]), [before, "carbon"]);
+}));
+
+test("sections in the details open and close on click", () => onWorkspace("audit?campus=vku&view=carbon", {}, async (page) => {
+  await page.until(() => document.querySelectorAll(".tp-fold").length > 1);
+  const seen = () => [...document.querySelectorAll(".tp-fold")].map((fold) => fold.querySelector("div").checkVisibility());
+  assert.deepEqual(await page.run(seen), [true, false]);
+  await page.run(() => document.querySelectorAll(".tp-fold summary").forEach((summary) => summary.click()));
+  assert.deepEqual(await page.run(seen), [false, true]);
+}));
+
+test("editing an action updates its card", () => onWorkspace("plan?campus=vku&view=lighting", {}, async (page) => {
+  await page.until(() => document.querySelector('[data-decision="lighting"]'));
+  const result = await page.run(() => {
+    const input = document.querySelector('[data-decision="lighting"] [name="count"]');
+    input.focus();
+    input.value = "200";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    return [document.querySelector('[data-topic-card="lighting"] .tp-value').innerText, document.querySelector(".tp-result strong").innerText, document.activeElement === input];
+  });
+  assert.deepEqual(result, ["−6,400 kWh", "−6,400.0 kWh", true]);
+}));
+
+test("on a phone a card moves to its details, and a button goes back to the cards", () => onWorkspace("audit?campus=vku", { width: 375, height: 812, reducedMotion: true }, async (page) => {
+  await page.until(() => document.querySelector(".tp-panel"));
+  assert.equal(await page.run(() => window.scrollY), 0);
+  await click(page, '[data-topic-card="peak"]');
+  await showsTopic(page, "peak");
+  await page.until(() => { const { top } = document.querySelector(".tp-panel").getBoundingClientRect(); return top >= 40 && top < 200; });
+  await click(page, ".tp-to-list");
+  await page.until(() => { const { top } = document.querySelector("[data-topic-list]").getBoundingClientRect(); return top >= 40 && top < 200; });
+}));
+
+test("the overview shows the main figures and links to every part", () => onWorkspace("home?campus=vku", {}, async (page) => {
+  await page.until(() => document.querySelector(".tp-campuses"));
+  const text = await page.run(() => document.querySelector("#page").innerText);
+  for (const figure of ["1,391,056 kWh", "3,801 kWh", "104,934 kWh", "917.0 t", "May 2024", "−3,200 kWh"]) assert.ok(text.includes(figure), `${figure} is missing`);
+  const links = await page.run(() => [...document.querySelectorAll("#page .tp-card")].map((el) => el.hash.slice(1).split("?")[0]));
+  assert.deepEqual(links, ["audit", "audit", "plan", "report", "solar", "agent"]);
+  await click(page, '.tp-campuses a[href*="jnu"]');
+  await page.until(() => document.querySelector('[data-campus-hero="jnu"]'));
+}));
+
+for (const width of [1440, 375]) {
+  test(`the logo and name sit in the middle of the sidebar at ${width}px`, () => onWorkspace("home?campus=vku", { width }, async (page) => {
+    const off = await page.run(() => {
+      const middle = (el) => { const box = el.getBoundingClientRect(); return box.left + box.width / 2; };
+      const [image, name] = [document.querySelector("#side .logo img"), document.querySelector(".side-logo-text")].map((el) => el.getBoundingClientRect());
+      return (image.left + name.right) / 2 - middle(document.querySelector("#side"));
+    });
+    assert.ok(Math.abs(off) < 2, `off centre by ${off.toFixed(1)}px`);
   }));
 }
 
@@ -178,7 +271,7 @@ test("the figure on a card is the figure on its page", () => onWorkspace("report
 test("peak bars are drawn to scale", () => onWorkspace("audit?campus=vku&view=peak", {}, async (page) => {
   await page.until(() => document.querySelector(".tp-bars"));
   const bars = await page.run(() => [...document.querySelectorAll(".tp-bars div")].map((el) => ({
-    value: Number(el.querySelector("b").innerText.replace(/,/g, "")), height: el.querySelector("i").getBoundingClientRect().height
+    value: Number(el.querySelector("b").textContent.replace(/,/g, "")), height: el.querySelector("i").getBoundingClientRect().height
   })));
   const peak = bars.reduce((a, b) => (b.value > a.value ? b : a));
   bars.forEach((bar) => assert.ok(Math.abs(bar.height / peak.height - bar.value / peak.value) < 0.01, `${bar.value} is out of scale`));

@@ -34,23 +34,29 @@ function decisionCampusTable() {
 }
 function decisionHeatForm(d) {
  const {heat}=decisionData();
- return `<form class="tp-action" data-context="heat">
+ const form=`<form class="tp-action" data-context="heat">
    <label class="dc-check"><input type="checkbox" name="enabled" ${heat.enabled?"checked":""}> Include in the report</label>
    <div class="dc-fields"><label>Month <select name="month">${d.load.map((_,i)=>`<option value="${i}" ${heat.month===i?"selected":""}>${months[i]} ${d.year}</option>`).join("")}</select></label>
    ${decisionField("delta","Warmer by (°C)",heat.delta)}
    ${decisionField("sensitivity","Cooling per °C (kWh/day)",heat.sensitivity)}</div>
    <output aria-live="polite" class="tp-result tabular"></output>
-  </form>
-  <p class="tp-note">The cooling figure is an assumption. This stays separate from the savings.</p>`;
+  </form>`;
+ return topicFolds([
+  ["Your numbers",form],
+  ["Calculation",`<p>Warmer by (°C) × cooling per °C (kWh/day) × days in the month.</p><p class="tp-note">The cooling figure is an assumption. This stays separate from the savings.</p>`]
+ ]);
 }
 function decisionReuseForm() {
  const {reuse}=decisionData();
- return `<form class="tp-action" data-context="reuse">
+ const form=`<form class="tp-action" data-context="reuse">
    <label class="dc-check"><input type="checkbox" name="enabled" ${reuse.enabled?"checked":""}> Include in the report with lighting</label>
    <div class="dc-fields">${Object.entries(reuseLabels).map(([key,label])=>decisionField(key,label,reuse[key],1)).join("")}</div>
    <output aria-live="polite" class="tp-result tabular"></output>
-  </form>
-  <p class="tp-note">The counts must add up to every lamp in the lighting action.</p>`;
+  </form>`;
+ return topicFolds([
+  ["Your numbers",form],
+  ["Counting rule",`<p>The counts must add up to every lamp in the lighting action, so no lamp goes missing.</p>`]
+ ]);
 }
 function decisionExtraSummary(choice,d,s) {
  const heat=decisionHeat(d,s);

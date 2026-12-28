@@ -89,7 +89,7 @@ Người quản lý cơ sở vật chất thường có hóa đơn điện nhưn
 | Feature | What it does | Chức năng |
 |---|---|---|
 | **Landing page** | Campus videos, monthly evidence, a before/after lighting lab, and 3D buildings you can turn 360°. English and Vietnamese | Video ba trường, số liệu từng tháng, thử thay đèn và mô hình 3D xoay 360°. Có tiếng Anh và tiếng Việt |
-| **Energy audit** | Monthly chart, peak month, next-month forecast, and carbon. Each figure opens its own page | Biểu đồ theo tháng, tháng cao điểm, dự báo tháng tới và CO₂. Bấm vào từng số để xem chi tiết |
+| **Energy audit** | Monthly chart, peak month, next-month forecast, and carbon. Click a card to see its details on the right | Biểu đồ theo tháng, tháng cao điểm, dự báo tháng tới và CO₂. Bấm vào từng thẻ để xem chi tiết ở bên phải |
 | **Compare actions** | Lighting retrofit or schedule change with the formula shown, plus hotter-month and equipment reuse scenarios | Thay đèn hoặc chỉnh giờ dùng điện, có công thức; thử thêm tháng nóng hơn và tái sử dụng thiết bị |
 | **Decision report** | A4 report per campus, or **1–3 campuses on one page**. Save as PDF; single reports also export CSV | Báo cáo A4 cho từng trường, hoặc **gộp 1–3 trường vào một trang**. Lưu PDF; báo cáo từng trường xuất được CSV |
 | **Solar map** | 107 named roofs on satellite images, editable corners, 3D preview, and usable solar panel area | 107 mái nhà có tên trên ảnh vệ tinh, chỉnh góc mái, xem 3D và tính diện tích lắp pin |
@@ -154,7 +154,7 @@ The 3D buildings are approximations made from photos. The KMUTNB video and model
 │   ├── scenario.js         # the saved scenario every page shares
 │   ├── campuses.js         # electricity data and grid factors of the 3 campuses
 │   ├── decision.js         # energy audit, compare actions, and decision report
-│   ├── topics.js           # summary cards and one-topic detail pages
+│   ├── topics.js           # cards and their details
 │   ├── compile-report.js   # 1-3 campuses on one A4 page
 │   ├── planner.js          # overview, advanced planner, and solar map pages
 │   ├── roof.js             # roof map and corner editing

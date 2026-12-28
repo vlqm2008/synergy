@@ -934,12 +934,15 @@ h1, h2, h3, h4, .hero h1, .hero h1 em, .story-topbar h2, .story-chapter h3, .evi
   overscroll-behavior: contain;
 }
 .side-top-row {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
 }
 .side-close-btn {
+  /* Out of the row, so the logo stays centred when the button shows. */
+  position: absolute;
+  right: 0;
   display: none;
   min-width: 40px;
   min-height: 40px;

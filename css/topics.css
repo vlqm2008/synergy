@@ -1,4 +1,4 @@
-/* Guided workspace pages: summary cards and one-topic pages (js/topics.js). */
+/* Guided workspace pages: cards, the details panel beside them, and report topic pages (js/topics.js). */
 #page .tp-head {
   display: flex;
   align-items: center;
@@ -56,6 +56,9 @@
   box-shadow: 0 10px 26px rgba(13, 38, 20, 0.09);
 }
 .tp-card:focus-visible,
+.tp-campuses a:focus-visible,
+.tp-fold summary:focus-visible,
+.tp-steps a:focus-visible,
 .tp-nav a:focus-visible,
 .tp-more a:focus-visible {
   outline: 3px solid #fa9628;
@@ -112,12 +115,280 @@
   width: 18px;
   height: 18px;
 }
-.tp-cards[data-count="2"] .tp-card {
-  padding-block: 28px;
-}
-.tp-cards[data-count="2"] .tp-value,
 .tp-card-hero .tp-value {
   font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+}
+
+/* Two or three plain facts under the main figure. */
+.tp-facts {
+  display: grid;
+  gap: 7px;
+  margin: 6px -40px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(17, 34, 21, 0.1);
+  font-size: 0.9rem;
+}
+.tp-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.tp-facts dt {
+  color: #485b50;
+}
+.tp-facts dd {
+  margin: 0;
+  color: #112215;
+  font-weight: 650;
+}
+.tp-facts small {
+  font-size: inherit;
+}
+:is(.tp-list-side .tp-cards .tp-card, .tp-card:has(.tp-facts)) .tp-arrow {
+  top: 40px;
+}
+.tp-card-plain .tp-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 7px 32px;
+  margin-right: -62px;
+}
+.tp-card[aria-current] {
+  border-color: var(--tone);
+}
+.tp-card[aria-current]:not(.tp-card-plain) {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.tp-card[aria-current] .tp-arrow {
+  background: var(--tone);
+  color: #ffffff;
+}
+
+/* Cards on the left, the chosen topic on the right */
+.tp-wrap {
+  container-type: inline-size;
+}
+.tp-split {
+  display: grid;
+  gap: 16px;
+}
+.tp-list-side {
+  min-width: 0;
+}
+.tp-list-side .tp-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(230px, 40%)), 1fr));
+}
+.tp-list-side .tp-cards:first-child {
+  margin-top: 0;
+}
+/* An odd last card fills its row. */
+.tp-list-side .tp-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.tp-lead:has(.tp-card[aria-current]) {
+  border-color: #23402c;
+  box-shadow: inset 0 0 0 1px #23402c;
+}
+.tp-detail.tp-panel {
+  min-width: 0;
+  padding: 22px;
+  scroll-margin-top: 72px;
+  animation: tp-swap 0.24s ease-out;
+}
+.tp-list-side {
+  scroll-margin-top: 72px;
+}
+@keyframes tp-swap {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+.tp-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+#page .tp-panel .tp-panel-head h2 {
+  margin: 0;
+  color: var(--tone, #112215);
+  font-size: 1.35rem;
+  text-wrap: balance;
+}
+.tp-panel-head h2:focus {
+  outline: none;
+}
+.tp-panel-head .tp-steps {
+  flex: none;
+  gap: 8px;
+}
+.tp-panel .tp-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  margin-bottom: 18px;
+}
+#page .tp-to-list {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+}
+.tp-to-list svg {
+  width: 18px;
+  height: 18px;
+  transform: rotate(180deg);
+}
+@container (min-width: 740px) {
+  .tp-split {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .tp-panel {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+  }
+  #page .tp-to-list {
+    display: none;
+  }
+}
+
+/* Sections that open on click */
+.tp-fold {
+  border-top: 1px solid rgba(17, 34, 21, 0.14);
+}
+.tp-fold:last-child {
+  border-bottom: 1px solid rgba(17, 34, 21, 0.14);
+}
+#page .tp-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.tp-fold summary::-webkit-details-marker {
+  display: none;
+}
+.tp-fold summary:hover {
+  color: var(--tone, var(--campus-c1));
+}
+.tp-fold summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+.tp-fold[open] summary svg {
+  transform: rotate(180deg);
+}
+.tp-fold > div {
+  padding: 2px 0 18px;
+}
+.tp-fold > div > :first-child {
+  margin-top: 0;
+}
+.tp-fold p {
+  max-width: 70ch;
+  line-height: 1.55;
+}
+.tp-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+#page .tp-panel :is(th, td) {
+  padding-inline: 5px;
+  white-space: normal;
+}
+#page .tp-panel .dc-table {
+  min-width: 0;
+}
+.tp-panel .tp-bars {
+  gap: 4px;
+  height: 200px;
+}
+.tp-panel .tp-bars div:not(.is-peak) b {
+  visibility: hidden;
+}
+.tp-panel .tp-bars b {
+  white-space: nowrap;
+}
+.tp-panel .tp-bars span {
+  font-size: 0.72rem;
+}
+
+/* Overview: chart beside the campus list */
+.tp-duo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.tp-duo .tp-lead {
+  min-width: 0;
+}
+#page .tp-duo h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.tp-campuses {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-campuses a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid rgba(17, 34, 21, 0.12);
+  border-radius: 12px;
+  color: #112215;
+  text-decoration: none;
+}
+.tp-campuses a:hover,
+.tp-campuses a[aria-current] {
+  border-color: var(--campus-c1);
+}
+.tp-campuses img {
+  object-fit: contain;
+}
+.tp-campuses small {
+  display: block;
+  color: #485b50;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.tp-campuses b {
+  font-size: 1.2rem;
+  text-align: right;
+}
+.tp-hero .tp-stats {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(17, 34, 21, 0.1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  column-gap: 16px;
+}
+.tp-hero .tp-stats dd small {
+  display: inline;
 }
 
 .tp-lead,
@@ -148,6 +419,7 @@
   height: auto;
   min-height: 0;
   max-height: 250px;
+  overflow: visible; /* the last month's label is centred on the edge */
   aspect-ratio: 720 / 242;
 }
 .tp-hero {
@@ -409,7 +681,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tp-card,
-  .tp-arrow {
+  .tp-arrow,
+  .tp-fold summary svg {
     transition: none;
+  }
+  .tp-panel {
+    animation: none;
   }
 }
