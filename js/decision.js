@@ -105,14 +105,7 @@ function decisionCarbon(est) {
   return est.emissions.available ? fmt(est.emissions.avoidedTonnes, 3) + " t " + est.ef.gas : "Factor required";
 }
 
-function wapePillHtml(fc) {
-  if (!fc || fc.scoresSuppressed || fc.selectedWapePct == null) {
-    return `<span class="lc-pill lc-pill-light-cyan">Short series · naive forecast</span>`;
-  }
-  return `<span class="lc-pill lc-pill-light-warn tabular">~${fmt(fc.selectedWapePct, 1)}% WAPE (${fc.sampleCount} test mo)</span>`;
-}
-
-function renderUnifiedShellHeader(d, fc, step, nextHref, nextLabel) {
+function renderUnifiedShellHeader(d, step, nextHref = "", nextLabel = "") {
   const steps = [
     ["home", "1 · Overview"],
     ["audit", "2 · Energy Audit"],
@@ -135,10 +128,7 @@ function renderUnifiedShellHeader(d, fc, step, nextHref, nextLabel) {
         ${statusBadgeHtml(d)}
         <span class="lc-shell-period tabular">${period(d)}</span>
       </div>
-      <div class="lc-shell-next">
-        ${wapePillHtml(fc)}
-        ${nextHref ? `<a class="btn solid" href="${nextHref}">${nextLabel} ${I("arrow-right")}</a>` : ""}
-      </div>
+      ${nextHref ? `<div class="lc-shell-next"><a class="btn solid" href="${nextHref}">${nextLabel} ${I("arrow-right")}</a></div>` : ""}
     </div>
     <nav class="lc-step-rail" aria-label="Decision workflow steps">
       ${steps
@@ -149,25 +139,6 @@ function renderUnifiedShellHeader(d, fc, step, nextHref, nextLabel) {
         .join("")}
     </nav>
   </div>`;
-}
-
-function decisionContext(d, fc, title, intro, step, nextHref = "", nextLabel = "") {
-  const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
-  const showCrest = step !== "report" && brand;
-  return `${renderUnifiedShellHeader(d, fc, step, nextHref, nextLabel)}
-  <header class="dc-header dc-campus-tech-head" data-tech-campus="${active}">
-    ${
-      showCrest
-        ? `<div class="formal-crest-medallion dc-head-medallion"><img src="${brand.logo}" alt="${d.title} official crest"></div>`
-        : ""
-    }
-    <div class="dc-head-meta">
-      ${typeof renderCampusSwatches === "function" ? renderCampusSwatches(active) : ""}
-      <span>${escapeHtml(d.name)} · ${escapeHtml(d.area)}</span>
-    </div>
-    <h1>${title}</h1>
-    <p>${intro}</p>
-  </header>`;
 }
 
 function forecastEvidence(d, fc) {
@@ -200,253 +171,251 @@ function exportAuditMonthlyCsv() {
   downloadRows(`synergy-${active}-audit-monthly`, rows);
 }
 
-function decisionAudit(d, s, r, fit, fc) {
-  const chart = renderConsumptionForecastChart(d, s, fc, fit, { active: false });
-  const peakMonth = months[fit.peak];
-  return `${decisionContext(
-    d,
-    fc,
-    `${d.title} Energy Audit & Forecast Backtest`,
-    "Inspect monthly consumption shifts, peak daily intensity, and chronological next-month forecast error before testing interventions.",
-    "audit",
-    "#plan",
-    "Compare Actions"
-  )}
-  <div class="dc-main-grid">
-    <section class="ws-card">
-      <div class="line" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
-        <h2 style="margin:0">Electricity by month &amp; next-month forecast</h2>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <span class="lc-pill lc-pill-light-warn tabular">Forecast ${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh</span>
-          ${wapePillHtml(fc)}
-        </div>
-      </div>
-      ${chart}
-      <p class="dc-forecast-evidence" style="margin-top:10px">${forecastEvidence(d, fc)}</p>
-      <div class="controls" style="margin:12px 0">
-        <button type="button" onclick="exportAuditMonthlyCsv()">${I("download")} Export monthly CSV</button>
-        <button type="button" onclick="billDialog()">${I("upload")} Import / edit session CSV</button>
-      </div>
-      <details class="ws-more" open>
-        <summary>Monthly electricity table (${d.load.length} recorded months + forecast)</summary>
-        <div class="dc-table-wrap">
-          <table class="dc-table tabular">
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col" class="num">Days</th>
-                <th scope="col" class="num">Electricity (kWh)</th>
-                <th scope="col" class="num">Daily avg (kWh/day)</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.load
-                .map((amount, i) => {
-                  const maxLoad = Math.max(...d.load);
-                  const tier = i === fit.peak || amount >= maxLoad * 0.86 ? "high" : amount <= maxLoad * 0.7 ? "low" : "mid";
-                  return `<tr data-nz-row="${tier}"><th scope="row">${months[i]} ${d.year}${i === fit.peak ? ' <span class="lc-pill lc-pill-nz-red">Peak Alert</span>' : tier === "low" ? ' <span class="lc-pill lc-pill-light-reported">Low-Carbon</span>' : ""}</th><td class="num">${d.days[i]}</td><td class="num nz-cell-${tier}">${fmt(amount, 0)}</td><td class="num">${fmt(amount / d.days[i], 0)}</td></tr>`;
-                })
-                .join("")}
-              <tr data-nz-row="mid" style="background:var(--nz-yellow-soft, #fef9c3)">
-                <th scope="row">${fc.nextMonthLabel} <span class="lc-pill lc-pill-light-warn">Forecast</span></th>
-                <td class="num">${fc.nextMonthDays}</td>
-                <td class="num nz-cell-mid"><strong>${fmt(fc.forecastKwh, 0)}</strong></td>
-                <td class="num">${fmt(fc.forecastKwh / fc.nextMonthDays, 0)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
+function auditTopics(d, s, r, fit, fc) {
+  const ef = activeEfMeta(d, s);
+  return [
+    {
+      id: "usage",
+      label: "Monthly electricity",
+      value: `${fmt(r.base, 0)} <small>kWh</small>`,
+      note: period(d)
+    },
+    {
+      id: "peak",
+      label: "Peak month",
+      value: `${months[fit.peak]} ${d.year}`,
+      note: `${fmt(fit.daily[fit.peak], 0)} kWh/day`,
+      tone: "red"
+    },
+    {
+      id: "forecast",
+      label: "Next-month forecast",
+      value: `${fmt(fc.forecastKwh, 0)} <small>kWh</small>`,
+      note: `${fc.nextMonthLabel} · ${fc.selectedWapePct == null ? "last month repeated" : `${fmt(fc.selectedWapePct, 1)}% typical error`}`,
+      tone: "amber"
+    },
+    {
+      id: "carbon",
+      label: "Carbon from electricity",
+      value: ef.available ? `${fmt((r.base * ef.value) / 1000, 1)} <small>t ${ef.gas}</small>` : "Factor needed",
+      note: ef.available ? "Scope 2" : "Choose a grid factor",
+      tone: ef.available ? "green" : "plain"
+    },
+    {
+      id: "data",
+      label: "Data source",
+      value: escapeHtml(d.badge || d.kind),
+      note: `${d.load.length} ${d.load.length === 1 ? "month" : "months"} · whole campus`
+    }
+  ];
+}
 
-    <section class="ws-card ws-next tabular">
-      <p class="sp-label" style="margin-bottom:4px">Diagnostic takeaway</p>
-      <h2 style="margin-bottom:8px">Peak month: ${peakMonth} ${d.year}</h2>
-      <p style="margin-bottom:10px"><b class="tabular">${peakMonth}</b> recorded the highest daily demand at <b class="tabular">${fmt(fit.daily[fit.peak], 0)} kWh/day</b> (${fmt(d.load[fit.peak], 0)} kWh total). ${escapeHtml(d.scope)}</p>
-      <div class="audit-highlight-grid">
-        <div class="audit-hl-box hl-red">
-          <span>Peak Month (${peakMonth} ${d.year})</span>
-          <strong>${fmt(fit.daily[fit.peak], 0)} kWh/day</strong>
-          <small>${fmt(d.load[fit.peak], 0)} kWh monthly total</small>
-        </div>
-        <div class="audit-hl-box hl-amber">
-          <span>Forecast (${fc.nextMonthLabel})</span>
-          <strong>${fmt(fc.forecastKwh, 0)} kWh</strong>
-          <small>${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day projected</small>
-        </div>
-      </div>
-
-      ${
-        fc.scoresSuppressed
-          ? `<p style="font-size:0.84rem;color:var(--muted)">${escapeHtml(fc.limitedReason)}</p>`
-          : `<div class="audit-backtest-box">
-              <div class="line" style="margin-bottom:6px">
-                <span class="sp-label">Forecast Backtest (${fc.sampleCount} test months)</span>
-                <span class="lc-pill lc-pill-light-reported">${escapeHtml(fc.winnerLabel)}</span>
-              </div>
-              <table class="dc-table audit-mini-table">
-                <thead><tr><th>Method</th><th class="num">WAPE</th><th class="num">MAE</th></tr></thead>
-                <tbody>
-                  <tr class="${fc.baselineWon ? "is-win-row" : ""}"><td>Last-month repeat</td><td class="num">${fc.baselineWapePct == null ? "—" : fmt(fc.baselineWapePct, 1) + "%"}</td><td class="num">${fmt(fc.baselineMaeKwh, 0)} kWh</td></tr>
-                  <tr class="${!fc.baselineWon ? "is-win-row" : ""}"><td>Expanding daily mean</td><td class="num">${fc.candidateWapePct == null ? "—" : fmt(fc.candidateWapePct, 1) + "%"}</td><td class="num">${fmt(fc.candidateMaeKwh, 0)} kWh</td></tr>
-                  <tr><td>Calendar-adjusted benchmark</td><td class="num">${fc.calendarWapePct == null ? "—" : fmt(fc.calendarWapePct, 1) + "%"}</td><td class="num">Benchmark</td></tr>
-                </tbody>
-              </table>
-            </div>`
-      }
-
-      ${typeof renderMvpBuildingScope === "function" ? renderMvpBuildingScope(d) : ""}
-      ${typeof isMissingFactor === "function" && isMissingFactor(s.ef) && typeof renderMissingEfPrompt === "function" ? renderMissingEfPrompt(d) : ""}
-
-      <a class="btn solid" href="#plan" style="width:100%;justify-content:center;margin-top:14px">Compare saving actions ${I("arrow-right")}</a>
-      <a class="btn" href="#audit?view=detail" style="width:100%;justify-content:center;margin-top:8px">Open advanced audit, EUI &amp; weather diagnostics</a>
-    </section>
+function auditUsage(d, s, r, fit, fc) {
+  const maxLoad = Math.max(...d.load);
+  return `${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+  <div class="controls">
+    <button type="button" onclick="exportAuditMonthlyCsv()">${I("download")} Export CSV</button>
+    <button type="button" onclick="billDialog()">${I("upload")} Import bills</button>
   </div>
-  ${typeof renderForecastHorizonBridge === "function" ? renderForecastHorizonBridge(d, fc) : ""}
+  <div class="dc-table-wrap">
+    <table class="dc-table tabular">
+      <thead>
+        <tr><th scope="col">Month</th><th scope="col" class="num">Electricity (kWh)</th><th scope="col" class="num">Per day (kWh)</th></tr>
+      </thead>
+      <tbody>
+        ${d.load
+          .map((amount, i) => {
+            const tier = i === fit.peak || amount >= maxLoad * 0.86 ? "high" : amount <= maxLoad * 0.7 ? "low" : "mid";
+            return `<tr data-nz-row="${tier}"><th scope="row">${months[i]} ${d.year}${i === fit.peak ? ' <span class="lc-pill lc-pill-nz-red">Peak</span>' : ""}</th><td class="num nz-cell-${tier}">${fmt(amount, 0)}</td><td class="num">${fmt(amount / d.days[i], 0)}</td></tr>`;
+          })
+          .join("")}
+        <tr data-nz-row="mid">
+          <th scope="row">${fc.nextMonthLabel} <span class="lc-pill lc-pill-light-warn">Forecast</span></th>
+          <td class="num nz-cell-mid">${fmt(fc.forecastKwh, 0)}</td>
+          <td class="num">${fmt(fc.forecastKwh / fc.nextMonthDays, 0)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function auditPeak(d, s, r, fit) {
+  const average = r.base / (_sum(d.days.slice(0, d.load.length)) || 1);
+  const highest = fit.daily[fit.peak];
+  const lowest = fit.daily.indexOf(Math.min(...fit.daily));
+  return `${topicStats([
+    [`Peak · ${months[fit.peak]}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
+    ["Average", `${fmt(average, 0)} kWh/day`],
+    [`Lowest · ${months[lowest]}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+  ])}
+  <figure class="tp-bars" aria-label="Electricity per day in each month">
+    ${fit.daily
+      .map((value, i) => `<div class="${i === fit.peak ? "is-peak" : ""}"><b class="tabular">${fmt(value, 0)}</b><i style="--share:${(value / highest).toFixed(3)}"></i><span>${months[i]}</span></div>`)
+      .join("")}
+  </figure>
+  <p class="tp-note">kWh per day, so long and short months compare fairly.</p>`;
+}
+
+function auditForecast(d, s, r, fit, fc) {
+  const percent = (value) => (value == null ? "—" : `${fmt(value, 1)}%`);
+  const row = (name, wape, mae, wins) =>
+    `<tr class="${wins ? "is-win-row" : ""}"><th scope="row">${name}${wins ? ' <span class="lc-pill lc-pill-light-reported">Used</span>' : ""}</th><td class="num">${percent(wape)}</td><td class="num">${mae == null ? "—" : `${fmt(mae, 0)} kWh`}</td></tr>`;
+  return `${topicStats([
+    [fc.nextMonthLabel, `${fmt(fc.forecastKwh, 0)} kWh`, `${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day`],
+    ["Typical error (WAPE)", percent(fc.selectedWapePct), fc.scoresSuppressed ? "Too few months to test" : `${fc.sampleCount} test months`]
+  ])}
+  ${
+    fc.scoresSuppressed
+      ? ""
+      : `<div class="dc-table-wrap"><table class="dc-table tabular">
+    <thead><tr><th scope="col">Method</th><th scope="col" class="num">WAPE</th><th scope="col" class="num">Mean error</th></tr></thead>
+    <tbody>
+      ${row("Repeat last month", fc.baselineWapePct, fc.baselineMaeKwh, fc.baselineWon)}
+      ${row("Average day so far", fc.candidateWapePct, fc.candidateMaeKwh, !fc.baselineWon)}
+      ${row("Calendar-adjusted (reference)", fc.calendarWapePct, null, false)}
+    </tbody>
+  </table></div>`
+  }
+  <p class="tp-note">${forecastEvidence(d, fc)}</p>
+  <p class="tp-note">24-hour forecasts need hourly meters, so they run on separate reference data.</p>
+  ${topicLinks([["#forecasts", "24-hour forecasts"], ["#import", "Test your own 24-hour CSV"]])}`;
+}
+
+function auditCarbon(d, s, r) {
+  const ef = activeEfMeta(d, s);
+  if (!ef.available) return renderMissingEfPrompt(d);
+  return `${topicStats([
+    ["Electricity", `${fmt(r.base, 0)} kWh`, period(d)],
+    ["Grid factor", escapeHtml(ef.short)],
+    ["Emissions", `${fmt((r.base * ef.value) / 1000, 1)} t ${ef.gas}`, "Scope 2, purchased electricity"]
+  ])}
+  <p class="tp-formula tabular">${fmt(r.base, 0)} kWh × ${ef.value} ÷ 1,000 = <strong>${fmt((r.base * ef.value) / 1000, 1)} t ${ef.gas}</strong></p>
+  <p class="tp-note">Source: ${ef.url ? `<a href="${escapeHtml(ef.url)}" target="_blank" rel="noopener">${escapeHtml(ef.source)}</a>` : escapeHtml(ef.source)}</p>
+  ${topicLinks([["#audit?view=detail", "Change the grid factor"]])}`;
+}
+
+function auditData(d) {
+  return `<p>${escapeHtml(d.scope)}</p>
+  <p class="tp-note">${escapeHtml(mvpBuildingScopeText(d))}</p>
+  <h2>All three campuses</h2>
   ${decisionCampusTable()}`;
+}
+
+function decisionAudit(d, s, r, fit, fc) {
+  const topics = auditTopics(d, s, r, fit, fc);
+  const details = { usage: auditUsage, peak: auditPeak, forecast: auditForecast, carbon: auditCarbon, data: auditData };
+  if (Object.hasOwn(details, openTopic)) {
+    return topicPage(d, "audit", "Energy audit", topics, openTopic, details[openTopic](d, s, r, fit, fc));
+  }
+  const [usage, ...others] = topics;
+  return `${pageHead(d, "audit", "Energy audit", topicHref("plan"), "Compare actions")}
+  <section class="tp-lead">
+    ${topicCard("audit", usage, "tp-card-plain")}
+    ${renderConsumptionForecastChart(d, s, fc, fit, { active: false })}
+  </section>
+  ${topicCards("audit", others)}
+  ${topicLinks([["#audit?view=detail", "Advanced audit"]])}`;
 }
 
 function decisionField(name, label, value, step = "any", max = "") {
   return `<label>${label}<input name="${name}" type="number" required min="0" ${max ? `max="${max}"` : ""} step="${step}" value="${Number.isFinite(value) ? value : ""}" class="tabular"></label>`;
 }
 
-function decisionPlan(d, s, r, fit, fc) {
-  const config = decisionData();
-  const activeChoice = config.selected;
-  const options = [
-    [
-      "lighting",
-      "Replace higher-wattage lamps with lower-wattage LEDs on a reported runtime schedule.",
-      decisionField("count", "Fixture count", config.lighting.count, 1) +
-        decisionField("before", "Existing watts / fixture (W)", config.lighting.before) +
-        decisionField("after", "Retrofit watts / fixture (W)", config.lighting.after) +
-        decisionField("hours", "Operating hours in period (h)", config.lighting.hours)
-    ],
-    [
-      "schedule",
-      "Curtail non-essential HVAC or equipment loads during reported unoccupied hours.",
-      decisionField("kw", "Avoided load (kW)", config.schedule.kw) +
-        decisionField("hours", "Hours avoided in period (h)", config.schedule.hours) +
-        `<label class="dc-check"><input type="checkbox" name="confirmed" ${config.schedule.confirmed ? "checked" : ""}> Confirm occupancy &amp; thermal comfort before applying schedule action.</label>`
-    ]
+function planTopics(d, s, r) {
+  const { selected, schedule, heat, reuse } = decisionData();
+  const action = (id, note) => {
+    const est = decisionEstimate(id, d, s, r, true);
+    return {
+      id,
+      label: decisionNames[id],
+      value: est.valid ? `−${fmt(est.savedKwh, 0)} <small>kWh</small>` : "Check inputs",
+      note: selected === id ? `<span class="lc-pill lc-pill-light-reported">In the report</span>` : note,
+      tone: "green"
+    };
+  };
+  const heatResult = decisionHeat(d, s);
+  const reuseResult = decisionReuse();
+  return [
+    action("lighting", "Swap lamps for LED"),
+    action("schedule", schedule.confirmed ? "Switch off unused loads" : "Needs a comfort check"),
+    {
+      id: "targets",
+      label: "5% and 10% targets",
+      value: `−${fmt(r.base * 0.05, 0)} <small>kWh</small>`,
+      note: "What a 5% cut would mean"
+    },
+    {
+      id: "heat",
+      label: "Hotter month",
+      value: !heat.enabled ? "Not included" : heatResult.valid ? `+${fmt(heatResult.addedKwh, 0)} <small>kWh</small>` : "Check inputs",
+      note: "Extra cooling if it gets warmer",
+      tone: heat.enabled ? "amber" : "plain"
+    },
+    {
+      id: "reuse",
+      label: "Old lamps",
+      value: !reuse.enabled ? "Not included" : reuseResult.valid ? `${reuseResult.accountedCount} <small>of ${reuseResult.originalCount} planned</small>` : "Check inputs",
+      note: "Keep, reuse or recycle"
+    }
   ];
+}
 
-  const syncNotice = syncedFromLabBanner
-    ? `<div class="callout campus-sync-callout" role="status" style="margin-bottom:14px">
-        <strong>Synced from The Living Campus Energy Shift:</strong> Your live lighting and scenario assumptions were carried directly into <code>#plan</code> for ${d.title}.
-      </div>`
-    : "";
+function planAction(kind) {
+  const { lighting, schedule } = decisionData();
+  const fields = {
+    lighting: () =>
+      decisionField("count", "Number of lamps", lighting.count, 1) +
+      decisionField("hours", "Hours used in the period", lighting.hours) +
+      decisionField("before", "Watts per lamp now", lighting.before) +
+      decisionField("after", "Watts per lamp after", lighting.after),
+    schedule: () =>
+      decisionField("kw", "Load switched off (kW)", schedule.kw) +
+      decisionField("hours", "Hours switched off", schedule.hours) +
+      `<label class="dc-check"><input type="checkbox" name="confirmed" ${schedule.confirmed ? "checked" : ""}> Building users agreed, and comfort is safe</label>`
+  }[kind]();
+  return `<form class="tp-action" data-decision="${kind}">
+    <div class="dc-fields">${fields}</div>
+    <output class="tp-result tabular" aria-live="polite"></output>
+    <button class="solid" type="submit">Use in the report ${I("arrow-right")}</button>
+  </form>
+  <p class="tp-note">Modeled estimate. Real savings need a meter check before and after.</p>`;
+}
 
-  const efMeta = activeEfMeta(d, s);
-  const whatIf5Kwh = r.base * 0.05;
-  const whatIf10Kwh = r.base * 0.1;
-  const whatIf5Co2 = efMeta.available ? `Est. −${fmt((whatIf5Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas}` : "Grid factor unset";
-  const whatIf10Co2 = efMeta.available ? `Est. −${fmt((whatIf10Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas}` : "Grid factor unset";
-
-  return `${decisionContext(
-    d,
-    fc,
-    "Compare Scenarios & What-If Reductions",
-    "Tune operational assumptions on the left and compare potential electricity and Scope-2 emission reductions against 5% and 10% what-if benchmarks.",
-    "plan",
-    "#report",
-    "Decision Report"
+function planTargets(d, s, r) {
+  const ef = activeEfMeta(d, s);
+  return `${topicStats(
+    [5, 10].map((percent) => {
+      const kwh = (r.base * percent) / 100;
+      return [`${percent}% less electricity`, `−${fmt(kwh, 0)} kWh`, ef.available ? `−${fmt((kwh * ef.value) / 1000, 2)} t ${ef.gas}` : "Grid factor needed"];
+    })
   )}
-  ${syncNotice}
+  <p class="tp-note">Shares of the ${fmt(r.base, 0)} kWh used in ${period(d)}. They show scale and are not a plan.</p>`;
+}
 
-  <!-- Mobile Sticky Live Result Bar -->
-  <div class="lc-mobile-sticky-result tabular no-print" id="plan-mobile-sticky" aria-live="polite">
-    <div>
-      <span id="mobile-live-name">${decisionNames[activeChoice]}</span>
-      <strong id="mobile-live-kwh">Est. — kWh (potential)</strong>
-    </div>
-    <a class="btn solid" href="#report">Open Report →</a>
-  </div>
-
-  <div class="lc-plan-split">
-    <div class="lc-plan-inputs">
-      <div class="dc-compare">
-        ${options
-          .map(
-            ([id, description, fields]) => `
-          <form class="ws-card dc-option ${activeChoice === id ? "is-selected-action" : ""}" data-decision="${id}">
-            <div class="line" style="margin-bottom:4px">
-              <h2 style="margin:0">${decisionNames[id]}</h2>
-              <span class="lc-pill ${activeChoice === id ? "lc-pill-light-reported" : "lc-pill-light-cyan"}" data-selected-pill="${id}">${activeChoice === id ? "Active scenario" : "Scenario option"}</span>
-            </div>
-            <p>${description}</p>
-            <div class="dc-fields">${fields}</div>
-            <output aria-live="polite" class="dc-result tabular"></output>
-            <button class="solid" type="submit">Select scenario &amp; build A4 report →</button>
-          </form>`
-          )
-          .join("")}
-      </div>
-      <div class="ws-card campus-tech-card tabular" style="margin-top:14px">
-        <div class="line" style="margin-bottom:6px">
-          <h3 style="margin:0">Campus What-If Benchmarks (5% &amp; 10% Potential Reduction)</h3>
-          <span class="lc-pill lc-pill-light-warn">Potential · Not verified</span>
-        </div>
-        <p style="margin:0 0 10px">Reference screening scenarios across ${d.title} baseline (${decisionEnergy(r.base)} · Scope-2 purchased electricity${efMeta.available ? ` · ${escapeHtml(efMeta.label)}` : ""}):</p>
-        <div class="grid-2">
-          <div class="callout campus-whatif-card campus-whatif-5" style="margin:0">
-            <span class="sp-label">5% What-If Scenario</span>
-            <strong class="whatif-big">Est. −${fmt(whatIf5Kwh, 0)} kWh</strong>
-            <small>${whatIf5Co2} · potential, requires M&amp;V</small>
-          </div>
-          <div class="callout campus-whatif-card campus-whatif-10" style="margin:0">
-            <span class="sp-label">10% What-If Scenario</span>
-            <strong class="whatif-big">Est. −${fmt(whatIf10Kwh, 0)} kWh</strong>
-            <small>${whatIf10Co2} · potential, requires M&amp;V</small>
-          </div>
-        </div>
-      </div>
-      ${decisionExtraForms(d)}
-    </div>
-
-    <aside class="ws-card lc-plan-live-aside campus-tech-aside tabular" aria-label="Live scenario estimate summary">
-      <div class="campus-report-ribbon" aria-hidden="true"></div>
-      <div class="aside-crest-head">
-        ${typeof campusBrands !== "undefined" && campusBrands[active] ? `<div class="formal-crest-medallion aside-medallion"><img src="${campusBrands[active].logo}" alt="${d.title} crest"></div>` : ""}
-        <p class="sp-label" style="margin:0">Live Impact · ${d.title}</p>
-        <h2 id="live-aside-title" style="margin:2px 0 4px">${decisionNames[activeChoice]}</h2>
-        <span class="lc-pill lc-pill-light-reported">Modeled · Potential</span>
-      </div>
-
-      <div class="aside-impact-hero">
-        <span class="aside-hero-kicker">Estimated Electricity Reduction</span>
-        <div class="lc-live-big" id="live-aside-kwh">Est. −3,200.0 kWh</div>
-        <div class="aside-impact-badges">
-          <span class="aside-chip aside-chip-carbon" id="live-aside-carbon">Est. −2.109 t CO₂</span>
-          <span class="aside-chip aside-chip-share" id="live-aside-pct">−0.23% of baseline</span>
-        </div>
-      </div>
-
-      <dl class="lc-live-dl aside-balanced-dl">
-        <div><dt>Baseline (${period(d)})</dt><dd>${decisionEnergy(r.base)}</dd></div>
-        <div><dt>Projected grid use</dt><dd id="live-aside-grid">—</dd></div>
-        <div><dt>Scope-2 grid factor</dt><dd>${efMeta.available ? escapeHtml(efMeta.short || `${efMeta.value} kg/${efMeta.gas}`) : "Unset"}</dd></div>
-      </dl>
-
-      <div class="aside-formula-box">
-        <span class="sp-label">Transparent Formula</span>
-        <code id="live-aside-formula">—</code>
-      </div>
-
-      ${typeof isMissingFactor === "function" && isMissingFactor(s.ef) && typeof renderMissingEfPrompt === "function" ? renderMissingEfPrompt(d) : ""}
-      <p class="aside-verify-note">Potential modeled savings (Scope-2 purchased electricity only) — actual savings require implementation and pre/post sub-metering.</p>
-      <div class="aside-cta-stack">
-        <a class="btn solid" href="#report">Open A4 Decision Report ${I("arrow-right")}</a>
-        <a class="btn" href="#solar">${I("sun")} Check 107 OSM roofs</a>
-      </div>
-    </aside>
-  </div>
-
-  <div class="ws-utility-bar no-print">
-    <a class="btn" href="#audit">← Back to Energy Audit</a>
-    <a class="btn" href="#plan?view=detail">Advanced planner · whole-module solar &amp; budget solver →</a>
-    <a class="btn" href="./index.html#lab">Back to 3D Energy Shift Lab</a>
-  </div>`;
+function decisionPlan(d, s, r) {
+  const topics = planTopics(d, s, r);
+  const details = {
+    lighting: () => planAction("lighting"),
+    schedule: () => planAction("schedule"),
+    targets: () => planTargets(d, s, r),
+    heat: () => decisionHeatForm(d),
+    reuse: () => decisionReuseForm()
+  };
+  if (Object.hasOwn(details, openTopic)) {
+    return topicPage(d, "plan", "Compare actions", topics, openTopic, details[openTopic]());
+  }
+  const { selected } = decisionData();
+  const est = decisionEstimate(selected, d, s, r);
+  const synced = syncedFromLabBanner ? `<p class="tp-note" role="status">The numbers you brought are filled in.</p>` : "";
+  // The advanced planner can choose an assumed percentage, which has no card here.
+  const assumed = selected === "percent" && est.valid
+    ? `<p class="tp-note">In the report now: ${decisionNames.percent}, −${decisionEnergy(est.savedKwh)}, set in the advanced planner.</p>`
+    : "";
+  return `${pageHead(d, "plan", "Compare actions", topicHref("report"), "Decision report")}
+  ${synced}${assumed}
+  ${topicCards("plan", topics.slice(0, 2))}
+  ${topicCards("plan", topics.slice(2))}
+  ${topicLinks([["#plan?view=detail", "Advanced planner"], [topicHref("solar"), "Solar roofs"]])}`;
 }
 
 function decisionExtraError(kind, d, s) {
@@ -457,32 +426,6 @@ function decisionExtraError(kind, d, s) {
 
 function bindDecisionPlan(d, s, r) {
   const updates = [];
-  let refreshExtras;
-
-  function updateStickyAside() {
-    const preferred = decisionData().selected;
-    const est = decisionEstimate(preferred, d, s, r, true);
-    if ($("#live-aside-title")) $("#live-aside-title").textContent = decisionNames[preferred];
-    if ($("#mobile-live-name")) $("#mobile-live-name").textContent = decisionNames[preferred];
-    if (est.valid) {
-      const kwhShort = `Est. −${decisionEnergy(est.savedKwh)}`;
-      const kwhTxt = `${kwhShort} (potential)`;
-      const carbonTxt = est.emissions.available
-        ? `Est. −${decisionCarbon(est)} (Scope 2)`
-        : "Grid factor required";
-      if ($("#live-aside-kwh")) $("#live-aside-kwh").textContent = kwhShort;
-      if ($("#mobile-live-kwh")) $("#mobile-live-kwh").textContent = `${kwhTxt} · ${est.emissions.available ? "−" + decisionCarbon(est) : "EF unset"}`;
-      if ($("#live-aside-carbon")) $("#live-aside-carbon").textContent = carbonTxt;
-      if ($("#live-aside-grid")) $("#live-aside-grid").textContent = decisionEnergy(est.grid);
-      if ($("#live-aside-pct")) $("#live-aside-pct").textContent = `−${fmt(est.savingsPct, 2)}% of baseline`;
-      if ($("#live-aside-formula")) $("#live-aside-formula").textContent = est.formula;
-    } else {
-      if ($("#live-aside-kwh")) $("#live-aside-kwh").textContent = "Check inputs";
-      if ($("#mobile-live-kwh")) $("#mobile-live-kwh").textContent = est.error || "Check inputs";
-      if ($("#live-aside-formula")) $("#live-aside-formula").textContent = est.error || "Invalid input";
-    }
-  }
-
   document.querySelectorAll("[data-decision]").forEach((form) => {
     const id = form.dataset.decision;
     const output = form.querySelector("output");
@@ -498,49 +441,25 @@ function bindDecisionPlan(d, s, r) {
       const est = form.checkValidity()
         ? decisionEstimate(id, d, s, r, true)
         : { valid: false, error: "Enter all inputs as valid, nonnegative numbers." };
-      output.innerHTML = est.valid
-        ? `<strong>Est. −${decisionEnergy(est.savedKwh)} (potential scenario)</strong><span>${est.emissions.available ? `Est. −${decisionCarbon(est)} (Scope 2 · not verified)` : "Grid factor required"} · ${fmt(est.savingsPct, 2)}% of baseline</span><small>${est.formula}</small>`
-        : `<span class="err-text">${est.error}</span>`;
       const extraError = decisionExtraError(id, d, s);
-      if (extraError) {
-        const warning = document.createElement("small");
-        warning.textContent = "Review included scenarios below before continuing.";
-        output.append(warning);
-      }
+      output.innerHTML = est.valid
+        ? `<span>Potential saving</span><strong>−${decisionEnergy(est.savedKwh)}</strong><span>${est.emissions.available ? `−${decisionCarbon(est)}` : "Grid factor needed for carbon"} · ${fmt(est.savingsPct, 2)}% of all electricity</span><code>${est.formula}</code>${extraError ? '<span class="err-text">Check the hotter month and old lamps pages first.</span>' : ""}`
+        : `<span class="err-text">${est.error}</span>`;
       const canApply = est.valid && !extraError && (id !== "schedule" || values.confirmed);
       form.querySelector('button[type="submit"]').disabled = !canApply;
-      updateStickyAside();
       return canApply;
     };
     updates.push(sync);
-    form.addEventListener("focusin", () => {
-      if (decisionData().selected !== id) {
-        decisionData().selected = id;
-        persist();
-        document.querySelectorAll("[data-decision]").forEach((f) => {
-          const match = f.dataset.decision === id;
-          f.classList.toggle("is-selected-action", match);
-          const pill = f.querySelector("[data-selected-pill]");
-          if (pill) {
-            pill.textContent = match ? "Active scenario" : "Scenario option";
-            pill.className = `lc-pill ${match ? "lc-pill-light-reported" : "lc-pill-light-cyan"}`;
-          }
-        });
-        updateStickyAside();
-      }
-    });
-    form.addEventListener("input", () => refreshExtras());
+    form.addEventListener("input", sync);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!sync()) return;
       decisionData().selected = id;
       persist();
-      location.hash = "report?campus=" + active;
+      location.hash = topicHref("report");
     });
   });
-
-  refreshExtras = bindDecisionExtras(d, s, () => updates.forEach((update) => update()));
-  updateStickyAside();
+  bindDecisionExtras(d, s, () => updates.forEach((update) => update()));
 }
 
 const decisionMvSteps = {
@@ -564,31 +483,119 @@ function decisionTariff(est, s) {
     : `${fmt(est.savedKwh * Number(s.rate), 0)} ${currency()} avoided at ${fmt(Number(s.rate), 2)} ${currency()}/kWh`;
 }
 
+function reportTopics(choice, est, d, s, r) {
+  const extras = decisionExtraSummary(choice, d, s);
+  return [
+    {
+      id: "saving",
+      label: "Potential saving",
+      value: `−${decisionEnergy(est.savedKwh)}`,
+      note: `${decisionNames[choice]} · ${fmt(est.savingsPct, 2)}% of all electricity`,
+      tone: "green"
+    },
+    {
+      id: "grid",
+      label: "Electricity after",
+      value: `${fmt(est.grid, 0)} <small>kWh</small>`,
+      note: `Now ${fmt(r.base, 0)} kWh`
+    },
+    {
+      id: "carbon",
+      label: "Carbon avoided",
+      value: est.emissions.available ? `−${decisionCarbon(est)}` : "Factor needed",
+      note: est.emissions.available ? "Scope 2, not verified" : "Choose a grid factor",
+      tone: est.emissions.available ? "green" : "plain"
+    },
+    {
+      id: "check",
+      label: "Check on site",
+      value: `${decisionMvSteps[choice].length} <small>steps</small>`,
+      note: "Before and after the change",
+      tone: "amber"
+    },
+    ...(extras.length ? [{ id: "extras", label: "Added scenarios", value: String(extras.length), note: "Heat, old lamps and solar" }] : [])
+  ];
+}
+
+function reportDetail(id, choice, est, d, s, r, fc) {
+  if (id === "saving") {
+    return `${topicStats([
+      ["Action", decisionNames[choice]],
+      ["Potential saving", `−${decisionEnergy(est.savedKwh)}`, `${fmt(est.savingsPct, 2)}% of all electricity`],
+      ["Money", s.rate === "" || s.rate == null ? "Price needed" : `${fmt(est.savedKwh * Number(s.rate), 0)} ${currency()}`]
+    ])}
+    <p class="tp-formula tabular">${est.formula}</p>
+    ${topicLinks([[topicHref("plan", Object.hasOwn({ lighting: 1, schedule: 1 }, choice) ? choice : ""), "Change the inputs"], ["#plan?view=detail", "Set the electricity price"]])}`;
+  }
+  if (id === "grid") {
+    return `${topicStats([
+      ["Now", `${decisionEnergy(r.base)}`, period(d)],
+      ["Saving", `−${decisionEnergy(est.savedKwh)}`],
+      ["After", `${decisionEnergy(est.grid)}`]
+    ])}
+    <div class="tp-share" role="img" aria-label="${fmt(est.savingsPct, 2)}% saved"><i style="width:${Math.min(100, Math.max(0.5, est.savingsPct)).toFixed(2)}%"></i></div>
+    <p class="tp-note">Next month without the change: ${fmt(fc.forecastKwh, 0)} kWh (${fc.nextMonthLabel}).</p>
+    ${topicLinks([[topicHref("audit", "usage"), "Monthly electricity"], [topicHref("audit", "data"), "Data source"]])}`;
+  }
+  if (id === "carbon") {
+    if (!est.emissions.available) return renderMissingEfPrompt(d);
+    return `${topicStats([
+      ["Saving", decisionEnergy(est.savedKwh)],
+      ["Grid factor", escapeHtml(est.ef.short)],
+      ["Carbon avoided", `−${decisionCarbon(est)}`, "Potential, not verified"]
+    ])}
+    <p class="tp-formula tabular">${decisionEnergy(est.savedKwh)} × ${est.ef.value} ÷ 1,000 = <strong>${decisionCarbon(est)}</strong></p>
+    ${topicLinks([[topicHref("audit", "carbon"), "Where the factor comes from"]])}`;
+  }
+  if (id === "check") {
+    return `<ol class="tp-list">${decisionMvSteps[choice].map((step) => `<li>${step}</li>`).join("")}</ol>`;
+  }
+  return topicStats(decisionExtraSummary(choice, d, s).map(([label, value]) => [escapeHtml(label), escapeHtml(value)]));
+}
+
 function decisionReport(d, s, r, fit, fc) {
   const choice = decisionData().selected;
   const est = decisionEstimate(choice, d, s, r);
-  const intro = decisionContext(
-    d,
-    fc,
-    "Executive Decision Report (A4 Ready)",
-    "Verify the selected operational action, reproducible calculation, dataset boundary, and field M&V plan before printing or exporting.",
-    "report"
-  );
   if (!est.valid || decisionExtraError(choice, d, s)) {
-    return (
-      intro +
-      '<section class="ws-card"><h2>Confirm action inputs to generate the report</h2><p>One or more inputs need review before printing.</p><a class="btn solid" href="#plan">Return to Compare Actions</a></section><p class="dc-secondary"><a href="#report?view=detail">Advanced scenario report</a></p>'
-    );
+    return `${pageHead(d, "report", "Decision report")}
+    <section class="tp-detail"><h2>Confirm action inputs first</h2><p>One or more inputs need a check before the report is ready.</p><a class="btn solid" href="${topicHref("plan")}">Compare actions</a></section>`;
   }
+  const topics = reportTopics(choice, est, d, s, r);
+  const sheet = reportSheet(choice, est, d, s, r, fit, fc);
+  if (openTopic === "a4") {
+    return `${renderUnifiedShellHeader(d, "report")}
+    <nav class="tp-nav no-print" aria-label="A4 report"><a class="tp-back" href="${topicHref("report")}">${I("chevron-left")} Decision report</a></nav>
+    ${sheet}`;
+  }
+  // Printing any report page gives the full A4 sheet, which stays hidden on screen.
+  const printed = `<div class="tp-print-only">${sheet}</div>`;
+  if (topics.some((topic) => topic.id === openTopic)) {
+    return topicPage(d, "report", "Decision report", topics, openTopic, reportDetail(openTopic, choice, est, d, s, r, fc)) + printed;
+  }
+  const [saving, ...others] = topics;
+  return `${pageHead(d, "report", "Decision report")}
+  <section class="tp-lead no-print">
+    ${topicCard("report", saving, "tp-card-plain tp-card-hero")}
+  </section>
+  ${topicCards("report", others)}
+  <div class="controls dc-export no-print">
+    <a class="btn" href="${topicHref("report", "a4")}">${I("file-chart-column")} View full A4 report</a>
+    <a class="btn" href="#report?view=compile">${I("clipboard-check")} Compile 1–3 campuses</a>
+    <button type="button" onclick="exportDecision()">${I("download")} Export CSV</button>
+  </div>
+  ${topicLinks([["#report?view=detail", "Technical report"]])}
+  ${printed}`;
+}
+
+/** The full report on one A4 page, for printing or saving as PDF. */
+function reportSheet(choice, est, d, s, r, fit, fc) {
   const mvSteps = decisionMvSteps[choice];
   const factor = est.emissions.available ? est.ef.label : "No national grid factor configured (emissions omitted rather than guessed).";
   const tariffSummary = decisionTariff(est, s);
-
-  const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
+  const brand = campusBrands[active];
   const savedShare = Math.min(100, Math.max(1.5, est.savingsPct));
   const extraRows = decisionExtraSummary(choice, d, s);
-
-  return `${intro}
+  return `
   <article class="ws-card dc-report lc-a4-sheet campus-personalized-report" data-report-campus="${active}">
     <div class="campus-report-ribbon" aria-hidden="true"></div>
     <div class="lc-print-letterhead">
@@ -678,19 +685,7 @@ function decisionReport(d, s, r, fit, fc) {
       <span>Prepared via Synergy Living Campus (client-side deterministic engine · source records immutable).</span>
       <span> Potential Scope-2 planning estimate — not verified actual savings or whole-building carbon footprint.</span>
     </div>
-
-    <div class="controls dc-export no-print" style="margin-top:14px">
-      <button class="solid" type="button" onclick="window.print()">Print / Save A4 PDF</button>
-      <a class="btn" href="#report?view=compile">${I("clipboard-check")} Compile 1–3 campuses</a>
-      <button type="button" onclick="exportDecision()">${I("download")} Export Decision CSV</button>
-      <a class="btn" href="#solar">${I("sun")} Validate 107 Roofs</a>
-      <a class="btn" href="#agent">${I("zap")} Ask AI Advisor</a>
-    </div>
-  </article>
-  <div class="ws-utility-bar no-print">
-    <a class="btn" href="#plan">← Edit action assumptions</a>
-    <a class="btn" href="#report?view=detail">Open full 4-pathway &amp; circularity technical report →</a>
-  </div>`;
+  </article>`;
 }
 
 function exportDecision() {

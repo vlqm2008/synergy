@@ -94,6 +94,13 @@ function switchCampus(k) {
   active = k;
   document.body.dataset.campus = k;
   persist();
+  // Keep the address on the campus being shown, so a reload does not go back to the old one.
+  const [route, query] = location.hash.slice(1).split("?");
+  const options = new URLSearchParams(query);
+  if (options.has("campus")) {
+    options.set("campus", k);
+    history.replaceState(null, "", `#${route}?${options}`);
+  }
   render();
 }
 
@@ -256,16 +263,16 @@ function showPlanner() {
 
   $("#page").classList.add("v2");
   const actionSlot = $("#bar .bar-actions-slot") || $("#bar .right");
-  if (page === "home" && !workspaceDetail) {
+  if (page === "home" && openTopic !== "detail") {
     actionSlot.innerHTML = `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = renderWorkspaceStart(d, s, r, fit, fc);
     return;
   }
-  const guidedView = { audit: decisionAudit, plan: decisionPlan, report: reportCompile ? compileReport : decisionReport }[page];
-  if (guidedView && !decisionDetail) {
+  const guidedView = { audit: decisionAudit, plan: decisionPlan, report: openTopic === "compile" ? compileReport : decisionReport }[page];
+  if (guidedView && openTopic !== "detail") {
     actionSlot.innerHTML =
       page === "report"
-        ? `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>${reportCompile ? "" : '<a class="btn" href="#report?view=compile">Compile report</a><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>'}`
+        ? `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>${openTopic === "compile" ? "" : '<a class="btn" href="#report?view=compile">Compile report</a><button type="button" class="solid" onclick="window.print()">Print / Save A4 PDF</button>'}`
         : `<button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button><button type="button" onclick="billDialog()">${I("upload")} Session CSV</button>`;
     $("#page").innerHTML = guidedView(d, s, r, fit, fc);
     if (page === "plan") bindDecisionPlan(d, s, r);
@@ -301,7 +308,7 @@ function showPlanner() {
   }[page](d, s, r, fit, fc);
 
   const unifiedTop = typeof renderUnifiedShellHeader === "function"
-    ? renderUnifiedShellHeader(d, fc, page, nextByPage[0], nextByPage[1])
+    ? renderUnifiedShellHeader(d, page, nextByPage[0], nextByPage[1])
     : "";
 
   $("#page").innerHTML = `
@@ -392,115 +399,45 @@ function renderForecastHorizonBridge(d, fc) {
 }
 
 function renderWorkspaceStart(d, s, r, fit, fc) {
-  const totalDays = _sum(d.days.slice(0, d.load.length)) || 1;
-  const dailyAvg = r.base / totalDays;
-  const efMeta = activeEfMeta(d, s);
-  const emBase = computeEmissions({ baselineKwh: r.base, gridKwh: r.base, ef: s.ef, gasBasis: efMeta.gas });
-  const pot5Kwh = r.base * 0.05;
-  const pot10Kwh = r.base * 0.1;
-  const shellBar = typeof renderUnifiedShellHeader === "function"
-    ? renderUnifiedShellHeader(d, fc, "home", "#audit", "Energy Audit")
-    : "";
-  const brand = typeof campusBrands !== "undefined" ? campusBrands[active] : null;
-  const wapeShort = fc.scoresSuppressed || fc.selectedWapePct == null
-    ? "Naive baseline"
-    : `~${fmt(fc.selectedWapePct, 1)}% WAPE · ${escapeHtml(fc.winnerLabel)}`;
+  const audit = auditTopics(d, s, r, fit, fc);
+  const usage = audit.find((topic) => topic.id === "usage");
+  const peak = audit.find((topic) => topic.id === "peak");
+  const { selected } = decisionData();
+  const est = decisionEstimate(selected, d, s, r);
+  const ready = est.valid && !decisionExtraError(selected, d, s);
+  const steps = [
+    { id: "audit", label: "1 · Energy audit", value: peak.value, note: `Peak month · ${peak.note}`, tone: "red", href: topicHref("audit") },
+    {
+      id: "plan",
+      label: "2 · Compare actions",
+      value: est.valid ? `−${fmt(est.savedKwh, 0)} <small>kWh</small>` : "Check inputs",
+      note: `${decisionNames[selected] ?? "No action"} · potential`,
+      tone: "green",
+      href: topicHref("plan")
+    },
+    {
+      id: "report",
+      label: "3 · Decision report",
+      value: ready ? "Ready" : "Not ready",
+      note: ready ? "One A4 page to print" : "Confirm the action first",
+      tone: "amber",
+      href: topicHref("report")
+    }
+  ];
   return `
-    ${shellBar}
-    <header class="ws-heading suite-ws-head campus-personalized-hero" data-campus-hero="${active}">
+    ${renderUnifiedShellHeader(d, "home", topicHref("audit"), "Energy audit")}
+    <section class="tp-hero" data-campus-hero="${active}">
       <div>
-        <div class="ws-context">
-          ${brand ? `<img src="${brand.logo}" alt="${d.title} logo" class="ws-hero-crest">` : ""}
-          ${typeof renderCampusSwatches === "function" ? renderCampusSwatches(active) : ""}
-          ${statusBadgeHtml(d)}
-          <span class="tabular ws-period-label">${period(d)}</span>
+        <div class="tp-head">
+          <img src="${campusBrands[active].logo}" alt="${d.title} logo" width="52" height="52">
+          <div><h1>${d.title} energy overview</h1><p>${escapeHtml(d.name)}</p></div>
         </div>
-        <h1>${d.title} · Campus Energy &amp; Scope-2 Overview</h1>
-        <p>${escapeHtml(d.name)} · ${escapeHtml(d.scope)}</p>
+        ${topicCard("audit", { ...usage, label: d.isSynthetic ? "Simulated electricity" : "Reported electricity" }, "tp-card-plain tp-card-hero")}
       </div>
       ${campusMedia(active)}
-    </header>
-
-    <div class="ws-exec-kpis tabular" aria-label="Key campus energy indicators">
-      <article class="ws-kpi-tile tile-campus">
-        <span class="sp-label">${d.isSynthetic ? "Simulated Electricity Load" : "Reported Electricity"}</span>
-        <strong>${fmt(r.base, 0)} <small>kWh</small></strong>
-        <span class="tile-sub">${d.load.length} ${d.load.length === 1 ? "month" : "months"} · ${fmt(dailyAvg, 0)} kWh/day avg</span>
-      </article>
-      <article class="ws-kpi-tile tile-red">
-        <span class="sp-label">Peak Demand Month</span>
-        <strong>${months[fit.peak]} ${d.year}</strong>
-        <span class="tile-sub">${fmt(d.load[fit.peak], 0)} kWh · ${fmt(fit.daily[fit.peak], 0)} kWh/day</span>
-      </article>
-      <article class="ws-kpi-tile tile-amber">
-        <span class="sp-label">Next-Month Forecast (${fc.nextMonthLabel})</span>
-        <strong>${fmt(fc.forecastKwh, 0)} <small>kWh</small></strong>
-        <span class="tile-sub">${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day · ${wapeShort}</span>
-      </article>
-      <article class="ws-kpi-tile tile-green">
-        <span class="sp-label">Scope-2 Carbon Baseline</span>
-        <strong>${emBase.available ? `${fmt(emBase.baselineTonnes, 1)} <small>t ${efMeta.gas}</small>` : "Factor Unset"}</strong>
-        <span class="tile-sub">${emBase.available ? escapeHtml(efMeta.label) : `Select ${d.country} preset in Audit`}</span>
-      </article>
-    </div>
-
-    <div class="ws-grid">
-      <section class="ws-card tabular" aria-labelledby="ws-targets-title">
-        <div class="line" style="margin-bottom:8px">
-          <h2 id="ws-targets-title" style="margin:0">What-If Screening Targets (Potential, Not Verified)</h2>
-          <span class="lc-pill lc-pill-light-reported">Scope-2 Purchased Electricity</span>
-        </div>
-        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--muted)">Reference 5% and 10% reduction benchmarks across ${d.title}’s ${period(d)} baseline (${fmt(r.base, 0)} kWh) before on-site Measurement &amp; Verification (M&amp;V):</p>
-        <div class="ws-target-pair">
-          <div class="ws-target-box">
-            <span class="sp-label">5% What-If Scenario</span>
-            <strong class="nz-inline-green">Est. −${fmt(pot5Kwh, 0)} kWh</strong>
-            <span>${emBase.available ? `Est. −${fmt((pot5Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas} (potential)` : "Configure grid EF in Audit"}</span>
-          </div>
-          <div class="ws-target-box">
-            <span class="sp-label">10% What-If Scenario</span>
-            <strong class="nz-inline-green">Est. −${fmt(pot10Kwh, 0)} kWh</strong>
-            <span>${emBase.available ? `Est. −${fmt((pot10Kwh * efMeta.value) / 1000, 2)} t ${efMeta.gas} (potential)` : "Configure grid EF in Audit"}</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="ws-card ws-next" aria-labelledby="ws-next">
-        <p class="sp-label" style="margin-bottom:4px">Step 2 of 4 · Recommended Next Action</p>
-        <h2 id="ws-next">Inspect trend, peak &amp; forecast error</h2>
-        <p>Review monthly consumption shifts, peak demand periods, Scope-2 factor sources, and WAPE/MAE backtest scores before selecting interventions.</p>
-        <a class="btn solid" href="#audit?campus=${active}">Open Energy Audit ${I("arrow-right")}</a>
-      </section>
-    </div>
-
-    ${renderForecastHorizonBridge(d, fc)}
-
-    <div class="lc-home-shortcuts">
-      <a class="ws-card lc-shortcut-card" href="#plan?campus=${active}">
-        <span class="sp-label">Step 3 · Interventions</span>
-        <strong>Compare Lighting &amp; Schedule Actions →</strong>
-        <span>Test 100 × (40 − 24) W × 2,000 h = 3,200 kWh or custom facility schedules.</span>
-      </a>
-      <a class="ws-card lc-shortcut-card" href="#solar?campus=${active}">
-        <span class="sp-label">Spatial Lab · 107 OSM Roofs</span>
-        <strong>Solar Map &amp; Roof Validation →</strong>
-        <span>Inspect 107 building outlines, edit roof corners, and estimate usable PV area.</span>
-      </a>
-      <a class="ws-card lc-shortcut-card" href="#agent?campus=${active}">
-        <span class="sp-label">Offline-First · Payload Disclosure</span>
-        <strong>Deterministic &amp; Gemini Advisor →</strong>
-        <span>Run allowlisted calculations locally or opt in with full outbound JSON preview.</span>
-      </a>
-    </div>
-
-    <details class="ws-more" style="margin-top:16px">
-      <summary>Session data, CSV import &amp; advanced dashboard</summary>
-      <div class="controls" style="margin-top:8px">
-        <button type="button" onclick="billDialog()">${I("upload")} Import / edit session bills</button>
-        <button type="button" onclick="openEvidenceDrawer()">${I("circle-help")} Evidence &amp; formulas</button>
-        <a class="btn" href="#home?view=detail">Open full KPI &amp; climate stress view</a>
-      </div>
-    </details>
+    </section>
+    ${topicCards("home", steps)}
+    ${topicLinks([[topicHref("solar"), "Solar roof map"], [topicHref("agent"), "AI advisor"], ["#home?view=detail", "Advanced dashboard"]])}
   `;
 }
 

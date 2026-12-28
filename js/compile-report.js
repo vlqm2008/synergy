@@ -107,7 +107,7 @@ function compileReport(d, s, r, fit, fc) {
   document.title = picked.length
     ? `Synergy-Decision-Report-${picked.map((report) => report.d.title).join("-")}`
     : "Compile Report · Synergy";
-  return `${renderUnifiedShellHeader(d, fc, "report", "", "")}
+  return `${renderUnifiedShellHeader(d, "report")}
   <section class="ws-card cr-picker no-print">
     <h1>Compile Decision Report</h1>
     <p>Choose one to three campuses. They share one A4 page that you can save as PDF.</p>

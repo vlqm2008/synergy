@@ -138,3 +138,70 @@ test("the compiled report fits a phone screen", () => onWorkspace("report?view=c
   await page.until(() => document.querySelector(".cr-sheet"));
   assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth));
 }));
+
+const TOPICS = {
+  audit: ["usage", "peak", "forecast", "carbon", "data"],
+  plan: ["lighting", "schedule", "targets", "heat", "reuse"],
+  report: ["saving", "grid", "carbon", "check"]
+};
+for (const campus of ["vku", "jnu", "kmutnb"]) {
+  test(`every figure for ${campus} opens its own page, and the arrows walk through them`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
+    const click = (selector) => page.run((target) => document.querySelector(target).click(), selector);
+    for (const [route, topics] of Object.entries(TOPICS)) {
+      await page.run((next) => { location.hash = next; }, `${route}?campus=${campus}`);
+      await page.until((next) => location.hash.startsWith(`#${next}`) && document.querySelector(".tp-cards") && !document.querySelector(".tp-detail"), route);
+      assert.deepEqual(await page.run(() => [...document.querySelectorAll("[data-topic-card]")].map((el) => el.dataset.topicCard)), topics);
+
+      await click(`[data-topic-card="${topics[0]}"]`);
+      for (const topic of [...topics, topics[0]]) {
+        await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topic);
+        assert.equal(await page.run(() => document.querySelectorAll(".tp-detail").length), 1);
+        assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth), `${route} ${topic} scrolls sideways`);
+        await click('[data-step="next"]');
+      }
+      await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topics[1]);
+      await click('[data-step="previous"]');
+      await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topics[0]);
+      await click(".tp-back");
+      await page.until(() => document.querySelector(".tp-cards") && !document.querySelector(".tp-detail"));
+    }
+  }));
+}
+
+test("the figure on a card is the figure on its page", () => onWorkspace("report?campus=vku", {}, async (page) => {
+  const card = await page.until(() => document.querySelector('[data-topic-card="saving"] strong')?.innerText);
+  assert.match(card, /−3,200\.0 kWh/);
+  await page.run(() => document.querySelector('[data-topic-card="saving"]').click());
+  assert.ok((await page.until(() => document.querySelector(".tp-stats")?.innerText)).includes(card));
+}));
+
+test("peak bars are drawn to scale", () => onWorkspace("audit?campus=vku&view=peak", {}, async (page) => {
+  await page.until(() => document.querySelector(".tp-bars"));
+  const bars = await page.run(() => [...document.querySelectorAll(".tp-bars div")].map((el) => ({
+    value: Number(el.querySelector("b").innerText.replace(/,/g, "")), height: el.querySelector("i").getBoundingClientRect().height
+  })));
+  const peak = bars.reduce((a, b) => (b.value > a.value ? b : a));
+  bars.forEach((bar) => assert.ok(Math.abs(bar.height / peak.height - bar.value / peak.value) < 0.01, `${bar.value} is out of scale`));
+}));
+
+test("the report summary still prints as one full A4 page", () => onWorkspace("report?campus=vku", {}, async (page) => {
+  await page.until(() => document.querySelector(".tp-print-only"));
+  assert.equal(await page.run(() => document.querySelector(".dc-report").offsetParent), null, "the full sheet stays off the summary");
+  const pdf = (await page.pdf()).toString("latin1");
+  assert.equal(pdf.match(/\/Type\s*\/Page\b/g).length, 1);
+}));
+
+test("switching campus on a topic page keeps the topic after a reload", () => onWorkspace("audit?campus=vku&view=peak", {}, async (page) => {
+  await page.until(() => document.querySelector(".tp-detail"));
+  await page.run(() => { switchCampus("jnu"); window.oldPage = true; location.reload(); });
+  await page.until(() => !window.oldPage && document.readyState === "complete" && document.querySelector('.tp-detail[data-topic="peak"]'));
+  assert.equal(await page.run(() => active), "jnu");
+}));
+
+test("tables on topic pages fit a phone without cut columns", () => onWorkspace("audit?campus=vku&view=usage", { width: 375, height: 812 }, async (page) => {
+  for (const topic of ["usage", "forecast", "data"]) {
+    await page.run((id) => { location.hash = `audit?campus=vku&view=${id}`; }, topic);
+    await page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topic);
+    assert.ok(await page.run(() => { const wrap = document.querySelector(".dc-table-wrap"); return wrap.scrollWidth <= wrap.clientWidth + 1; }), `${topic} table is cut off`);
+  }
+}));

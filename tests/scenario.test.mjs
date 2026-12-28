@@ -43,7 +43,7 @@ test("every page starts from the same saving", () => onWorkspace("home?campus=vk
   }
 }));
 
-test("an edit on one planning page reaches the others", () => onWorkspace("plan?campus=vku", async (page) => {
+test("an edit on one planning page reaches the others", () => onWorkspace("plan?campus=vku&view=lighting", async (page) => {
   await page.until(() => document.querySelector('[data-decision="lighting"]'));
   await page.run(type, '[data-decision="lighting"] [name="count"]', "250");
   assert.match(await textAt(page, "plan?view=detail", KPI), /−8,000 kWh/);

@@ -83,10 +83,6 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && document.body.classList.contains("open")) toggleMenu(false);
 });
 
-let workspaceDetail = false;
-let decisionDetail = false;
-let reportCompile = false;
-
 function navigate() {
   const [rawHash, query] = location.hash.slice(1).split("?");
   if (rawHash === "landing") {
@@ -128,9 +124,7 @@ function navigate() {
     return;
   }
   shell.replaceChildren();
-  workspaceDetail = rawHash === "home" && options.get("view") === "detail";
-  decisionDetail = options.get("view") === "detail";
-  reportCompile = options.get("view") === "compile";
+  openTopic = options.get("view") ?? "";
   page = nav.find((r) => r[0] === rawHash)?.[0] || "home";
   document.body.classList.remove("open");
   render();
@@ -244,7 +238,14 @@ function render() {
     </div>
   `;
 
-  if (isPlanner()) return showPlanner();
+  if (isPlanner()) {
+    showPlanner();
+    // On phones the steps are one swipeable row: start it at the current step.
+    const rail = $(".lc-step-rail");
+    const step = rail?.querySelector("[aria-current]");
+    if (step) rail.scrollLeft = step.offsetLeft - rail.offsetLeft;
+    return;
+  }
 
   $("#page").innerHTML = {
     overview,

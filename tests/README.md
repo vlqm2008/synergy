@@ -8,8 +8,8 @@ node --test "tests/*.test.mjs"
 
 | File | Checks |
 |---|---|
-| `landing.test.mjs` | Header alignment, screen sizes in both languages, hero videos and campus cards, mouse wheel on the 3D building, logos |
-| `workspace.test.mjs` | Sidebar buttons, top bar alignment, every page, the home page button, the compiled A4 report |
+| `landing.test.mjs` | Header alignment, screen sizes in both languages, hero videos and campus cards, mouse wheel, dragging and starting angle of the 3D buildings, logos |
+| `workspace.test.mjs` | Sidebar buttons, top bar alignment, every page, the home page button, summary cards and their detail pages, the printed and compiled A4 reports |
 | `scenario.test.mjs` | The same scenario on every page, edits that reach the other pages, data saved by earlier versions |
 | `energy.test.mjs` | Savings, emissions, solar, budget solver, forecast, published campus totals |
 | `files.test.mjs` | Links to missing files, texts missing in one language |
