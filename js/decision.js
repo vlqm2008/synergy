@@ -142,10 +142,9 @@ function renderUnifiedShellHeader(d, step, nextHref = "", nextLabel = "") {
 }
 
 function forecastEvidence(d, fc) {
-  const pct = (value) => (value == null ? "unavailable" : fmt(value, 1) + "%");
   const source = d.isSynthetic ? " Simulated readings only." : "";
   if (fc.scoresSuppressed) return `${escapeHtml(fc.limitedReason)}${source}`;
-  return `<strong class="tabular">${pct(fc.selectedWapePct)} WAPE</strong> across <strong class="tabular">${fc.sampleCount}</strong> chronological test months.${source} ${escapeHtml(fc.limitedReason)}`;
+  return `Usually off by <strong class="tabular">${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh</strong> across <strong class="tabular">${fc.sampleCount}</strong> chronological test months.${source} ${escapeHtml(fc.limitedReason)}`;
 }
 
 function exportAuditMonthlyCsv() {
@@ -154,7 +153,7 @@ function exportAuditMonthlyCsv() {
   const rows = [
     ["Month", "Status", "Days", "Electricity_kWh", "Daily_Avg_kWh"],
     ...d.load.map((v, i) => [
-      `${months[i]} ${d.year}`,
+      monthLabel(d, i),
       d.isSynthetic ? "Simulated" : "Reported",
       d.days[i],
       v,
@@ -162,7 +161,7 @@ function exportAuditMonthlyCsv() {
     ]),
     [
       fc.nextMonthLabel,
-      `Forecast (${fc.selectedWapePct == null ? "naive" : fmt(fc.selectedWapePct, 2) + "% WAPE / " + fc.sampleCount + " test mo"})`,
+      `Forecast (${fc.scoresSuppressed ? "naive" : fc.sampleCount + " test mo"})`,
       fc.nextMonthDays,
       Number(fc.forecastKwh.toFixed(1)),
       Number((fc.forecastKwh / fc.nextMonthDays).toFixed(2))
@@ -193,12 +192,12 @@ function auditTopics(d, s, r, fit, fc) {
     {
       id: "peak",
       label: "Peak month",
-      value: `${months[fit.peak]} ${d.year}`,
+      value: `${monthLabel(d, fit.peak)}`,
       note: `${fmt(fit.daily[fit.peak], 0)} kWh/day`,
       tone: "red",
       facts: [
         ["Above average", `${fmt((fit.daily[fit.peak] / average - 1) * 100, 0)}%`],
-        [`Lowest · ${months[lowest]}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+        [`Lowest · ${monthName(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
       ]
     },
     {
@@ -209,7 +208,7 @@ function auditTopics(d, s, r, fit, fc) {
       tone: "amber",
       facts: [
         ["Typical error", fc.selectedWapePct == null ? "Not tested" : `${fmt(fc.selectedWapePct, 1)}%`],
-        [`Against ${months[d.load.length - 1]}`, Math.abs(change) < 0.0005 ? "Same" : `${change > 0 ? "+" : "−"}${fmt(Math.abs(change) * 100, 1)}%`]
+        [`Against ${monthName(d, d.load.length - 1)}`, Math.abs(change) < 0.0005 ? "Same" : `${change > 0 ? "+" : "−"}${fmt(Math.abs(change) * 100, 1)}%`]
       ]
     },
     {
@@ -246,7 +245,7 @@ function auditUsage(d, s, r, fit, fc) {
         ${d.load
           .map((amount, i) => {
             const tier = i === fit.peak || amount >= maxLoad * 0.86 ? "high" : amount <= maxLoad * 0.7 ? "low" : "mid";
-            return `<tr data-nz-row="${tier}"><th scope="row">${months[i]} ${d.year}${i === fit.peak ? ' <span class="lc-pill lc-pill-nz-red">Peak</span>' : ""}</th><td class="num nz-cell-${tier}">${fmt(amount, 0)}</td><td class="num">${fmt(amount / d.days[i], 0)}</td></tr>`;
+            return `<tr data-nz-row="${tier}"><th scope="row">${monthLabel(d, i)}${i === fit.peak ? ' <span class="lc-pill lc-pill-nz-red">Peak</span>' : ""}</th><td class="num nz-cell-${tier}">${fmt(amount, 0)}</td><td class="num">${fmt(amount / d.days[i], 0)}</td></tr>`;
           })
           .join("")}
         <tr data-nz-row="mid">
@@ -265,7 +264,7 @@ function auditUsage(d, s, r, fit, fc) {
   ${topicFolds([
     ["Every month", table],
     ...(jump
-      ? [["Biggest change", `<p>Use per day ${fit.biggestJumpDelta >= 0 ? "rose" : "fell"} by <strong>${fmt(Math.abs(fit.biggestJumpDelta), 0)} kWh</strong> from ${months[jump - 1]} to ${months[jump]} ${d.year}.</p>`]]
+      ? [["Biggest change", `<p>Use per day ${fit.biggestJumpDelta >= 0 ? "rose" : "fell"} by <strong>${fmt(Math.abs(fit.biggestJumpDelta), 0)} kWh</strong> from ${monthName(d, jump - 1)} to ${monthLabel(d, jump)}.</p>`]]
       : []),
     [
       "Export or import",
@@ -283,16 +282,16 @@ function auditPeak(d, s, r, fit) {
   const lowest = fit.daily.indexOf(Math.min(...fit.daily));
   const above = fit.daily.flatMap((value, i) => (value > average ? [[value, i]] : [])).sort((a, b) => b[0] - a[0]);
   return `${topicStats([
-    [`Peak · ${months[fit.peak]}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
+    [`Peak · ${monthName(d, fit.peak)}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
     ["Average", `${fmt(average, 0)} kWh/day`],
-    [`Lowest · ${months[lowest]}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+    [`Lowest · ${monthName(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
   ])}
   ${topicFolds([
     [
       "Use per day in each month",
       `<figure class="tp-bars" aria-label="Electricity per day in each month">
         ${fit.daily
-          .map((value, i) => `<div class="${i === fit.peak ? "is-peak" : ""}"><b class="tabular">${fmt(value, 0)}</b><i style="--share:${(value / highest).toFixed(3)}"></i><span>${months[i]}</span></div>`)
+          .map((value, i) => `<div class="${i === fit.peak ? "is-peak" : ""}"><b class="tabular">${fmt(value, 0)}</b><i style="--share:${(value / highest).toFixed(3)}"></i><span>${monthName(d, i)}</span></div>`)
           .join("")}
       </figure>
       <p class="tp-note">kWh per day, so long and short months compare fairly.</p>`
@@ -300,27 +299,26 @@ function auditPeak(d, s, r, fit) {
     [
       "Months above average",
       above.length
-        ? `<ul class="tp-rows tabular">${above.map(([value, i]) => `<li><span>${months[i]} ${d.year}</span><strong>+${fmt((value / average - 1) * 100, 0)}%</strong></li>`).join("")}</ul>`
+        ? `<ul class="tp-rows tabular">${above.map(([value, i]) => `<li><span>${monthLabel(d, i)}</span><strong>+${fmt((value / average - 1) * 100, 0)}%</strong></li>`).join("")}</ul>`
         : "<p>Every month used the same amount per day.</p>"
     ]
   ])}`;
 }
 
 function auditForecast(d, s, r, fit, fc) {
-  const percent = (value) => (value == null ? "—" : `${fmt(value, 1)}%`);
-  const row = (name, wape, mae, wins) =>
-    `<tr class="${wins ? "is-win-row" : ""}"><th scope="row">${name}${wins ? ' <span class="lc-pill lc-pill-light-reported">Used</span>' : ""}</th><td class="num">${percent(wape)}</td><td class="num">${mae == null ? "—" : `${fmt(mae, 0)} kWh`}</td></tr>`;
+  const row = (name, mae, wins) =>
+    `<tr class="${wins ? "is-win-row" : ""}"><th scope="row">${name}${wins ? ' <span class="lc-pill lc-pill-light-reported">Used</span>' : ""}</th><td class="num">${mae == null ? "—" : `${fmt(mae, 0)} kWh`}</td></tr>`;
   const methods = `<div class="dc-table-wrap"><table class="dc-table tabular">
-    <thead><tr><th scope="col">Method</th><th scope="col" class="num">WAPE</th><th scope="col" class="num">Mean error</th></tr></thead>
+    <thead><tr><th scope="col">Method</th><th scope="col" class="num">Mean error</th></tr></thead>
     <tbody>
-      ${row("Repeat last month", fc.baselineWapePct, fc.baselineMaeKwh, fc.baselineWon)}
-      ${row("Average day so far", fc.candidateWapePct, fc.candidateMaeKwh, !fc.baselineWon)}
-      ${row("Calendar-adjusted (reference)", fc.calendarWapePct, null, false)}
+      ${row("Repeat last month", fc.baselineMaeKwh, fc.baselineWon)}
+      ${row("Average day so far", fc.candidateMaeKwh, !fc.baselineWon)}
+      ${row("Calendar-adjusted (reference)", fc.calendarMaeKwh, false)}
     </tbody>
   </table></div>`;
   return `${topicStats([
     [fc.nextMonthLabel, `${fmt(fc.forecastKwh, 0)} kWh`, `${fmt(fc.forecastKwh / Math.max(1, fc.nextMonthDays), 0)} kWh/day`],
-    ["Typical error (WAPE)", percent(fc.selectedWapePct), fc.scoresSuppressed ? "Too few months to test" : `${fc.sampleCount} test months`]
+    ["Typical error", fc.scoresSuppressed ? "—" : `${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh`, fc.scoresSuppressed ? "Too few months to test" : `${fc.sampleCount} test months`]
   ])}
   ${topicFolds([
     ...(fc.scoresSuppressed ? [] : [["Methods compared", methods]]),
@@ -411,7 +409,7 @@ function planTopics(d, s, r) {
       value: !heat.enabled ? "Not included" : heatResult.valid ? `+${fmt(heatResult.addedKwh, 0)} <small>kWh</small>` : "Check inputs",
       note: "Extra cooling if it gets warmer",
       tone: heat.enabled ? "amber" : "plain",
-      facts: [["Warmer by", heat.delta == null ? "—" : `${heat.delta} °C`], ["Month", months[heat.month] ?? "—"]]
+      facts: [["Warmer by", heat.delta == null ? "—" : `${heat.delta} °C`], ["Month", monthName(d, heat.month) ?? "—"]]
     },
     {
       id: "reuse",
@@ -712,7 +710,7 @@ function reportSheet(choice, est, d, s, r, fit, fc) {
       <div class="tabular report-meta-right">
         <div>Status: <strong>${escapeHtml(d.badge || d.kind)}</strong></div>
         <div>Window: <strong>${period(d)}</strong></div>
-        <div class="nz-val-red">Peak: <strong>${months[fit.peak]} (${fmt(fit.daily[fit.peak], 0)} kWh/d)</strong></div>
+        <div class="nz-val-red">Peak: <strong>${monthName(d, fit.peak)} (${fmt(fit.daily[fit.peak], 0)} kWh/d)</strong></div>
       </div>
     </div>
 
@@ -720,7 +718,7 @@ function reportSheet(choice, est, d, s, r, fit, fc) {
       <div class="nz-balance-head">
         <span class="nz-tag-green">● Saved: −${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</span>
         <span class="nz-tag-yellow">● Forecast (${fc.nextMonthLabel}): ${fmt(fc.forecastKwh, 0)} kWh</span>
-        <span class="nz-tag-red">● Peak Month (${months[fit.peak]}): ${fmt(d.load[fit.peak], 0)} kWh</span>
+        <span class="nz-tag-red">● Peak Month (${monthName(d, fit.peak)}): ${fmt(d.load[fit.peak], 0)} kWh</span>
       </div>
       <div class="nz-balance-track">
         <span class="nz-seg-green" style="width:${Math.max(4, savedShare * 2.5).toFixed(1)}%"></span>
@@ -748,7 +746,7 @@ function reportSheet(choice, est, d, s, r, fit, fc) {
       <div class="exec-spec-item">
         <span class="sp-label">Forecast benchmark</span>
         <strong>${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh</strong>
-        <small>${fc.selectedWapePct == null ? "Naive repeat" : `${fmt(fc.selectedWapePct, 1)}% WAPE across ${fc.sampleCount} chronological test months`}</small>
+        <small>${fc.scoresSuppressed ? "Naive repeat" : `Tested on ${fc.sampleCount} earlier months`}</small>
       </div>
       <div class="exec-spec-item">
         <span class="sp-label">Grid emission factor &amp; Tariff</span>

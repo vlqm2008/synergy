@@ -169,7 +169,7 @@ const advisor = (() => {
         ...facts,
         totalPeriodKWh: round(_sum(d.load)),
         averageKWhPerDay: round(_sum(d.load) / _sum(d.days.slice(0, d.load.length))),
-        peakDailyAverageMonth: months[f.peak],
+        peakDailyAverageMonth: monthName(d, f.peak),
         peakKWhPerDay: round(f.daily[f.peak]),
         nextMonthForecastPeriod: fc.nextMonthLabel,
         forecastMode: fc.isHistoricalReplay ? "Historical replay" : "Live forecast",
@@ -350,7 +350,7 @@ const advisor = (() => {
       return `Lighting strategy "${data.lightingStrategy}" (${data.formula}) saves ${fmt(data.lightingSavedKWh, 0)} kWh. Circular inventory (${data.destinationEvidenceStatus}): ${data.inventoryBalanced ? `balanced across ${data.originalFixtures} original units (${data.retainedInService} retained, ${data.reusedElsewhere} reused, ${data.sentForRecyclingShipmentUnits} sent for recycling${data.recyclingShipmentKg != null ? ` [${fmt(data.recyclingShipmentKg, 1)} kg shipment]` : ""}, ${data.disposedUnits} disposed) plus ${data.newUnitsProcuredSeparately} new units procured.` : "unbalanced — reconcile fixture counts in Scenario Planner."}`;
     }
     if (tool === "compare") {
-      return `${data.vkuSummary} | ${data.jnuSummary} | ${data.kmutnbSummary}. Because VKU is an annual institution total, JNU is an 8-month partial record, and KMUTNB is a 3-building synthetic scenario, compare daily intensities and standardized interventions rather than ranking campuses.`;
+      return `${data.vkuSummary} | ${data.jnuSummary} | ${data.kmutnbSummary}. Because VKU is an annual institution total, JNU is one site meter rather than a whole campus, and KMUTNB is a 3-building synthetic scenario, compare daily intensities and standardized interventions rather than ranking campuses.`;
     }
     if (tool === "budget") {
       return `To reach ${data.targetPercent}% grid reduction at ${data.campus}, ${data.requiredModules == null ? "current direct-use and shading caps cannot reach the target" : `${data.requiredModules} whole 400 W modules are needed (${data.fitsRoof ? "fits within" : "exceeds"} ${data.usableRoofM2} m² usable area)`}. ${data.optimizedCost != null ? `Within your ${data.currency} budget, the solver selects ${data.optimizedModules} modules + ${data.optimizedEfficiencyPercent}% operational reduction (${fmt(data.optimizedReductionPercent, 1)}% total reduction).` : "Add unit costs and a budget in Scenario Planner to run capital optimization."}`;

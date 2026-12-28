@@ -13,7 +13,7 @@ const campusVisuals = Object.freeze({
     "name": "JNU Ara",
     "location": "Jeju, South Korea",
     "alt": "Jeju National University's Ara Campus with academic buildings around a landscaped drive and mountains behind them.",
-    "status": "Jan–Aug 2026 · Partial meter record",
+    "status": "Sep 2025–Aug 2026 · Site meter record",
     "date": "2011-09-24",
     "asset": "./field/assets/jnu-ara-photo.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Jnuimage.jpg",

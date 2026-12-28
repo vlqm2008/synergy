@@ -11,7 +11,7 @@ function decisionHeat(d,s) {
   baselineKwh:d.load[month], days:d.days[month], deltaTempC:delta,
   coolingSensKwhPerDayC:sensitivity, ef:s.ef, gasBasis:ef.gas
  });
- return {...result, title:months[month]+" "+d.year, baseline:d.load[month]};
+ return {...result, title:monthLabel(d, month), baseline:d.load[month]};
 }
 function decisionReuse() {
  const {reuse} = decisionData();
@@ -36,7 +36,7 @@ function decisionHeatForm(d) {
  const {heat}=decisionData();
  const form=`<form class="tp-action" data-context="heat">
    <label class="dc-check"><input type="checkbox" name="enabled" ${heat.enabled?"checked":""}> Include in the report</label>
-   <div class="dc-fields"><label>Month <select name="month">${d.load.map((_,i)=>`<option value="${i}" ${heat.month===i?"selected":""}>${months[i]} ${d.year}</option>`).join("")}</select></label>
+   <div class="dc-fields"><label>Month <select name="month">${d.load.map((_,i)=>`<option value="${i}" ${heat.month===i?"selected":""}>${monthLabel(d, i)}</option>`).join("")}</select></label>
    ${decisionField("delta","Warmer by (°C)",heat.delta)}
    ${decisionField("sensitivity","Cooling per °C (kWh/day)",heat.sensitivity)}</div>
    <output aria-live="polite" class="tp-result tabular"></output>

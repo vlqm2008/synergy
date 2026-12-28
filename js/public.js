@@ -5,9 +5,9 @@ const publicPages = {
 };
 
 const campusCards = [
-  ["vku", "Vietnam", "VKU", "Da Nang", "Reported", "Jan–Dec 2024", "1,391,056 kWh · ~15.2% WAPE (10 test mo)", "University-wide monthly electricity totals (12 mo)."],
-  ["jnu", "South Korea", "JNU Ara", "Jeju", "Reported · Partial (8 mo)", "Jan–Aug 2026", "1,897,838 kWh · ~8.7% WAPE (6 test mo)", "Ara Lot 1 meter records; Sep–Dec 2026 unrecorded gaps."],
-  ["kmutnb", "Thailand", "KMUTNB", "Bangkok", "Simulated", "Jan–Dec 2024", "900,331 kWh · ~19.3% WAPE (10 test mo)", "Synthetic three-building scenario (B001–B003 · 27,000 m²)."],
+  ["vku", "Vietnam", "VKU", "Da Nang", "Reported", "Jan–Dec 2024", "1,391,056 kWh", "University-wide monthly electricity totals (12 mo)."],
+  ["jnu", "South Korea", "JNU Ara", "Jeju", "Reported", "Sep 2025–Aug 2026", "2,821,834 kWh", "Ara Lot 1 site meter, latest 12 months of a 44-month record."],
+  ["kmutnb", "Thailand", "KMUTNB", "Bangkok", "Simulated", "Jan–Dec 2024", "900,331 kWh", "Synthetic three-building scenario (B001–B003 · 27,000 m²)."],
 ];
 
 function campusMedia(id, extraClass = "") {
@@ -22,7 +22,7 @@ function campusPicker() {
   <div class="suite-intro">
     <p class="sp-label">Campus Decision Workspace</p>
     <h1>Choose a campus dataset.</h1>
-    <p class="sp-intro">Inspect data provenance, reporting window, and chronological forecast WAPE before opening the workspace.</p>
+    <p class="sp-intro">Inspect data provenance, reporting window, and electricity totals before opening the workspace.</p>
   </div>
   <form id="sp-campus">
     <fieldset class="sp-grid suite-campus-grid">
@@ -41,7 +41,7 @@ function campusPicker() {
               </span>
               <img class="suite-campus-crest" src="assets/logos/${id}-logo.png" alt="${name} logo" loading="lazy">
             </span>
-            <span class="suite-pill ${id === "vku" ? "suite-pill-ok" : "suite-pill-warn"}">${status}</span>
+            <span class="suite-pill ${status === "Reported" ? "suite-pill-ok" : "suite-pill-warn"}">${status}</span>
             <span class="tabular" style="font-weight:700;color:var(--ink)">${periodTxt} · ${wapeTxt}</span>
             <span>${scope}</span>
           </span>
@@ -76,7 +76,7 @@ function campusCaseStudy() {
     <div>
       <p class="sp-label">Reported 2024 baseline</p>
       <strong>${fmt(_sum(network.vku.load), 0)} kWh</strong>
-      <p>University-wide · Jan–Dec 2024 · 15.2% forecast WAPE (10 test mo)</p>
+      <p>University-wide · Jan–Dec 2024</p>
     </div>
     <div>
       <p class="sp-label">Modeled pilot scenario (potential)</p>

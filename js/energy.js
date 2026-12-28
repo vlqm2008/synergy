@@ -652,18 +652,22 @@ function solve(d, s) {
 
 // Chronological expanding-window next-month operational forecast (past inputs ONLY; NEVER future weather!)
 function forecastNextMonth(d) {
-  const n = d.load.length;
-  const daily = d.load.map((v, i) => v / d.days[i]);
-  const nextMonthIdx = n >= 12 ? n % 12 : n;
-  const nextYear = n >= 12 ? d.year + Math.floor(n / 12) : d.year;
-  const isLeap = (nextYear % 4 === 0 && nextYear % 100 !== 0) || nextYear % 400 === 0;
-  const stdDays = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const nextMonthDays = d.days?.[nextMonthIdx] || stdDays[nextMonthIdx];
-  const nextMonthLabel = `${MONTH_NAMES[nextMonthIdx]} ${nextYear}`;
-  const nextMonthIso = `${nextYear}-${String(nextMonthIdx + 1).padStart(2, "0")}`;
-  const lastRecordedLabel = `${MONTH_NAMES[(n - 1) % 12]} ${d.year}`;
+  // A longer record, when there is one, gives the forecast more months to learn from and be tested on.
+  const past = d.history
+    ? { start: d.history.start, load: d.history.load, days: d.history.load.map((_, i) => daysInMonth(d.history, i)) }
+    : d;
+  const n = past.load.length;
+  const daily = past.load.map((v, i) => v / past.days[i]);
+  const next = monthOf(past, n);
+  const nextYear = next.year;
+  // Position in the shown window's GHI and day arrays: the same calendar month, one year earlier.
+  const nextMonthIdx = d.load.length >= 12 ? d.load.length % 12 : d.load.length;
+  const nextMonthDays = daysInMonth(past, n);
+  const nextMonthLabel = monthLabel(past, n);
+  const nextMonthIso = monthIso(past, n);
+  const lastRecordedLabel = monthLabel(past, n - 1);
   const today = new Date();
-  const isHistoricalReplay = nextYear * 12 + nextMonthIdx < today.getFullYear() * 12 + today.getMonth();
+  const isHistoricalReplay = nextYear * 12 + next.month < today.getFullYear() * 12 + today.getMonth();
 
   if (n === 0) {
     return {
@@ -674,23 +678,23 @@ function forecastNextMonth(d) {
     };
   }
 
-  const baselineNextKwh = d.load[n - 1];
-  const candidateNextKwh = (_sum(d.load) / _sum(d.days.slice(0, n))) * nextMonthDays;
+  const baselineNextKwh = past.load[n - 1];
+  const candidateNextKwh = (_sum(past.load) / _sum(past.days.slice(0, n))) * nextMonthDays;
 
   // All methods use identical origins. The calendar-adjusted repeat is an audit-only benchmark.
   // t = 2 .. n-1; only the target month's calendar length is known at each origin.
   const backtestRows = [];
   for (let t = 2; t < n; t++) {
-    const pastLoad = d.load.slice(0, t);
-    const pastDays = d.days.slice(0, t);
-    const candPred = (_sum(pastLoad) / _sum(pastDays)) * d.days[t];
-    const basePred = d.load[t - 1];
-    const calendarPred = daily[t - 1] * d.days[t];
-    const actual = d.load[t];
+    const pastLoad = past.load.slice(0, t);
+    const pastDays = past.days.slice(0, t);
+    const candPred = (_sum(pastLoad) / _sum(pastDays)) * past.days[t];
+    const basePred = past.load[t - 1];
+    const calendarPred = daily[t - 1] * past.days[t];
+    const actual = past.load[t];
     backtestRows.push({
       monthIndex: t,
-      monthLabel: `${MONTH_NAMES[t]} ${d.year}`,
-      days: d.days[t],
+      monthLabel: monthLabel(past, t),
+      days: past.days[t],
       historyMonthsUsed: t,
       actualKwh: actual,
       candidateKwh: candPred,
@@ -746,6 +750,8 @@ function forecastNextMonth(d) {
   const calendarWapePct = testActualSum > 0 ? (100 * calendarError) / testActualSum : null;
   const candidateWins = candidateMaeKwh < baselineMaeKwh - 1e-6;
   const winner = candidateWins ? "candidate" : "baseline";
+  const mape = (key) =>
+    (100 * _sum(backtestRows.map((r) => (r.actualKwh > 0 ? Math.abs(r.actualKwh - r[key]) / r.actualKwh : 0)))) / sampleCount;
   const forecastKwh = candidateWins ? candidateNextKwh : baselineNextKwh;
   const limitedEvidence = n < 12;
 
@@ -755,7 +761,9 @@ function forecastNextMonth(d) {
     limitedEvidence,
     limitedReason: limitedEvidence
       ? `Limited evidence: only ${n} recorded months (${sampleCount} expanding-window test months; full 12-month seasonal cycle not yet observed).`
-      : `Single-year series (${n} months, ${sampleCount} chronological test months; year-over-year seasonality unverified).`,
+      : n > 12
+        ? `${n} recorded months, ${sampleCount} chronological test months. Neither method models the season of the year.`
+        : `Single-year series (${n} months, ${sampleCount} chronological test months; year-over-year seasonality unverified).`,
     sampleCount,
     nextMonthIdx,
     nextYear,
@@ -779,6 +787,7 @@ function forecastNextMonth(d) {
     calendarMaeKwh,
     calendarWapePct,
     selectedWapePct: candidateWins ? candidateWapePct : baselineWapePct,
+    selectedMapePct: mape(candidateWins ? "candidateKwh" : "baselineKwh"),
     daily,
     backtestRows,
   };
@@ -1036,7 +1045,7 @@ function exportPlan() {
     ...r.rows.map((x, i) => [
       d.title,
       d.kind,
-      d.year + "-" + pad2(i + 1),
+      monthIso(d, i),
       x.base,
       d.temp?.[i] ?? "",
       d.ghi[i],

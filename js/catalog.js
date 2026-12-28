@@ -1,7 +1,7 @@
 const catalogGroups = ["All tools", "Analyze", "Plan", "Explore"];
 const campusTools = [
   ["Analyze", "Overview", "Check campus reporting window, observed kWh, daily intensity, and forecast snapshot.", "home", "layout-dashboard"],
-  ["Analyze", "Energy Audit", "Inspect monthly electricity chart, chronological WAPE backtest, and CSV readings.", "audit", "chart-no-axes-combined"],
+  ["Analyze", "Energy Audit", "Inspect monthly electricity chart, next-month forecast, and CSV readings.", "audit", "chart-no-axes-combined"],
   ["Plan", "Compare Actions", "Model reproducible lighting retrofits or schedule trims with live formula feedback.", "plan", "sliders-horizontal"],
   ["Plan", "Decision Report", "Print a one-page A4 executive summary with M&V protocol or export audited CSV.", "report", "clipboard-check"],
   ["Explore", "Solar & Roof Validation", "Search 107 reported OSM roof outlines, refine corners directly on the satellite map, and calculate solar potential.", "solar", "sun"],
@@ -26,7 +26,7 @@ function catalogMarkup() {
       <div>
         <label for="catalog-search">Search tools by name or capability</label>
         <div class="suite-query">
-          <input id="catalog-search" type="search" placeholder="e.g. audit, WAPE, lighting, roof, A4 PDF, Gemini…" aria-controls="catalog-results" />
+          <input id="catalog-search" type="search" placeholder="e.g. audit, forecast, lighting, roof, A4 PDF, Gemini…" aria-controls="catalog-results" />
           <button type="submit">Filter</button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { campusRecords } from "./campus-data.js";
+import { campusRecords } from "./campus-data.js?v=2";
 import { modelProfiles } from "./model-profiles.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -19,38 +19,31 @@ const notes = {
     badge: "Reported campus totals",
     shortBadge: "Reported 2024",
     kind: "reported",
-    wapeText: "15.2% WAPE · 10 test mo",
-    fcMethod: "Last-month repeat · 15.23% WAPE across 10 chronological test months",
+    fcMethod: "Same as the latest recorded month",
     fcNextLabel: "Jan 2025",
     computeForecast: (d) => d.load[d.load.length - 1],
-    scope: "All-campus electricity for VKU in Da Nang (2024). Supports month-to-month comparison across the institution.",
-    limit: "The meter boundary covers the whole institution. A room-level saving needs its own pilot circuit measurement."
+    scope: "Whole-campus electricity, Da Nang.",
+    limit: "Whole-campus meter. Test room savings separately."
   },
   jnu: {
-    badge: "Reported · Partial (8 mo)",
-    shortBadge: "Partial · 8 mo",
-    kind: "partial",
-    wapeText: "8.7% WAPE · 6 test mo",
-    fcMethod: "Expanding daily mean · 8.69% WAPE across 6 chronological test months",
+    badge: "Reported site meter",
+    shortBadge: "Reported 2025–26",
+    kind: "reported",
+    fcMethod: "Same as the latest recorded month",
     fcNextLabel: "Sep 2026",
-    computeForecast: (d) => {
-      const totalLoad = d.load.reduce((a, b) => a + b, 0);
-      const totalDays = d.days.slice(0, d.load.length).reduce((a, b) => a + b, 0);
-      return Math.round((totalLoad / totalDays) * 30); // Sep has 30 days
-    },
-    scope: "Ara Lot 1 readings from Jeju (Jan–Aug 2026). One lot ID appears with two street addresses.",
-    limit: "Sep–Dec 2026 are unrecorded gaps and are never annualized. Confirm the meter boundary across both addresses."
+    computeForecast: (d) => d.load[d.load.length - 1],
+    scope: "Ara Lot 1 site meter, Jeju.",
+    limit: "One lot under three addresses. Confirm the meter before site use."
   },
   kmutnb: {
     badge: "Simulated 3-building load",
     shortBadge: "Simulated 2024",
     kind: "simulated",
-    wapeText: "19.3% WAPE · 10 test mo",
-    fcMethod: "Last-month repeat · 19.32% WAPE across 10 simulated test months",
+    fcMethod: "Same as the latest simulated month",
     fcNextLabel: "Jan 2025",
     computeForecast: (d) => Math.round(d.load[d.load.length - 1]),
-    scope: "Synthetic Bangkok scenario for three buildings (B001 Academic, B002 Lab, B003 Office · 27,000 m²).",
-    limit: "Synthetic dataset for scenario testing only. Collect metered utility records to assess actual KMUTNB consumption."
+    scope: "Three simulated buildings, Bangkok (27,000 m²).",
+    limit: "Simulated data, not measured."
   }
 };
 
@@ -127,7 +120,10 @@ let summary = null;
 let resultTween = null;
 
 function period(d) {
-  return `January–${fullMonths[d.load.length - 1]} ${d.year}`;
+  const last = monthOf(d, d.load.length - 1);
+  return monthOf(d, 0).year === last.year
+    ? `${fullMonths[monthOf(d, 0).month]}–${fullMonths[last.month]} ${last.year}`
+    : `${monthLabel(d, 0)} – ${monthLabel(d, d.load.length - 1)}`;
 }
 
 function buildWorkspaceLinks() {
@@ -211,7 +207,7 @@ function updateMonthReadout(index, isForecast = false) {
     const fcVal = meta.computeForecast(campus);
     if (readoutEl) {
       readoutEl.dataset.nzTier = "mid";
-      readoutEl.textContent = `Forecast ${meta.fcNextLabel} · ${intFmt.format(fcVal)} kWh (${meta.wapeText})`;
+      readoutEl.textContent = `Forecast ${meta.fcNextLabel} · ${intFmt.format(fcVal)} kWh`;
     }
   } else {
     const val = campus.load[index];
@@ -219,7 +215,7 @@ function updateMonthReadout(index, isForecast = false) {
     const tag = index === peakIdx ? " · Peak Alert" : tier === "low" ? " · Low-Carbon" : " · Moderate";
     if (readoutEl) {
       readoutEl.dataset.nzTier = tier;
-      readoutEl.textContent = `${monthNames[index]} ${campus.year} · ${intFmt.format(val)} kWh${tag}`;
+      readoutEl.textContent = `${monthLabel(campus, index)} · ${intFmt.format(val)} kWh${tag}`;
     }
   }
   $$("#chart button").forEach((button) => {
@@ -292,54 +288,44 @@ function setCampus(id) {
     vku: {
       badge: "Tổng điện thực tế toàn trường",
       shortBadge: "Thực tế 2024",
-      scope: "Điện năng tiêu thụ toàn khuôn viên VKU tại Đà Nẵng (12 tháng năm 2024), phục vụ so sánh theo tháng ở cấp toàn trường.",
-      limit: "Ranh giới công tơ phủ toàn trường. Tiết kiệm ở từng phòng/tòa cần đo kiểm riêng trên mạch thí điểm.",
-      fcMethod: "Lặp lại tháng gần nhất · Sai số 15.2% WAPE trên 10 tháng kiểm thử theo thời gian"
+      scope: "Điện toàn trường, Đà Nẵng.",
+      limit: "Công tơ toàn trường. Tiết kiệm từng phòng cần đo riêng.",
+      fcMethod: "Bằng tháng gần nhất đã ghi nhận"
     },
     jnu: {
-      badge: "Dữ liệu thực tế (thiếu 4 tháng)",
-      shortBadge: "Thiếu kỳ · 8 tháng",
-      scope: "8 tháng thực tế (Tháng 1–8/2026) tại JNU Ara Lot 1, Jeju. Các tháng 9–12/2026 để trống minh bạch, không nội suy thành cả năm.",
-      limit: "Không nội suy 8 tháng thành 12 tháng. Hai địa chỉ khuôn viên dùng chung một mã lô đo Ara Lot 1.",
-      fcMethod: "Trung bình ngày mở rộng · Sai số 8.7% WAPE trên 6 tháng kiểm thử"
+      badge: "Công tơ khu đất thực tế",
+      shortBadge: "Thực tế 2025–26",
+      scope: "Công tơ khu đất Ara lô 1, Jeju.",
+      limit: "Một lô, ba địa chỉ. Cần xác nhận công tơ trước khi sử dụng.",
+      fcMethod: "Bằng tháng gần nhất đã ghi nhận"
     },
     kmutnb: {
       badge: "Kịch bản mô phỏng 3 tòa nhà",
       shortBadge: "Mô phỏng 2024",
-      scope: "Kịch bản mô phỏng 3 tòa nhà (B001–B003, 27.000 m²) tại KMUTNB Bangkok dùng làm mẫu đối chiếu phương pháp.",
-      limit: "Đây là dữ liệu mô phỏng (không phải hóa đơn thực), dùng để kiểm chứng công thức so sánh kịch bản.",
-      fcMethod: "Lặp lại tháng gần nhất · Sai số 19.3% WAPE trên 10 tháng mô phỏng"
+      scope: "Ba tòa nhà mô phỏng, Bangkok (27.000 m²).",
+      limit: "Số mô phỏng, không phải số đo.",
+      fcMethod: "Bằng tháng mô phỏng gần nhất"
     }
   };
   const vn = viNotes[campus.id];
 
   const avgMonthly = totalKwh / Math.max(1, campus.load.length);
   const peakPct = ((maxVal - avgMonthly) / Math.max(1, avgMonthly)) * 100;
-  const campusLabel = (campus.short || campus.id || "").toUpperCase();
-  if ($("#anomaly-badge")) {
-    $("#anomaly-badge").textContent = isVi
-      ? `Kiểm tra tháng cao điểm · ${campusLabel} ${campus.year}`
-      : `Peak Check · ${campusLabel} ${campus.year}`;
-  }
+  const peakMonth = monthOf(campus, peakIdx);
+  if ($("#anomaly-badge")) $("#anomaly-badge").textContent = isVi ? "Tháng cao nhất" : "Peak month";
   if ($("#anomaly-flag")) {
-    $("#anomaly-flag").textContent = isVi
-      ? `Đỉnh ${monthNames[peakIdx]} ${campus.year}: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% so với TB)`
-      : `${fullMonths[peakIdx]} ${campus.year} peak: ${number.format(maxVal)} kWh (${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% vs avg)`;
+    const versus = `${peakPct >= 0 ? "+" : ""}${peakPct.toFixed(1)}% ${isVi ? "so với TB" : "vs avg"}`;
+    $("#anomaly-flag").textContent = `${monthLabel(campus, peakIdx)} · ${intFmt.format(maxVal)} kWh (${versus})`;
   }
   if ($("#anomaly-action")) {
-    $("#anomaly-action").innerHTML = isVi
-      ? campus.id === "vku"
-        ? `Gợi ý kiểm tra: Rà soát lịch điều hòa, mức nhiệt cài đặt và tải giờ trưa trước khi duyệt đầu tư lớn. Phương pháp phát hiện bất thường theo giờ được trình diễn trên dữ liệu <strong>CU-BEMS (Thái Lan)</strong> trong Workspace.`
-        : `Gợi ý kiểm tra: Đối chiếu giờ vận hành, mật độ sử dụng và tải làm mát tháng ${monthNames[peakIdx]} với mức trung bình của ${campusLabel} (${number.format(Math.round(avgMonthly))} kWh/tháng). Phương pháp theo giờ trình diễn trên <strong>CU-BEMS (Thái Lan)</strong> trong Workspace.`
-      : campus.id === "vku"
-        ? `Suggested inspection: Check peak cooling schedules, AC setpoints, and midday loads before approving capital upgrades. Hourly anomaly detection is also demonstrated on <strong>CU-BEMS (Thailand)</strong> benchmark data in Workspace.`
-        : `Suggested inspection: Compare ${fullMonths[peakIdx]} operating hours, occupancy, and cooling loads against the ${campusLabel} monthly average (${number.format(Math.round(avgMonthly))} kWh/mo). Hourly interval anomaly method is demonstrated on <strong>CU-BEMS (Thailand)</strong> in Workspace.`;
+    $("#anomaly-action").textContent = isVi
+      ? `Kiểm tra giờ chạy điều hòa và lịch hoạt động tháng ${peakMonth.month + 1}.`
+      : `Check cooling hours and schedules for ${fullMonths[peakMonth.month]}.`;
   }
   const fcVal = metadata.computeForecast(campus);
 
   $("#data-badge").textContent = isVi && vn ? vn.badge : metadata.badge;
   $("#data-badge").dataset.kind = metadata.kind;
-  $("#wape-badge").textContent = metadata.wapeText;
   $("#campus-title").textContent = isVi ? `Điện năng tiêu thụ ${campus.title}` : `${campus.title} electricity use`;
   $("#campus-total").textContent = intFmt.format(totalKwh);
   $("#campus-period").textContent = isVi
@@ -354,38 +340,32 @@ function setCampus(id) {
 
   const efByCampus = {
     vku: {
-      en: "<strong>Scope-2 grid factor:</strong> 0.6592 kg CO₂/kWh · Vietnam 2023 (DCC / Quacert)",
-      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.6592 kg CO₂/kWh · Việt Nam 2023 (Cục BĐKH / Quacert)"
+      en: "<strong>Grid factor:</strong> 0.6592 kg CO₂/kWh · Vietnam 2023",
+      vi: "<strong>Hệ số phát thải:</strong> 0.6592 kg CO₂/kWh · Việt Nam 2023"
     },
     jnu: {
-      en: "<strong>Scope-2 grid factor:</strong> 0.4173 kg CO₂e/kWh · South Korea 2023 (MCEE)",
-      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.4173 kg CO₂e/kWh · Hàn Quốc 2023 (Bộ MCEE)"
+      en: "<strong>Grid factor:</strong> 0.4173 kg CO₂e/kWh · South Korea 2023",
+      vi: "<strong>Hệ số phát thải:</strong> 0.4173 kg CO₂e/kWh · Hàn Quốc 2023"
     },
     kmutnb: {
-      en: "<strong>Scope-2 grid factor:</strong> 0.5562 kg CO₂/kWh · Thailand 2026 (TGO · illustrative on simulated load)",
-      vi: "<strong>Hệ số phát thải Scope 2:</strong> 0.5562 kg CO₂/kWh · Thái Lan 2026 (TGO · minh họa trên tải mô phỏng)"
+      en: "<strong>Grid factor:</strong> not set for simulated data",
+      vi: "<strong>Hệ số phát thải:</strong> chưa đặt cho số mô phỏng"
     }
   };
   if ($("#ef-source-note")) {
     const efLine = efByCampus[campus.id] || efByCampus.vku;
     $("#ef-source-note").innerHTML = isVi ? efLine.vi : efLine.en;
   }
-  if ($("#forecast-scope-note")) {
-    $("#forecast-scope-note").innerHTML = isVi
-      ? `<strong>Phạm vi dự báo thực tế:</strong> Dữ liệu cấp trường là tổng điện theo tháng (dự báo tháng kế tiếp &amp; trung bình kWh/ngày). Dự báo ML 1 ngày trước (24h) được trình diễn trên dữ liệu theo giờ tại <a href="./workspace.html#forecasts">Workspace #forecasts</a>.`
-      : `<strong>Forecast scope:</strong> Campus datasets are monthly totals (next-month kWh &amp; daily avg kWh/day). Day-ahead (24h) ML vs. baseline forecasting is demonstrated on hourly reference meters in <a href="./workspace.html#forecasts">Workspace #forecasts</a>.`;
-  }
-
   // Story chapters 1-2 & HUD badges
   const buildingName = isVi ? modelProfiles[id].nameVi : modelProfiles[id].name;
   $("#model-name").textContent = buildingName;
   $("#st-campus").textContent = CAMPUS_LABELS[id];
   $("#st-status").textContent = isVi && vn ? vn.shortBadge : metadata.shortBadge;
-  $("#st-period").textContent = isVi ? `Tháng 1–${campus.load.length}/${campus.year}` : period(campus);
+  $("#st-period").textContent = isVi ? `${monthOf(campus, 0).month + 1}/${monthOf(campus, 0).year}–${monthOf(campus, campus.load.length - 1).month + 1}/${monthOf(campus, campus.load.length - 1).year}` : period(campus);
   $("#st-scope").textContent = (isVi ? METER_SCOPE.vi : METER_SCOPE.en)[id];
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
-  if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
-  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge} · ~${metadata.wapeText}`;
+  if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[monthOf(campus, peakIdx).month]} · ${intFmt.format(maxVal)} kWh`;
+  if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge}`;
   if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${isVi && vn ? vn.shortBadge : metadata.shortBadge}`;
 
   // Build 12-or-13-column chart with explicit forecast & unrecorded gap slots
@@ -411,17 +391,17 @@ function setCampus(id) {
       const tier = classifyNetZeroTier(val, maxVal, isPeak);
       const ratio = Math.max(0.03, Math.min(1, val / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" data-nz-tier="${tier}" aria-pressed="${isPeak}" aria-label="${monthNames[i]} ${campus.year}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${nzPalette[tier]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span></button>`
+        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" data-nz-tier="${tier}" aria-pressed="${isPeak}" aria-label="${monthLabel(campus, i)}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${nzPalette[tier]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}</span></button>`
       );
     } else if (i === campus.load.length) {
       // Immediate next-month forecast slot for partial-year series (JNU Sep 2026)
       const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}*</span></button>`
+        `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}*</span></button>`
       );
     } else {
       slots.push(
-        `<div class="chart-slot" data-empty title="${monthNames[i]} ${campus.year} unrecorded gap (not annualized)"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[i]}</span><span class="sr-only">${monthNames[i]} unrecorded gap</span></div>`
+        `<div class="chart-slot" data-empty title="${monthLabel(campus, i)} unrecorded gap (not annualized)"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}</span><span class="sr-only">${monthNames[monthOf(campus, i).month]} unrecorded gap</span></div>`
       );
     }
   }
@@ -450,10 +430,10 @@ function setCampus(id) {
       campus.load
         .map((val, i) => {
           const tier = classifyNetZeroTier(val, maxVal, i === peakIdx);
-          return `<tr data-nz-row="${tier}"><th scope="row">${monthNames[i]} ${campus.year}</th><td class="num nz-cell-${tier}">${intFmt.format(val)}</td><td class="num">${intFmt.format(val / campus.days[i])}</td></tr>`;
+          return `<tr data-nz-row="${tier}"><th scope="row">${monthLabel(campus, i)}</th><td class="num nz-cell-${tier}">${intFmt.format(val)}</td><td class="num">${intFmt.format(val / campus.days[i])}</td></tr>`;
         })
         .join("") +
-      `<tr data-nz-row="mid"><th scope="row">${metadata.fcNextLabel} (Forecast · ${metadata.wapeText})</th><td class="num nz-cell-mid">${intFmt.format(fcVal)}</td><td class="num">—</td></tr>`;
+      `<tr data-nz-row="mid"><th scope="row">${metadata.fcNextLabel} (Forecast)</th><td class="num nz-cell-mid">${intFmt.format(fcVal)}</td><td class="num">—</td></tr>`;
   }
 
   if (!reduced.matches && globalThis.gsap) {
@@ -518,7 +498,7 @@ function controlsMarkup() {
     return (
       `<label class="exp-field"><span>${vi ? "Tháng đối chiếu" : "Recorded month"}</span><select name="month">
         ${campus.load
-          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${vi ? `${monthNames[i]} ${campus.year}` : `${fullMonths[i]} ${campus.year}`}</option>`)
+          .map((_, i) => `<option value="${i}" ${i === v.month ? "selected" : ""}>${vi ? `${monthLabel(campus, i)}` : `${fullMonths[monthOf(campus, i).month]} ${monthOf(campus, i).year}`}</option>`)
           .join("")}
       </select></label>` +
       rangeField("delta", vi ? "Mức tăng nhiệt độ (+°C)" : "Temperature increase (+°C)", v.delta, 0, 6, 0.5, " °C") +
@@ -575,10 +555,10 @@ function summarize() {
       label: vi ? "Điện làm mát tăng thêm (mô phỏng)" : "Additional cooling electricity (modeled)",
       amount: added,
       unit: "kWh",
-      result: vi ? `+${number.format(added)} kWh tăng thêm trong ${monthNames[v.month]}` : `+${number.format(added)} kWh added in ${fullMonths[v.month]}`,
-      formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[v.month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
+      result: vi ? `+${number.format(added)} kWh tăng thêm trong ${monthNames[monthOf(campus, v.month).month]}` : `+${number.format(added)} kWh added in ${fullMonths[monthOf(campus, v.month).month]}`,
+      formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[monthOf(campus, v.month).month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
       carbonShort,
-      beforeEyebrow: `${simulated ? (vi ? "MÔ PHỎNG" : "SIMULATED") : vi ? "GHI NHẬN" : "RECORDED"} · ${monthNames[v.month].toUpperCase()} ${campus.year}`,
+      beforeEyebrow: `${simulated ? (vi ? "MÔ PHỎNG" : "SIMULATED") : vi ? "GHI NHẬN" : "RECORDED"} · ${monthLabel(campus, v.month).toUpperCase()}`,
       beforeMain: `${intFmt.format(monthBase)} kWh`,
       beforeSub: simulated ? (vi ? "Nền tháng mô phỏng" : "Simulated monthly baseline") : vi ? `${days} ngày · nền tháng thực tế` : `${days} calendar days · observed month baseline`,
       afterEyebrow: vi ? `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C` : `STRESSED · +${v.delta} °C WARMER MONTH`,
@@ -791,7 +771,7 @@ function downloadDecision() {
   const content = [
     "SYNERGY · THE LIVING CAMPUS DECISION NOTE",
     `Action: ${info.name}`,
-    `Dataset: ${campus.title} · ${period(campus)} · ${notes[campus.id].badge} (${notes[campus.id].wapeText})`,
+    `Dataset: ${campus.title} · ${period(campus)} · ${notes[campus.id].badge}`,
     `Modeled result: ${summary.result}`,
     `Calculation: ${summary.formula}`,
     factor,
@@ -815,8 +795,8 @@ function exportEvidenceCsv() {
   const fcVal = meta.computeForecast(campus);
   const lines = [
     "month,status,days,kwh",
-    ...campus.load.map((v, i) => `${campus.year}-${String(i + 1).padStart(2, "0")},${meta.kind},${campus.days[i]},${v}`),
-    `${meta.fcNextLabel},forecast (${meta.wapeText}),,${fcVal}`
+    ...campus.load.map((v, i) => `${monthIso(campus, i)},${meta.kind},${campus.days[i]},${v}`),
+    `${meta.fcNextLabel},forecast,,${fcVal}`
   ];
   const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");

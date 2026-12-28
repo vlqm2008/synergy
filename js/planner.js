@@ -11,15 +11,20 @@ const isPlanner = () =>
 
 const currency = (k = active) => ({ vku: "VND", jnu: "KRW", kmutnb: "THB" })[k] || "USD";
 
-const period = (d) =>
-  months[0] +
-  (d.load.length > 1 ? " – " + months[d.load.length - 1] : "") +
-  " " +
-  d.year;
+const period = periodLabel;
 
 const mwh = (x) => fmt(x / 1000, 2);
 const go = (route, text, icon = "arrow-right", solid = false) =>
   `<a class="btn ${solid ? "solid" : ""}" href="#${route}">${text} ${I(icon)}</a>`;
+
+/** Everything that does not line up in the data behind a screen, listed rather than merged silently. */
+function dataChecksHtml(k) {
+  const issues = dataIssues(network[k], manifest[k], overrides[k]);
+  if (!issues.length) return "All checks passed.";
+  return `<ul style="margin:0;padding-left:16px">${issues
+    .map((issue) => `<li data-check="${issue.code}">${issue.level === "error" ? "<b>Mismatch:</b> " : "Check: "}${escapeHtml(issue.message)}</li>`)
+    .join("")}</ul>`;
+}
 
 function statusBadgeHtml(d) {
   if (d.isUserOverride) return `<span class="tag tag-assumption">User session bills</span>`;
@@ -158,6 +163,8 @@ function openEvidenceDrawer() {
         <div><dt>Data status</dt><dd>${statusBadgeHtml(d)} — ${escapeHtml(d.kind)}</dd></div>
         <div><dt>Meter scope</dt><dd>${escapeHtml(d.scope)}</dd></div>
         <div><dt>Spatial boundary</dt><dd>107 OpenStreetMap building footprints (12 VKU, 56 JNU, 39 KMUTNB; ODbL 1.0) are screening proxies, not surveyed roof plans or building sub-meters.</dd></div>
+        <div><dt>Source</dt><dd>${escapeHtml(overrides[active] ? "Bills entered in this session" : manifest[active].source)}</dd></div>
+        <div><dt>Data checks</dt><dd>${dataChecksHtml(active)}</dd></div>
       </dl>
     </div>
 
@@ -231,7 +238,7 @@ function renderContextHeader(d, s, r, fc, fit) {
         <div class="kpi-item accent-red">
           <small>Observed &amp; peak demand (${period(d)})</small>
           <strong>${fmt(r.base, 0)} kWh</strong>
-          <span>${fmt(avgDaily, 1)} kWh/day avg · <b class="nz-inline-red">Peak: ${months[fit.peak]} (${fmt(fit.daily[fit.peak], 0)} kWh/day)</b></span>
+          <span>${fmt(avgDaily, 1)} kWh/day avg · <b class="nz-inline-red">Peak: ${monthName(d, fit.peak)} (${fmt(fit.daily[fit.peak], 0)} kWh/day)</b></span>
         </div>
         <div class="kpi-item accent-amber">
           <small>Next-month forecast (${fc.nextMonthLabel})</small>
@@ -355,7 +362,7 @@ function mvpBuildingScopeText(d) {
     return "Covers all 3 MVP building categories (Simulated): B001 Academic (12,000 m²), B002 Laboratory (8,500 m²), and B003 Office (6,500 m²) — 27,000 m² total synthetic floor area; 39 OSM roof outlines are separate spatial references.";
   }
   if (d.title === "JNU") {
-    return "Shared site utility meter (Ara Lot 1, Jan–Aug 2026 across two campus addresses). Academic, Laboratory, and Office buildings are not sub-metered separately; 56 OSM roof outlines are spatial references only.";
+    return `Shared site utility meter (Ara Lot 1, ${periodLabel(d)}, three street addresses). Academic, Laboratory, and Office buildings are not sub-metered separately; 56 OSM roof outlines are spatial references only.`;
   }
   return "Whole-campus utility meter covering VKU Academic, Laboratory, and Administrative Office buildings as one institutional monthly total (no per-building sub-meters; 12 OSM roof outlines are spatial references only).";
 }
@@ -377,7 +384,7 @@ function renderForecastHorizonBridge(d, fc) {
   const accuracySummary =
     !fc || fc.scoresSuppressed
       ? "Short series — naive repeat shown."
-      : `Method: <b>${escapeHtml(fc.winnerLabel)}</b> · <b>${fmt(fc.selectedWapePct, 1)}% WAPE</b> (MAE <b>${fmt(winMae, 0)} kWh</b>, ${fc.sampleCount} held-out mo)${fc.baselineWon ? " — simpler baseline won" : ""}.`;
+      : `Method: <b>${escapeHtml(fc.winnerLabel)}</b> · usually off by <b>${fmt(winMae, 0)} kWh</b> (${fc.sampleCount} held-out mo)${fc.baselineWon ? " — simpler baseline won" : ""}.`;
   return `
     <div class="callout forecast-bridge no-print" role="region" aria-label="Forecasting resolution and 24-hour ML benchmark bridge" style="margin-top:16px">
       <div class="line" style="gap:8px;align-items:flex-start;flex-wrap:wrap">
@@ -505,7 +512,7 @@ function notes(d) {
       d.title === "VKU"
         ? '<a href="https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045" target="_blank" rel="noreferrer">University of Danang Decision 5495</a> · Team 06 ERA5 Da Nang meteorology.'
         : d.title === "JNU"
-          ? "Team 06 · JNU Ara Lot 1 monthly electricity (Jan–Aug 2026) and KMA Jeju temperature. Sep–Dec 2026 are unrecorded and never annualized."
+          ? "Team 06 · JNU Ara Lot 1 monthly electricity (MOLIT Architecture HUB, January 2023 to August 2026) and KMA Jeju temperature."
           : "Team 06 · Synthetic three-building scenario (B001–B003, 27,000 m²). Spatial OSM buildings at KMUTNB are independent geographic references."
     }</p>
     <p><a href="${nasa(d)}" target="_blank" rel="noreferrer">NASA POWER · SYN1deg</a> 2001–2025 monthly mean daily horizontal irradiance near ${d.lat}°, ${d.lon}°. Every 2 m² of usable roof allows one 400 W module (<code>kWp × GHI × days × PR × (1 − shade)</code>). Operational efficiency reduces demand first; on-site PV direct use is capped by remaining monthly demand; surplus exports receive zero credit in baseline screening.</p>
@@ -515,13 +522,12 @@ function notes(d) {
 // --- Screen 1: Overview (#home) — Zero-Scroll 1440×900 Decision Workspace ---
 function renderConsumptionForecastChart(d, s, fc, fit, heat) {
   const n = d.load.length;
-  // Build 13-slot timeline: 12 calendar months of d.year (showing missing months as explicit gaps!) + next-month slot if n===12
-  // Wait: if n < 12 (like JNU Jan–Aug 2026), slot n is Sep 2026 (the immediate next month forecast!), and slots n+1..11 (Oct–Dec 2026) are explicit unrecorded gaps!
+  // Twelve slots from the first reading (missing months stay as gaps), plus the next month when all twelve exist.
   const totalSlots = n === 12 ? 13 : 12;
   const labels = Array.from({ length: totalSlots }, (_, i) =>
-    i < 12 ? `${months[i]} '${String(d.year).slice(-2)}` : `Jan '${String(d.year + 1).slice(-2)}`
+    `${monthName(d, i)} '${String(monthOf(d, i).year).slice(-2)}`
   );
-  const fcSlot = n; // Immediately after last record (index 8 for JNU = Sep '26; index 12 for VKU/KMUTNB = Jan '25)
+  const fcSlot = n; // Immediately after last record (index 12 for a full year of readings)
   const baseSeries = Array.from({ length: totalSlots }, (_, i) => (i >= 1 && i < n ? d.load[i - 1] : i === fcSlot ? fc.baselineNextKwh : null));
 
   const vals = [
@@ -665,7 +671,7 @@ function homeUI(d, s, r, fit, fc) {
   const jumpDir = fit.biggestJumpDelta >= 0 ? "rose" : "dropped";
   const jumpText =
     d.load.length >= 2
-      ? `<b>What changed:</b> Daily-average use ${jumpDir} by <b>${fit.biggestJumpDelta >= 0 ? "+" : ""}${fmt(fit.biggestJumpDelta, 0)} kWh/day</b> in <b>${months[fit.biggestJumpIdx]} ${d.year}</b> vs ${months[fit.biggestJumpIdx - 1]}; highest intensity occurred in <b>${months[fit.peak]}</b> (${fmt(fit.daily[fit.peak], 0)} kWh/day · ${fmt(d.load[fit.peak], 0)} kWh total).`
+      ? `<b>What changed:</b> Daily-average use ${jumpDir} by <b>${fit.biggestJumpDelta >= 0 ? "+" : ""}${fmt(fit.biggestJumpDelta, 0)} kWh/day</b> in <b>${monthLabel(d, fit.biggestJumpIdx)}</b> vs ${monthName(d, fit.biggestJumpIdx - 1)}; highest intensity occurred in <b>${monthName(d, fit.peak)}</b> (${fmt(fit.daily[fit.peak], 0)} kWh/day · ${fmt(d.load[fit.peak], 0)} kWh total).`
       : `<b>Single month recorded:</b> ${fmt(d.load[0], 0)} kWh (${fmt(fit.daily[0], 0)} kWh/day).`;
 
   const actionTitle =
@@ -718,7 +724,7 @@ function homeUI(d, s, r, fit, fc) {
             ["Period", "Data status", "Days", "Electricity (kWh)", "Avg (kWh/day)", "Last-month baseline (kWh)"],
             [
               ...d.load.map((v, i) => [
-                `${months[i]} ${d.year}`,
+                monthLabel(d, i),
                 d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
                 d.days[i],
                 fmt(v, 0),
@@ -736,7 +742,7 @@ function homeUI(d, s, r, fit, fc) {
                       fmt(fc.baselineNextKwh, 0),
                     ],
                     ...Array.from({ length: 11 - d.load.length }, (_, k) => [
-                      `${months[d.load.length + 1 + k]} ${d.year}`,
+                      `${monthLabel(d, d.load.length + 1 + k)}`,
                       "Missing (unrecorded gap)",
                       d.days[d.load.length + 1 + k],
                       "—",
@@ -972,10 +978,10 @@ function auditUI(d, s, r, fit, fc) {
         <div class="row3">
           <div><small>Total period energy</small><b>${fmt(r.base, 0)} kWh</b></div>
           <div><small>Daily average (${totalDays} d)</small><b>${fmt(r.base / totalDays, 1)} kWh/d</b></div>
-          <div><small>Highest daily-avg month</small><b>${months[fit.peak]} · ${fmt(fit.daily[fit.peak], 0)} kWh/d</b></div>
+          <div><small>Highest daily-avg month</small><b>${monthName(d, fit.peak)} · ${fmt(fit.daily[fit.peak], 0)} kWh/d</b></div>
         </div>
         <div class="callout">
-          <strong>Monthly energy (kWh) vs. instantaneous peak power (kW):</strong> ${months[fit.peak]} had the highest daily-average electrical energy consumption (${fmt(d.load[fit.peak], 0)} kWh ÷ ${d.days[fit.peak]} days). True 15-minute peak power (kW) requires interval meter logs (see Reference Lab).
+          <strong>Monthly energy (kWh) vs. instantaneous peak power (kW):</strong> ${monthName(d, fit.peak)} had the highest daily-average electrical energy consumption (${fmt(d.load[fit.peak], 0)} kWh ÷ ${d.days[fit.peak]} days). True 15-minute peak power (kW) requires interval meter logs (see Reference Lab).
         </div>
         ${renderMvpBuildingScope(d)}
         ${renderEndUseSection(d, s)}
@@ -1008,11 +1014,11 @@ function auditUI(d, s, r, fit, fc) {
                 <strong>Winning method (${fc.sampleCount} identical test months): ${escapeHtml(fc.winnerLabel)}.</strong>
                 ${
                   fc.baselineWon
-                    ? `Last month's total beat the expanding daily-mean by ${fmt(fc.candidateMaeKwh - fc.baselineMaeKwh, 0)} kWh MAE (${fmt(fc.baselineWapePct, 1)}% vs ${fmt(fc.candidateWapePct, 1)}% WAPE), so Synergy uses the baseline (${fmt(fc.baselineNextKwh, 0)} kWh) rather than forcing a higher-error model.`
-                    : `Expanding daily-mean × calendar days beat last-month repeat by ${fmt(fc.baselineMaeKwh - fc.candidateMaeKwh, 0)} kWh MAE (${fmt(fc.candidateWapePct, 1)}% vs ${fmt(fc.baselineWapePct, 1)}% WAPE).`
+                    ? `Last month's total beat the expanding daily-mean by ${fmt(fc.candidateMaeKwh - fc.baselineMaeKwh, 0)} kWh MAE, so Synergy uses the baseline (${fmt(fc.baselineNextKwh, 0)} kWh) rather than forcing a higher-error model.`
+                    : `Expanding daily-mean × calendar days beat last-month repeat by ${fmt(fc.baselineMaeKwh - fc.candidateMaeKwh, 0)} kWh MAE.`
                 }
                 <br/><small>${forecastEvidence(d,fc)}</small>
-                <p>Calendar-adjusted repeat (audit benchmark): ${fmt(fc.calendarMaeKwh, 0)} kWh MAE · ${fc.calendarWapePct == null ? "WAPE unavailable" : fmt(fc.calendarWapePct, 1) + "% WAPE"}.</p>
+                <p>Calendar-adjusted repeat (audit benchmark): ${fmt(fc.calendarMaeKwh, 0)} kWh MAE.</p>
               </div>
               <details style="margin-top:8px">
                 <summary>Inspect ${fc.sampleCount} chronological backtest steps (kWh)</summary>
@@ -1038,7 +1044,7 @@ function auditUI(d, s, r, fit, fc) {
           <summary>Retrospective diagnostic · Leave-one-month-out temperature fit (non-forecast)</summary>
           ${
             fit.pred
-              ? `<p style="margin-top:6px">Retrospective screening holding out one month at a time against observed monthly °C (&lt;18 °C heating, &gt;24 °C cooling). <b>Weather WAPE: ${fmt(fit.weather, 1)}%</b> vs <b>Leave-one-out mean WAPE: ${fmt(fit.simple, 1)}%</b>. Fitted cooling slope: <b>${fmt(fit.coolingSlopeKwhDayC, 1)} kWh/day/°C</b> (${fit.coolingMonthsCount} months &gt;24 °C). Largest positive residual: <b>${months[fit.flag]} (+${fmt(fit.delta[fit.flag], 0)} kWh/day)</b>. Never used for future forecasting or causal climate claims.</p>`
+              ? `<p style="margin-top:6px">Retrospective screening holding out one month at a time against observed monthly °C (&lt;18 °C heating, &gt;24 °C cooling). Fitted cooling slope: <b>${fmt(fit.coolingSlopeKwhDayC, 1)} kWh/day/°C</b> (${fit.coolingMonthsCount} months &gt;24 °C). Largest positive residual: <b>${monthName(d, fit.flag)} (+${fmt(fit.delta[fit.flag], 0)} kWh/day)</b>. Never used for future forecasting or causal climate claims.</p>`
               : `<p style="margin-top:6px">Unavailable — requires at least 8 months with matched monthly mean temperature.</p>`
           }
         </details>
@@ -1120,7 +1126,7 @@ function auditUI(d, s, r, fit, fc) {
       `Monthly electricity & temperature ledger · ${d.title} (${period(d)})`,
       ["Month", "Status", "Days", "Energy (kWh)", "Daily avg (kWh/d)", "Mean °C", "MoM Δ (kWh/d)", "Retrospective ref (kWh/d)"],
       d.load.map((v, i) => [
-        `${months[i]} ${d.year}`,
+        monthLabel(d, i),
         d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
         d.days[i],
         fmt(v, 0),
@@ -1549,7 +1555,7 @@ function updatePlan() {
         .map(
           (x, i) =>
             "<tr>" +
-            [months[i], fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)]
+            [monthName(d, i), fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)]
               .map((v, idx) => `<td class="${idx ? "num" : ""}">${v}</td>`)
               .join("") +
             "</tr>"
@@ -1791,7 +1797,7 @@ function solarUI(d, s, r) {
       <div id="solarResourceTable" style="margin-top:12px">
         ${grid(
           ["Month", "Mean daily GHI (kWh/m²)", "PV generated (kWh)", "Direct on-site use (kWh)", "Uncredited surplus (kWh)"],
-          r.rows.map((x, i) => [months[i], fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)])
+          r.rows.map((x, i) => [monthName(d, i), fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)])
         )}
       </div>
     </details>
@@ -2013,7 +2019,7 @@ function reportUI(d, s, r, fit, fc) {
         ${grid(
           ["Month", "Baseline (kWh)", "Op. saved (kWh)", "PV generated (kWh)", "PV direct used (kWh)", "PV surplus (kWh)", "Remaining grid (kWh)"],
           r.rows.map((x, i) => [
-            `${months[i]} ${d.year}`,
+            monthLabel(d, i),
             ...[x.base, x.saved, x.pv, x.used, x.excess, x.grid].map((v) => fmt(v, 1)),
           ])
         )}
@@ -2056,7 +2062,7 @@ function ask(q) {
           ? `Active operational intervention reaches the ${s.goal}% target with 0 solar modules.`
           : `${fmt(need, 0)} modules (${fmt(need * 2, 0)} m² usable roof) are needed to reach the ${s.goal}% target (${r.panels} modules currently configured).`
       : /month|why|peak|forecast/i.test(q)
-        ? `${months[f.peak]} ${d.year} had the highest daily consumption (${fmt(f.daily[f.peak], 0)} kWh/day). Next-month forecast for ${fc.nextMonthLabel} is ${fmt(fc.forecastKwh, 0)} kWh (${fc.winnerLabel}).`
+        ? `${monthLabel(d, f.peak)} had the highest daily consumption (${fmt(f.daily[f.peak], 0)} kWh/day). Next-month forecast for ${fc.nextMonthLabel} is ${fmt(fc.forecastKwh, 0)} kWh (${fc.winnerLabel}).`
         : /circular|fixture|recycl|reuse/i.test(q)
           ? `${s.keptCount} fixtures retained + ${s.reusedCount} reused + ${s.recycleCount} sent for recycling + ${s.disposedCount} disposed (${s.origFixtures} original; ${s.newUnitsCount} new procured).`
           : /hot|heat|temp|climate/i.test(q)

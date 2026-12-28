@@ -82,7 +82,7 @@ University facility managers often have past electricity bills but no clear view
 
 Người quản lý cơ sở vật chất thường có hóa đơn điện nhưng chưa biết nên làm gì trước. **Synergy** dùng các số liệu đó để dự báo tháng tới, ước tính phát thải CO₂ và chọn một việc có thể thử ở quy mô nhỏ trước khi đầu tư.
 
-> **Note / Lưu ý:** Savings are *estimates*, not measured results. KMUTNB electricity data is **simulated**, and JNU covers only 8 months. Mức tiết kiệm là *ước tính*, chưa phải kết quả đo. Số liệu điện của KMUTNB là **mô phỏng**, còn JNU mới có 8 tháng.
+> **Note / Lưu ý:** Savings are *estimates*, not measured results. KMUTNB electricity data is **simulated**, and JNU is a single site meter. Mức tiết kiệm là *ước tính*, chưa phải kết quả đo. Số liệu điện của KMUTNB là **mô phỏng**, còn JNU là một công tơ khu đất.
 
 ### Features / Tính năng
 
@@ -248,12 +248,13 @@ The tests cover the calculations, the shared scenario, the layout at several scr
 | Dataset | Coverage | Status |
 |---|---|---|
 | VKU, Da Nang | 1,391,056 kWh, 12 months of 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) | Reported |
-| JNU Ara Lot 1, Jeju | 1,897,838 kWh, Jan–Aug 2026. Missing months stay empty | Reported, partial |
+| JNU Ara Lot 1, Jeju | 2,821,834 kWh, Sep 2025 to Aug 2026; 44 months from Jan 2023 test the forecast (MOLIT Architecture HUB) | Reported |
 | KMUTNB, Bangkok | 900,331 kWh, 12 months of 2024, for three imagined buildings (27,000 m²) | **Simulated** |
 | Roof outlines | 107 named buildings (12 VKU, 56 JNU, 39 KMUTNB) from [OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Not surveyed |
 | Sunlight | [NASA POWER](https://power.larc.nasa.gov/) monthly averages, 2001–2025 | Reference |
 
-* JNU lists two street addresses under one lot ID, so the meter boundary still needs checking.
+* JNU lists three street addresses under one lot ID, so the meter boundary still needs checking.
+* Figures and their sources live in [js/campuses.js](js/campuses.js). The [data audit](docs/AUDIT-REPORT.md) lists what is still open.
 * See the [roof data notes](data/README.md) for methods and limits.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
@@ -286,10 +287,10 @@ Scores are WAPE: total error divided by total electricity, lower is better. **Bo
 | Campus | Test months | Repeat last month | Average daily use | Last month, adjusted for days |
 |---|---:|---:|---:|---:|
 | VKU 2024 | 10 | **15.23%** | 18.26% | 15.41% |
-| JNU Ara, Jan–Aug 2026 | 6 | 9.67% | **8.69%** | 7.84% |
+| JNU Ara, Jan 2023–Aug 2026 | 42 | **8.84%** | 12.15% | 8.25% |
 | KMUTNB 2024 (simulated) | 10 | **19.32%** | 23.35% | 21.47% |
 
-The app picks between the first two methods; the third is only a benchmark, even though it scores better on JNU. The records are short and the same months were used to pick the method, so treat the scores as a rough guide.
+The app picks between the first two methods; the third is only a benchmark, even though it scores better on JNU. Most records are short and the same months were used to pick the method, so treat the scores as a rough guide.
 
 **Next-day hourly forecast / Dự báo theo giờ.** Two public datasets, not data from the three campuses.
 
@@ -308,7 +309,7 @@ The app picks between the first two methods; the third is only a benchmark, even
 |---|---|
 | Demo | [2-minute demo script](docs/DEMO-SCRIPT.md) &middot; [Demo 2 phút (VI)](docs/DEMO-2-PHUT.md) |
 | Design | [UX audit](docs/UX-AUDIT.md) &middot; [UX redesign](docs/UX-REDESIGN.md) &middot; [Design system](docs/DESIGN-SYSTEM.md) &middot; [Motion design](docs/MOTION-DESIGN.md) |
-| Quality | [UI tests](tests/README.md) &middot; [Earlier test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
+| Quality | [Data audit](docs/AUDIT-REPORT.md) &middot; [Workspace guide](docs/WORKSPACE-GUIDE.md) &middot; [UI tests](tests/README.md) &middot; [Earlier test results](docs/TEST-RESULTS.md) &middot; [Performance](docs/PERFORMANCE.md) |
 | Credits | [Asset and dataset credits](docs/ASSET-CREDITS.md) &middot; [Image credits](field/credits.html) |
 | Team notes (VI) | [Tiến độ](docs/PROGRESS.md) &middot; [Bàn giao UX/UI](docs/UX-UI-HANDOFF.md) &middot; [Cấu hình đăng nhập (đã gỡ)](docs/AUTH-SETUP.md) |
 

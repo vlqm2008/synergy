@@ -62,14 +62,19 @@ async function billText(file) {
 function billDialog() {
   const d = campusData(),
     modal = $("#modal");
+  // The form runs January to December, so prefill the latest year by calendar month, never by position.
+  const fillYear = monthOf(d, d.load.length - 1).year;
+  const fill = months.map((_, month) => d.load.find((__, j) => monthOf(d, j).year === fillYear && monthOf(d, j).month === month));
+  const filled = fill.findIndex((v) => v === undefined);
+  const fillCount = filled < 0 ? 12 : filled;
   modal.innerHTML = `<form id="billform"><div class="line"><h2>${d.title} · Monthly electricity</h2><button type="button" aria-label="Close" onclick="this.closest('dialog').close()">${I("x")}</button></div>
 <p>Edit the readings or import a file. Documents stay on this device. Confirm the bill period and decimal separators before applying. Data expires on refresh.</p>
 <div class="line"><a href="#" id="tmpl">${I("download")} CSV template</a><span class="pill done">Local processing</span></div>
 <label>CSV, monthly PDF or image<input type="file" id="billFile" accept=".csv,.pdf,.png,.jpg,.jpeg" multiple></label>
 <small>One bill per PDF. Reads the first three pages of text or scans the first page in English. OCR needs the hosted site. Up to 12 files.</small>
 <div id="billmsg" role="status"></div>
-<div class="billFields"><label>Year<input id="cy" required type="number" min="2000" max="2100" value="${d.year}"></label><label>Months from January<select id="count">${list([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], d.load.length)}</select></label></div>
-<div id="bvals" class="billFields">${months.map((m, i) => `<label>${m} · kWh<input required type="number" min="0" max="1000000000" step="any" id="b${i}" value="${d.load[i] ?? ""}"></label>`).join("")}</div>
+<div class="billFields"><label>Year<input id="cy" required type="number" min="2000" max="2100" value="${fillYear}"></label><label>Months from January<select id="count">${list([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], fillCount)}</select></label></div>
+<div id="bvals" class="billFields">${months.map((m, i) => `<label>${m} · kWh<input required type="number" min="0" max="1000000000" step="any" id="b${i}" value="${fill[i] ?? ""}"></label>`).join("")}</div>
 <p>Use a continuous January–December series or a partial year starting in January. Changing the source year disables the weather model.</p><button class="primary" id="confirmBill">Confirm readings</button></form>`;
   const count = $("#count"),
     year = $("#cy"),
@@ -89,7 +94,7 @@ function billDialog() {
     e.preventDefault();
     downloadRows(active + "-bills", [
       ["month", "kwh"],
-      ...d.load.map((v, i) => [d.year + "-" + pad(i + 1), v]),
+      ...fill.slice(0, fillCount).map((v, i) => [fillYear + "-" + pad(i + 1), v]),
     ]);
   };
   input.onchange = async () => {
@@ -210,16 +215,7 @@ function billDialog() {
       msg.textContent = "Enter at least one positive reading.";
       return;
     }
-    overrides[active] = {
-      load,
-      year: +year.value,
-      days: months.map((_, i) => new Date(+year.value, i + 1, 0).getDate()),
-      temp:
-        +year.value === network[active].year &&
-        load.length <= network[active].temp.length
-          ? network[active].temp.slice(0, load.length)
-          : null,
-    };
+    overrides[active] = sessionDataset(network[active], load, +year.value);
     modal.close();
     render();
     toast("Session readings applied");

@@ -114,7 +114,7 @@ test("the forecast is tested only on past months", () => {
 });
 
 test("campus totals and forecasts match the published figures", () => {
-  const expected = { vku: [1391056, 104934, 15.23], jnu: [1897838, 234301, 8.69], kmutnb: [900331, 79645, 19.32] };
+  const expected = { vku: [1391056, 104934, 15.23], jnu: [2821834, 252421, 8.84], kmutnb: [900331, 79645, 19.32] };
   for (const [key, [total, next, wape]] of Object.entries(expected)) {
     const d = app.network[key];
     const forecast = app.forecastNextMonth(d);

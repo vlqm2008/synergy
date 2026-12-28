@@ -258,21 +258,21 @@
 }
 .st-dot::before {
   content: "";
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 2px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
   background: var(--dot);
   transition: transform 0.18s ease;
 }
 .st-dot[data-campus="vku"] {
-  --dot: #c81e2b;
+  --dot: conic-gradient(#2b4c8c 0 33.33%, #f5931e 0 66.66%, #c81e2b 0);
 }
 .st-dot[data-campus="jnu"] {
-  --dot: #1f6fe0;
+  --dot: conic-gradient(#1e469b 0 33.33%, #00a0e9 0 66.66%, #62b62f 0);
 }
 .st-dot[data-campus="kmutnb"] {
-  --dot: #f5841e;
+  --dot: conic-gradient(#e86328 0 33.33%, #767a7e 0 66.66%, #1e8e1e 0);
 }
 .st-dot:hover::before {
   transform: scale(1.15);

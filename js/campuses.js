@@ -4,6 +4,7 @@ const network = {
     area: "Da Nang, Vietnam",
     country: "Vietnam",
     year: 2024,
+    start: "2024-01",
     kind: "Reported campus total",
     badge: "Reported",
     isSynthetic: false,
@@ -67,27 +68,37 @@ const network = {
     title: "JNU",
     area: "Jeju, South Korea",
     country: "South Korea",
-    year: 2026,
-    kind: "Partial site record",
-    badge: "Reported · Partial (8 mo)",
+    year: 2025,
+    start: "2025-09",
+    kind: "Reported site record",
+    badge: "Reported",
     isSynthetic: false,
-    isPartial: true,
+    isPartial: false,
     defaultWay: 286085051,
     scope:
-      "JNU ARA LOT1 · January to August 2026 only. Two street addresses appear under the same lot ID. Confirm the meter boundary before using this as a site baseline.",
+      "JNU Ara campus, lot 1 · monthly electricity, September 2025 to August 2026. Three street addresses appear under this lot. Confirm the meter boundary before using it as a site baseline.",
     boundaryNote:
-      "8 reported months (Jan–Aug 2026) on Ara Lot 1. Sep–Dec 2026 are unrecorded gaps — never silently annualized.",
-    load: [258108, 227861, 258775, 218931, 208212, 215659, 257871, 252421],
-    days: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+      "Latest 12 reported months on Ara Lot 1; 44 months (from January 2023) are used to test the forecast. Buildings on other lots are not included.",
+    // The full record from the team dataset. The figures shown are its latest 12 months.
+    history: {
+      start: "2023-01",
+      load: [
+        183288, 182419, 188795, 165913, 175589, 164612, 194686, 203529, 190651, 166848, 197383, 203330,
+        227508, 208531, 218044, 195983, 161689, 158954, 218259, 222164, 208712, 202225, 219723, 253647,
+        254466, 247543, 248478, 210796, 190409, 210482, 248885, 248598, 244391, 204705, 223273, 251627,
+        258108, 227861, 258775, 218931, 208212, 215659, 257871, 252421,
+      ],
+    },
+    days: [30, 31, 30, 31, 31, 28, 31, 30, 31, 30, 31, 31],
     ghi: [
-      2.0654, 2.8858, 4.0632, 4.8434, 5.1295, 4.5866, 4.7995, 4.9656, 4.1244,
-      3.6794, 2.5692, 1.915,
+      4.1244, 3.6794, 2.5692, 1.915, 2.0654, 2.8858, 4.0632, 4.8434, 5.1295,
+      4.5866, 4.7995, 4.9656,
     ],
     lat: 33.455,
     lon: 126.56,
     name: "Jeju National University",
     center: [33.45499, 126.56194],
-    temp: [5.9, 7.9, 10.7, 15.4, 19.5, 22.7, 28.8, 29.2],
+    temp: [27.1, 21.9, 14.4, 9.6, 5.9, 7.9, 10.7, 15.4, 19.5, 22.7, 28.8, 29.2],
     efPresets: [
       {
         id: "kr_2023_mcee",
@@ -99,7 +110,7 @@ const network = {
         units: "kg CO₂e/kWh",
         source: "Korea Ministry of Climate, Energy and Environment (2023 National Grid GHG Factor)",
         url: "https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598",
-        note: "Historical 2023 CO₂e factor applied to 2026 electricity; do not mix CO₂e with CO₂-only factors.",
+        note: "Historical 2023 CO₂e factor applied to 2025–2026 electricity; do not mix CO₂e with CO₂-only factors.",
       },
     ],
     endUse: null,
@@ -114,6 +125,7 @@ const network = {
     area: "Bangkok, Thailand",
     country: "Thailand",
     year: 2024,
+    start: "2024-01",
     kind: "Synthetic load",
     badge: "Simulated",
     isSynthetic: true,
@@ -179,6 +191,126 @@ const network = {
   },
 };
 
+// The JNU figures are the latest 12 months of its full record.
+network.jnu.load = network.jnu.history.load.slice(-network.jnu.days.length);
+
+/**
+ * What each dataset is, where it comes from and how far it can be trusted.
+ * The figures live in `network` above; every screen reads both from this file.
+ */
+const manifest = {
+  vku: {
+    source: "University of Danang · VKU monthly electricity totals, 2024",
+    coverage: { start: "2024-01", end: "2024-12" },
+    unit: "kWh",
+    status: "reported",
+    geographicScope: { country: "Vietnam", city: "Da Nang", meter: "Whole institution" },
+    visualScope: { city: "Da Nang", subject: "VKU administration building (approximate 3D model)" },
+    caveats: ["No building or end-use sub-metering."],
+  },
+  jnu: {
+    source: "MOLIT Architecture HUB, building electricity, 1 Ara-il-dong (Team 06 dataset, retrieved 2026-12-17)",
+    coverage: { start: "2025-09", end: "2026-08" },
+    unit: "kWh",
+    status: "reported",
+    geographicScope: { country: "South Korea", city: "Jeju", meter: "Ara campus lot 1" },
+    visualScope: { city: "Jeju", subject: "JNU administration building (approximate 3D model)" },
+    caveats: [
+      "One main lot; buildings on other lots may be missing.",
+      "The record moves between three street addresses of the same lot.",
+      "Only January to August 2026 was checked against the original CSV.",
+    ],
+  },
+  kmutnb: {
+    source: "Team 06 synthetic daily dataset, three buildings (B001–B003)",
+    coverage: { start: "2024-01", end: "2024-12" },
+    unit: "kWh",
+    status: "simulated",
+    geographicScope: { country: "Thailand", city: "Bangkok", meter: "Three simulated buildings" },
+    visualScope: { city: "Rayong", subject: "KMUTNB Rayong campus video and 3D model" },
+    caveats: ["Simulated, not measured at KMUTNB."],
+  },
+};
+
+const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const UNIT_TO_KWH = { kWh: 1, MWh: 1000, GWh: 1000000 };
+
+/** Calendar position of reading `i` (0 is the first reading; negative and later positions work too). */
+function monthOf(d, i) {
+  const [year, month] = (d.start || `${d.year}-01`).split("-").map(Number);
+  const total = year * 12 + month - 1 + i;
+  return { year: Math.floor(total / 12), month: ((total % 12) + 12) % 12 };
+}
+const monthName = (d, i) => MONTH_ABBR[monthOf(d, i).month];
+const monthLabel = (d, i) => `${monthName(d, i)} ${monthOf(d, i).year}`;
+const monthIso = (d, i) => `${monthOf(d, i).year}-${String(monthOf(d, i).month + 1).padStart(2, "0")}`;
+const daysInMonth = (d, i) => new Date(monthOf(d, i).year, monthOf(d, i).month + 1, 0).getDate();
+const periodLabel = (d) =>
+  d.load.length > 1 ? `${monthLabel(d, 0)} – ${monthLabel(d, d.load.length - 1)}` : monthLabel(d, 0);
+
+/** Converts a reading to kWh. An unknown unit is an error, never a guess. */
+function toKwh(value, unit = "kWh") {
+  if (!Object.hasOwn(UNIT_TO_KWH, unit)) throw new Error(`Unknown energy unit "${unit}". Use kWh, MWh or GWh.`);
+  return Number(value) * UNIT_TO_KWH[unit];
+}
+
+/**
+ * Checks a dataset against its manifest. Returns what does not line up instead of merging it silently.
+ * "error" means a figure could be wrong; "warning" means it needs a person to confirm it.
+ */
+function validateDataset(d, m) {
+  const issues = [];
+  const add = (level, code, message) => issues.push({ level, code, message });
+  if (!m) return [{ level: "error", code: "manifest-missing", message: "This dataset has no manifest." }];
+  for (const field of ["source", "coverage", "unit", "geographicScope", "visualScope", "caveats"]) {
+    if (!m[field]) add("error", "metadata-missing", `The manifest has no ${field}.`);
+  }
+  if (!Object.hasOwn(UNIT_TO_KWH, m.unit)) add("error", "unit-unknown", `Unit "${m.unit}" is not supported.`);
+  const n = d.load.length;
+  if (!n || d.load.some((v) => !Number.isFinite(v) || v < 0)) add("error", "reading-invalid", "Readings must be nonnegative numbers.");
+  if (d.days.length < n || d.load.some((_, i) => d.days[i] !== daysInMonth(d, i))) {
+    add("error", "days-mismatch", "Day counts do not match the calendar months of the readings.");
+  }
+  if (m.coverage && n && (m.coverage.start !== monthIso(d, 0) || m.coverage.end !== monthIso(d, n - 1))) {
+    add("error", "coverage-mismatch", `The manifest covers ${m.coverage.start} to ${m.coverage.end}; the readings cover ${monthIso(d, 0)} to ${monthIso(d, n - 1)}.`);
+  }
+  if (d.temp && d.temp.length < n) add("warning", "temperature-short", "Monthly temperature does not cover every reading.");
+  if (!d.temp) add("warning", "temperature-missing", "No temperature series matches these months, so weather checks are off.");
+  if (m.geographicScope && m.geographicScope.country !== d.country) add("error", "country-mismatch", "The manifest and the readings name different countries.");
+  for (const factor of d.efPresets || []) {
+    if (factor.country !== d.country) add("error", "factor-country", `Grid factor ${factor.id} is for ${factor.country}.`);
+  }
+  if (m.visualScope && m.geographicScope && m.visualScope.city !== m.geographicScope.city) {
+    add("warning", "scope-mismatch", `Pictures and 3D model show ${m.visualScope.city}; the readings describe ${m.geographicScope.city}.`);
+  }
+  return issues;
+}
+
+/** The checks for the source data, or for bills typed in during this session. */
+function dataIssues(d, m, sessionBills) {
+  if (!sessionBills) return validateDataset(d, m);
+  const issues = [
+    { level: "warning", code: "session-bills", message: "These readings replace the source record for this session. Its source and coverage no longer apply." },
+  ];
+  if (!sessionBills.temp) issues.push({ level: "warning", code: "temperature-missing", message: "No temperature series matches these months, so weather checks are off." });
+  return issues;
+}
+
+/**
+ * Bills typed in by a user start in January of `year`. Sun and temperature are matched by calendar month,
+ * never by position, and the source history is dropped so the two records are not mixed.
+ */
+function sessionDataset(base, load, year) {
+  const data = { year, start: `${year}-01`, load, history: null };
+  const at = Array.from({ length: 12 }, (_, i) => i);
+  const sourceIndex = (i) => base.load.findIndex((_, j) => monthIso(base, j) === monthIso(data, i));
+  data.days = at.map((i) => daysInMonth(data, i));
+  data.ghi = at.map((i) => base.ghi[base.ghi.findIndex((_, j) => monthOf(base, j).month === i)]);
+  const temps = load.map((_, i) => base.temp?.[sourceIndex(i)]);
+  data.temp = temps.every(Number.isFinite) ? temps : null;
+  return data;
+}
+
 const campusBrands = {
   vku: {
     logo: "assets/logos/vku-logo.png",
@@ -219,5 +351,5 @@ function renderCampusSwatches(k = active) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { network, campusBrands };
+  module.exports = { network, manifest, campusBrands, monthOf, monthLabel, periodLabel, toKwh, validateDataset, dataIssues, sessionDataset };
 }

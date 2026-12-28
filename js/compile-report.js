@@ -36,11 +36,11 @@ function compileChart({ d, fit }) {
   const top = Math.max(...fit.daily);
   return `<div class="cr-chart">
     <span class="cr-label">Average daily use by month (kWh/day)</span>
-    <div class="cr-bars" role="img" aria-label="Average daily electricity use for ${d.title}, highest in ${months[fit.peak]}">
+    <div class="cr-bars" role="img" aria-label="Average daily electricity use for ${d.title}, highest in ${monthName(d, fit.peak)}">
       ${fit.daily
         .map(
           (value, i) => `<div class="cr-bar${i === fit.peak ? " is-peak" : ""}">
-        <span>${fmt(value, 0)}</span><i style="flex-grow:${(value / top).toFixed(4)}"></i><b>${months[i]}</b>
+        <span>${fmt(value, 0)}</span><i style="flex-grow:${(value / top).toFixed(4)}"></i><b>${monthName(d, i)}</b>
       </div>`
         )
         .join("")}
@@ -51,7 +51,7 @@ function compileChart({ d, fit }) {
 function compileSection(report) {
   const { key, d, r, choice, est, fit, fc, tariff, extras } = report;
   const brand = campusBrands[key];
-  const accuracy = fc.selectedWapePct == null ? "naive repeat" : `${fmt(fc.selectedWapePct, 1)}% WAPE, ${fc.sampleCount} test months`;
+  const accuracy = fc.scoresSuppressed ? "naive repeat" : `${fc.sampleCount} test months`;
   const details = [
     ["Next month", `${fc.nextMonthLabel}: ${fmt(fc.forecastKwh, 0)} kWh (${accuracy})`],
     ["Grid factor", est.emissions.available ? est.ef.label : "Not set, so emissions are left out"],
