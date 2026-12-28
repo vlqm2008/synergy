@@ -231,6 +231,12 @@ function updateMonthReadout(index, isForecast = false) {
   });
 }
 
+const CAMPUS_LABELS = { vku: "VKU · Da Nang", jnu: "JNU Ara · Jeju", kmutnb: "KMUTNB · Bangkok" };
+const METER_SCOPE = {
+  en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter", kmutnb: "Three simulated buildings" },
+  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1", kmutnb: "Ba tòa nhà mô phỏng" }
+};
+
 function setCampus(id) {
   const match = campusRecords.find((record) => record.id === id);
   if (!match) return;
@@ -269,7 +275,6 @@ function setCampus(id) {
   }
 
   // Sync all campus switch buttons & hero rail
-  $("#model-campus").value = id;
   $$("[data-campus]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.campus === campus.id))
   );
@@ -374,6 +379,10 @@ function setCampus(id) {
   // Story chapters 1-2 & HUD badges
   const buildingName = isVi ? modelProfiles[id].nameVi : modelProfiles[id].name;
   $("#model-name").textContent = buildingName;
+  $("#st-campus").textContent = CAMPUS_LABELS[id];
+  $("#st-status").textContent = isVi && vn ? vn.shortBadge : metadata.shortBadge;
+  $("#st-period").textContent = isVi ? `Tháng 1–${campus.load.length}/${campus.year}` : period(campus);
+  $("#st-scope").textContent = (isVi ? METER_SCOPE.vi : METER_SCOPE.en)[id];
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
   if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[peakIdx]} · ${intFmt.format(maxVal)} kWh`;
   if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${isVi && vn ? vn.shortBadge : metadata.shortBadge} · ~${metadata.wapeText}`;
@@ -624,10 +633,10 @@ function updateExperiment(animate = false) {
 
   // Sync Story HUD + Chapter 4
   $("#model-layer").textContent = info.layer;
-  $("#hud-impact").textContent = summary.hudImpact || summary.result.split(" · ")[0];
+  const impact = summary.hudImpact || summary.result.split(" · ")[0];
+  $("#hud-impact").textContent = impact;
+  $("#st-kpi-energy").textContent = impact;
   $("#hud-carbon").textContent = summary.carbonShort;
-  if ($("#ch4-result")) $("#ch4-result").textContent = `${summary.hudImpact || summary.result.split(" · ")[0]} · ${summary.carbonShort}`;
-  if ($("#ch4-formula")) $("#ch4-formula").textContent = summary.formula;
 
   // Sync Before / After Energy Shift Stage
   $("#shift-after-tag").textContent = info.afterTag;
@@ -821,52 +830,34 @@ let storyStep = 0;
 
 function showStep(index) {
   storyStep = index;
-  $$(".story-chapter").forEach((el, i) => el.classList.toggle("is-active", i === index));
-  $("#story-beat-pill").textContent = $(".story-chapter.is-active .chapter-num").textContent;
+  $$(".st-tabs [role=tab]").forEach((tab, i) => {
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
+    tab.classList.toggle("is-done", i < index);
+  });
+  $$(".st-step").forEach((panel, i) => { panel.hidden = i !== index; });
   model?.setStep(index);
 }
 
-/** The card being read decides what the 3D stage shows; on desktop the stage stays pinned beside the cards. */
-function installStoryScroll() {
-  const stageCol = $(".story-stage-col");
-  const layout = $(".story-layout");
-  const cards = $$(".story-chapter");
-  const pinned = matchMedia("(min-width: 901px)");
-  const last = cards.length - 1;
-
-  // The steps are spread evenly over the distance the stage stays pinned, so each one is seen next to it.
-  const pinRange = () => {
-    const top = parseFloat(getComputedStyle(stageCol).top) || 0;
-    return {
-      start: layout.getBoundingClientRect().top + scrollY - top,
-      length: layout.offsetHeight - stageCol.offsetHeight
-    };
-  };
-  const currentStep = () => {
-    if (pinned.matches) {
-      const { start, length } = pinRange();
-      return length > 0 ? Math.round(Math.max(0, Math.min(1, (scrollY - start) / length)) * last) : 0;
-    }
-    const passed = cards.filter((card) => card.getBoundingClientRect().top < innerHeight / 2).length;
-    return Math.max(0, passed - 1);
-  };
-
-  let frame = 0;
-  const follow = () => {
-    frame = 0;
-    const index = currentStep();
-    if (index !== storyStep) showStep(index);
-  };
-  window.addEventListener("scroll", () => { frame ||= requestAnimationFrame(follow); }, { passive: true });
-
-  showStep(0);
-  // The browser puts a linked card at the top of the window; scroll to where that card is the active one.
+/** Steps 01–04 are tabs beside the 3D stage; step 05 stays visible under them. */
+function installStoryTabs() {
+  const tabs = $$(".st-tabs [role=tab]");
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => showStep(index));
+    tab.addEventListener("keydown", (event) => {
+      const move = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (move === undefined) return;
+      event.preventDefault();
+      const next = (move + tabs.length) % tabs.length;
+      showStep(next);
+      tabs[next].focus();
+    });
+  });
+  // Older links point at one card each; open its step and bring the story into view.
   const linked = /^#chapter-([1-5])$/.exec(location.hash);
-  if (linked && pinned.matches) {
-    window.addEventListener("load", () => requestAnimationFrame(() => {
-      const { start, length } = pinRange();
-      window.scrollTo({ top: start + (length * (Number(linked[1]) - 1)) / last, behavior: "instant" });
-    }), { once: true });
+  showStep(linked ? Math.min(Number(linked[1]), tabs.length) - 1 : 0);
+  if (linked) {
+    window.addEventListener("load", () => requestAnimationFrame(() => $("#story").scrollIntoView({ behavior: "instant" })), { once: true });
   }
 }
 
@@ -982,7 +973,7 @@ function installHeroClips() {
 }
 
 function installStoryAndMotion() {
-  installStoryScroll();
+  installStoryTabs();
   installHeroClips();
   let scrollRaf = 0;
 
@@ -1065,6 +1056,46 @@ function installStoryAndMotion() {
   });
 }
 
+/**
+ * Press and hold the round handle, or anywhere on the arc, then drag: mouse, pen and finger.
+ * The range input underneath stays for keyboard and screen reader use.
+ */
+function installOrbitDrag(track, input) {
+  const handle = track.querySelector(".orbit-handle");
+  let pointer = null;
+  let grab = 0; // where on the handle it was picked up, so it does not jump under the finger
+
+  const follow = (event) => {
+    const box = track.getBoundingClientRect();
+    const share = Math.max(0, Math.min(1, (event.clientX - grab - box.left) / box.width));
+    input.value = String(Math.round(share * 360));
+    input.dispatchEvent(new Event("input"));
+  };
+  const release = (event) => {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    track.classList.remove("is-held");
+  };
+  track.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || pointer !== null) return;
+    event.preventDefault();
+    pointer = event.pointerId;
+    const box = handle.getBoundingClientRect();
+    grab = handle.contains(event.target) ? event.clientX - (box.left + box.width / 2) : 0;
+    track.setPointerCapture(pointer);
+    track.classList.add("is-held");
+    input.focus({ preventScroll: true, focusVisible: false });
+    follow(event);
+  });
+  track.addEventListener("pointermove", (event) => {
+    if (event.pointerId === pointer) follow(event);
+  });
+  track.addEventListener("pointerup", release);
+  track.addEventListener("pointercancel", release);
+  // A long press on a phone must hold the handle, not open a menu.
+  track.addEventListener("contextmenu", (event) => event.preventDefault());
+}
+
 async function loadModel() {
   if (model) return;
   const turn = $("#model-turn");
@@ -1103,6 +1134,7 @@ async function loadModel() {
     $("#orbit-hint").hidden = true;
     model.setAngle(Number(orbit.value));
   });
+  installOrbitDrag($("#orbit"), orbit);
   turn.addEventListener("click", () => model.setAutoRotate(!isPressed(turn)));
   floors.addEventListener("click", () => model.setSpread(!isPressed(floors)));
   wire.addEventListener("click", () => {
@@ -1118,7 +1150,6 @@ async function loadModel() {
 $$("[data-campus]").forEach((button) =>
   button.addEventListener("click", () => setCampus(button.dataset.campus))
 );
-$("#model-campus").addEventListener("change", (event) => setCampus(event.currentTarget.value));
 $$("[data-rail-campus]").forEach((button) =>
   button.addEventListener("click", () => pickHeroCampus(button.dataset.railCampus))
 );
@@ -1183,7 +1214,6 @@ if (
   status.textContent = "This link specifies an unknown campus. Choose VKU, JNU Ara, or KMUTNB to load reported records.";
   $("#campus-evidence").hidden = true;
   $("#campus-experiment").hidden = true;
-  $("#model-campus").value = "";
   $$("[data-campus]").forEach((button) => button.setAttribute("aria-pressed", "false"));
   $$("[data-workspace]").forEach((link) => {
     link.href = "./workspace.html#choose";

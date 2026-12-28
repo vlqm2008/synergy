@@ -101,6 +101,7 @@ export async function startBrowser() {
           const { data } = await call("Page.printToPDF", { preferCSSPageSize: true });
           return Buffer.from(data, "base64");
         },
+        touch: (type, touchPoints) => call("Input.dispatchTouchEvent", { type, touchPoints }),
         mouse: (type, x, y, extra = {}) => call("Input.dispatchMouseEvent", { type, x, y, ...extra }),
         close: async () => {
           listeners.delete(listen);

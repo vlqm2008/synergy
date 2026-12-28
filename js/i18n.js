@@ -1,4 +1,4 @@
-// Synergy Bilingual (VI / EN) UI Controller + Accessible Accordion Controller
+// Synergy Bilingual (VI / EN) UI Controller
 // Strictly translates UI chrome/headings/labels only — NEVER alters numerical data, kWh, WAPE, CO2 factors, or formulas.
 (function () {
   const LANG_KEY = "syn-lang-1";
@@ -25,7 +25,46 @@
       "steps.2.desc": "Compare 100 vs. 1,000 LED fixtures, warmer months (+°C), or fixture reuse.",
       "steps.3.title": "3. Export an A4 decision brief",
       "steps.3.desc": "Carry assumptions into Workspace to inspect 107 OSM roofs and print M&V plans.",
-      "story.eyebrow": "Interactive Architectural Narrative",
+      "ch1.tab": "Boundaries",
+      "ch2.tab": "Baseline",
+      "ch3.tab": "Intervene",
+      "ch4.tab": "Impact",
+      "ch1.status": "Data status",
+      "ch1.period": "Period",
+      "ch1.meter": "Meter scope",
+      "ch4.energy": "Electricity",
+      "ch4.carbon": "Carbon",
+      "fact.data.title": "Data coverage",
+      "fact.data.lead": "What each campus figure is based on.",
+      "fact.data.campus": "Campus",
+      "fact.data.kwh": "Electricity",
+      "fact.data.error": "Forecast error",
+      "fact.data.vku": "Reported · 2024",
+      "fact.data.jnu": "Reported · Jan–Aug 2026",
+      "fact.data.kmutnb": "Simulated · 2024",
+      "fact.data.vkuTest": "10 test months",
+      "fact.data.jnuTest": "6 test months",
+      "fact.roof.title": "Rooftops and forecasting",
+      "fact.roof.lead": "Screening tools that run in your browser.",
+      "fact.roof.unit": "mapped roof outlines",
+      "fact.roof.note": "Outlines from OpenStreetMap. Survey a roof on site before buying equipment. Hourly forecasting is tested on separate public datasets from SeoulTech and CU-BEMS.",
+      "fact.plan.title": "Verification plan",
+      "fact.plan.lead": "Four steps from estimate to confirmed saving.",
+      "fact.plan.s1": "Survey",
+      "fact.plan.d1": "Check lamp wattage and operating hours.",
+      "fact.plan.s2": "Pilot",
+      "fact.plan.d2": "Replace 100 lamps, about 3,200 kWh a year.",
+      "fact.plan.s3": "Measure",
+      "fact.plan.d3": "Meter the circuit before and after on matched days.",
+      "fact.plan.s4": "Scale",
+      "fact.plan.d4": "Expand only after the pilot saving is confirmed.",
+      "fact.plan.case": "VKU case study",
+      "foot.note1": "Savings are modeled estimates, not measured results. Confirm them with meter readings before and after any change.",
+      "foot.note2": "VKU figures are reported campus totals for 2024. JNU Ara covers eight reported months, January to August 2026. KMUTNB figures are simulated.",
+      "foot.note3": "3D buildings are approximate models. Roof outlines © OpenStreetMap contributors (ODbL 1.0).",
+      "foot.colCampus": "Campuses",
+      "foot.copyright": "Copyright © 2026 Synergy. All rights reserved.",
+      "story.eyebrow": "Interactive 3D story",
       "story.title": "From building massing to traceable impact.",
       "evidence.eyebrow": "Meter Evidence and Forecast Boundary",
       "evidence.title": "Read the meter<br>before you act.",
@@ -54,26 +93,22 @@
       "story.approx": "Approximate model · Campus-level meter boundary",
       "model.rotate": "Rotate",
       "orbit.slider": "Rotate the building 360 degrees",
-      "orbit.hint": "Drag with the mouse, or scroll, to look around",
+      "orbit.hint": "Drag or scroll to look around",
       "model.floors": "Separate floors",
       "model.wire": "Wireframe",
-      "ch1.num": "01 · Boundaries",
-      "ch1.title": "Ground the model in real meter scope.",
-      "ch1.desc": "Synergy pairs each administration building with its true evidence boundary — separating full reported totals (VKU) from partial records (JNU Ara) and simulations (KMUTNB).",
-      "ch2.num": "02 · Baseline",
-      "ch2.title": "Separate floors to inspect daily load.",
-      "ch2.desc": "Floor plates separate to highlight daily load intensity and seasonal peaks without claiming room-level sub-meters where only campus bills exist.",
+      "ch1.title": "Know what the meter covers.",
+      "ch1.desc": "One building on screen, one campus electricity record behind it.",
+      "ch2.title": "Start from daily use.",
+      "ch2.desc": "Floors open up while you read the baseline. Figures are campus totals, not room meters.",
       "ch2.dailyLabel": "Daily intensity",
       "ch2.peakLabel": "Peak recorded month",
-      "ch3.num": "03 · Intervene",
-      "ch3.title": "Test one transparent operational lever.",
-      "ch3.desc": "Choose a single physical change — LED lighting, a +2 °C warmer month, or circular fixture reuse — and see the circuit respond live.",
+      "ch3.title": "Test one change.",
+      "ch3.desc": "Pick a scenario and watch the building respond.",
       "ch3.pillLight": "Lighting (40W → 24W)",
       "ch3.pillHeat": "Warmer month (+2 °C)",
       "ch3.pillReuse": "Circular reuse (100 units)",
-      "ch4.num": "04 · Impact",
-      "ch4.title": "Verify the math before investing.",
-      "ch4.desc": "Every kWh and Scope-2 carbon estimate prints its exact formula beside the chronological forecast error (WAPE).",
+      "ch4.title": "See the expected effect.",
+      "ch4.desc": "A planning estimate for the chosen scenario. Meter readings confirm it later.",
       "ch5.num": "05 · Action",
       "ch5.title": "Carry your plan into Workspace.",
       "ch5.desc": "Continue into Workspace to inspect expanding-window forecasts, 107 named OSM roof outlines, and print an A4 decision brief.",
@@ -113,12 +148,6 @@
       "note.dtSource": "Selected evidence",
       "note.dtResult": "Modeled result (potential)",
       "note.dtVerify": "On-site verification step",
-      "acc.1.q": "Data boundaries, coverage, and forecast accuracy (Reported · Partial · Simulated)",
-      "acc.1.a": "<strong>VKU (Da Nang, Vietnam · Reported 2024):</strong> 12 reported institutional monthly totals (1,391,056 kWh; May peak 140,420 kWh; ~15.2% WAPE across 10 chronological test months). <strong>JNU Ara (Jeju · Partial Jan–Aug 2026):</strong> 8 reported Ara Lot 1 readings (~8.7% WAPE across 6 test months; Sep–Dec 2026 remain explicit unrecorded gaps and are never annualized). <strong>KMUTNB (Bangkok · Simulated 2024):</strong> Synthetic 3-building scenario covering Academic (B001), Laboratory (B002), and Office (B003) (~19.3% WAPE across 10 simulated test months).",
-      "acc.2.q": "107 OpenStreetMap roof outlines and AI anomaly methodology",
-      "acc.2.a": "Rooftop screening includes 107 named OpenStreetMap building outlines (12 VKU, 56 JNU, 39 KMUTNB; ODbL 1.0) requiring field survey before engineering procurement. Hourly 24h day-ahead ML forecasting and anomaly detection are demonstrated on <strong>SeoulTech</strong> and <strong>CU-BEMS (Thailand)</strong> benchmark datasets in Workspace and clearly labeled as separate method-validation datasets. Local calculations run 100% offline by default.",
-      "acc.3.q": "4-step Net-Zero rollout and physical verification (M&V) protocol",
-      "acc.3.a": "<strong>01 Survey:</strong> verify lamp power (W) and operating hours. <strong>02 Pilot:</strong> retrofit 100 fixtures (~3,200 kWh/yr potential; ~2.1 t CO₂/yr Scope 2 at Vietnam grid factor 0.6592 kg CO₂/kWh). <strong>03 Measure:</strong> sub-meter the pilot circuit on matched occupied days before and after replacement to confirm actual savings. <strong>04 Scale:</strong> expand to 1,000+ fixtures (~21.1 t CO₂/yr potential) only after pilot savings are confirmed. <a href=\"./workspace.html#sources\">Workspace data sources</a> · <a href=\"./field/credits.html\">Image credits</a> · <a href=\"./workspace.html#case\">VKU case study</a>",
       "team.eyebrow": "Cross-Campus Collaboration · VKU · KMUTNB · JNU",
       "team.title": "Meet Team 06",
       "team.sub": "Five students across Vietnam, Thailand, and South Korea collaborating on low-carbon university energy monitoring and decision support.",
@@ -130,7 +159,6 @@
       "team.m3.major": "AI & Data Science",
       "team.m4.major": "AI & Data Science",
       "team.m5.major": "Tourism Development",
-      "foot.mission": "AI-powered energy monitoring and decision support for low-carbon university buildings in Vietnam (VKU) with regional benchmarks (JNU Ara, KMUTNB).",
       "foot.partners": "Participating organizations",
       "foot.colExplore": "Explore",
       "foot.colWorkspace": "Workspace",
@@ -140,10 +168,8 @@
       "foot.wsSolar": "Solar Map (107 roofs)",
       "foot.wsReport": "A4 Decision Report",
       "foot.sources": "Data sources",
-      "foot.tools": "Explore tools",
       "foot.credits": "Image credits",
       "foot.github": "GitHub",
-      "foot.legal": "Global Net-Zero AI Co-Lab and Hackathon 2026 · Team 06 · VKU · JNU · KMUTNB",
       "lang.label": "EN",
       "lang.aria": "Switch language to Vietnamese"
     },
@@ -168,7 +194,46 @@
       "steps.2.desc": "So sánh 100 vs. 1,000 bóng LED, tháng nóng hơn (+°C) hoặc tái sử dụng thiết bị.",
       "steps.3.title": "3. Xuất báo cáo quyết định A4",
       "steps.3.desc": "Mang giả định vào Workspace để xem 107 mái nhà OSM và in kế hoạch kiểm chứng M&V.",
-      "story.eyebrow": "Mô hình kiến trúc tương tác",
+      "ch1.tab": "Phạm vi",
+      "ch2.tab": "Nền",
+      "ch3.tab": "Can thiệp",
+      "ch4.tab": "Tác động",
+      "ch1.status": "Trạng thái dữ liệu",
+      "ch1.period": "Kỳ dữ liệu",
+      "ch1.meter": "Phạm vi công tơ",
+      "ch4.energy": "Điện năng",
+      "ch4.carbon": "Phát thải",
+      "fact.data.title": "Phạm vi dữ liệu",
+      "fact.data.lead": "Số liệu của từng trường dựa trên gì.",
+      "fact.data.campus": "Trường",
+      "fact.data.kwh": "Điện năng",
+      "fact.data.error": "Sai số dự báo",
+      "fact.data.vku": "Thực tế · 2024",
+      "fact.data.jnu": "Thực tế · T1–T8/2026",
+      "fact.data.kmutnb": "Mô phỏng · 2024",
+      "fact.data.vkuTest": "10 tháng kiểm thử",
+      "fact.data.jnuTest": "6 tháng kiểm thử",
+      "fact.roof.title": "Mái nhà và dự báo",
+      "fact.roof.lead": "Công cụ sàng lọc chạy ngay trên trình duyệt.",
+      "fact.roof.unit": "đường viền mái đã lập bản đồ",
+      "fact.roof.note": "Đường viền lấy từ OpenStreetMap. Cần khảo sát mái tại chỗ trước khi mua thiết bị. Dự báo theo giờ được kiểm thử trên dữ liệu công khai riêng của SeoulTech và CU-BEMS.",
+      "fact.plan.title": "Kế hoạch kiểm chứng",
+      "fact.plan.lead": "Bốn bước từ ước tính đến mức tiết kiệm được xác nhận.",
+      "fact.plan.s1": "Khảo sát",
+      "fact.plan.d1": "Kiểm tra công suất đèn và số giờ dùng.",
+      "fact.plan.s2": "Thí điểm",
+      "fact.plan.d2": "Thay 100 đèn, khoảng 3.200 kWh mỗi năm.",
+      "fact.plan.s3": "Đo lường",
+      "fact.plan.d3": "Đo mạch điện trước và sau trong các ngày tương đương.",
+      "fact.plan.s4": "Mở rộng",
+      "fact.plan.d4": "Chỉ mở rộng khi mức tiết kiệm thí điểm đã được xác nhận.",
+      "fact.plan.case": "Nghiên cứu điển hình VKU",
+      "foot.note1": "Mức tiết kiệm là ước tính mô hình, chưa phải kết quả đo. Cần xác nhận bằng số công tơ trước và sau khi thay đổi.",
+      "foot.note2": "Số liệu VKU là tổng điện toàn trường năm 2024. JNU Ara có tám tháng, từ tháng 1 đến tháng 8/2026. Số liệu KMUTNB là mô phỏng.",
+      "foot.note3": "Tòa nhà 3D là mô hình gần đúng. Đường viền mái © cộng đồng OpenStreetMap (ODbL 1.0).",
+      "foot.colCampus": "Trường",
+      "foot.copyright": "Bản quyền © 2026 Synergy. Bảo lưu mọi quyền.",
+      "story.eyebrow": "Câu chuyện 3D tương tác",
       "story.title": "Từ khối tòa nhà đến tác động đo đếm được.",
       "evidence.eyebrow": "Bằng chứng công tơ và giới hạn dự báo",
       "evidence.title": "Đọc công tơ<br>trước khi hành động.",
@@ -197,26 +262,22 @@
       "story.approx": "Mô hình 3D minh họa · Ranh giới công tơ cấp trường",
       "model.rotate": "Xoay",
       "orbit.slider": "Xoay tòa nhà 360 độ",
-      "orbit.hint": "Giữ và kéo chuột, hoặc lăn chuột, để xoay",
+      "orbit.hint": "Kéo hoặc cuộn để xoay",
       "model.floors": "Tách tầng",
       "model.wire": "Khung dây",
-      "ch1.num": "01 · Ranh giới đo",
-      "ch1.title": "Neo mô hình vào đúng phạm vi công tơ thực.",
-      "ch1.desc": "Synergy gắn mỗi tòa nhà với ranh giới dữ liệu thật — tách bạch số liệu toàn trường đã báo cáo (VKU), dữ liệu thiếu kỳ (JNU Ara) và kịch bản mô phỏng (KMUTNB).",
-      "ch2.num": "02 · Tải nền",
-      "ch2.title": "Tách tầng để xem cường độ điện theo ngày.",
-      "ch2.desc": "Các sàn tách lớp làm nổi bật cường độ tiêu thụ kWh/ngày và đỉnh mùa nóng mà không gán ghép giả định công tơ từng phòng khi chỉ có hóa đơn tổng.",
+      "ch1.title": "Biết công tơ đo những gì.",
+      "ch1.desc": "Một tòa nhà trên màn hình, phía sau là số điện của cả khuôn viên.",
+      "ch2.title": "Bắt đầu từ mức dùng mỗi ngày.",
+      "ch2.desc": "Các tầng tách ra khi bạn xem số liệu nền. Đây là tổng toàn trường, không phải công tơ từng phòng.",
       "ch2.dailyLabel": "Cường độ ngày",
       "ch2.peakLabel": "Tháng cao điểm ghi nhận",
-      "ch3.num": "03 · Can thiệp",
-      "ch3.title": "Thử nghiệm một giải pháp vận hành minh bạch.",
-      "ch3.desc": "Chọn một thay đổi vật lý — thay đèn LED, kịch bản tháng nóng hơn +2 °C hoặc tái sử dụng bộ đèn — và quan sát mạch tải phản hồi tức thì.",
+      "ch3.title": "Thử một thay đổi.",
+      "ch3.desc": "Chọn một kịch bản và xem tòa nhà thay đổi.",
       "ch3.pillLight": "Đèn LED (40W → 24W)",
       "ch3.pillHeat": "Tháng nóng hơn (+2 °C)",
       "ch3.pillReuse": "Tái sử dụng (100 bộ)",
-      "ch4.num": "04 · Tác động",
-      "ch4.title": "Kiểm tra công thức trước khi duyệt đầu tư.",
-      "ch4.desc": "Mọi ước tính điện năng (kWh) và phát thải Scope 2 đều hiển thị công thức rõ ràng bên cạnh sai số kiểm thử dự báo (WAPE).",
+      "ch4.title": "Xem tác động dự kiến.",
+      "ch4.desc": "Ước tính để lập kế hoạch cho kịch bản đã chọn. Số công tơ sẽ xác nhận sau.",
       "ch5.num": "05 · Hành động",
       "ch5.title": "Chuyển kịch bản sang Workspace.",
       "ch5.desc": "Tiếp tục trong Workspace để xem kiểm thử dự báo, 107 mái nhà OSM có tên và xuất báo cáo quyết định A4.",
@@ -256,12 +317,6 @@
       "note.dtSource": "Dữ liệu đối chiếu",
       "note.dtResult": "Kết quả mô phỏng (tiềm năng)",
       "note.dtVerify": "Bước đo kiểm thực tế (M&V)",
-      "acc.1.q": "Ranh giới dữ liệu, độ phủ và kiểm thử dự báo (Thực tế · Thiếu kỳ · Mô phỏng)",
-      "acc.1.a": "<strong>VKU (Đà Nẵng, Việt Nam · Thực tế 2024):</strong> 12 tháng tổng điện toàn trường (1,391,056 kWh; đỉnh tháng 5 đạt 140,420 kWh; ~15.2% WAPE trên 10 tháng kiểm thử). <strong>JNU Ara (Jeju · Thiếu kỳ T1–T8/2026):</strong> 8 tháng thực tế tại Ara Lot 1 (~8.7% WAPE trên 6 tháng kiểm thử; T9–T12/2026 để trống minh bạch, không tự quy đổi cả năm). <strong>KMUTNB (Bangkok · Mô phỏng 2024):</strong> Kịch bản giả lập đủ 3 nhóm tòa nhà MVP: Giảng đường Academic (B001), Phòng thí nghiệm Lab (B002) và Văn phòng Office (B003) (~19.3% WAPE trên 10 tháng kiểm thử).",
-      "acc.2.q": "107 mái nhà OpenStreetMap và phương pháp dự báo / bất thường AI",
-      "acc.2.a": "Sàng lọc điện mặt trời gồm 107 viền mái nhà OpenStreetMap có tên (12 VKU, 56 JNU, 39 KMUTNB; ODbL 1.0), cần khảo sát kết cấu thực tế trước khi mua sắm. Dự báo ML 24h trước (day-ahead) và phát hiện bất thường theo giờ được trình diễn trên bộ dữ liệu chuẩn <strong>SeoulTech</strong> và <strong>CU-BEMS (Thái Lan)</strong> trong Workspace (tách biệt rõ khỏi dữ liệu nền của trường). Mọi phép tính cục bộ chạy 100% offline.",
-      "acc.3.q": "Lộ trình Net-Zero 4 bước và quy trình đo kiểm thực tế (M&V)",
-      "acc.3.a": "<strong>01 Khảo sát:</strong> xác nhận công suất bóng (W) và số giờ vận hành. <strong>02 Thí điểm:</strong> thay 100 bộ đèn (~3,200 kWh/năm tiềm năng; ~2.1 t CO₂/năm Scope 2 với hệ số lưới điện Việt Nam 0.6592 kg CO₂/kWh). <strong>03 Đo kiểm:</strong> gắn công tơ phụ đo mạch thí điểm trong các ngày học tương đương trước và sau khi thay để xác nhận mức tiết kiệm thực. <strong>04 Nhân rộng:</strong> mở rộng lên 1,000+ bộ đèn (~21.1 t CO₂/năm tiềm năng) chỉ sau khi đã kiểm chứng thí điểm. <a href=\"./workspace.html#sources\">Nguồn dữ liệu Workspace</a> · <a href=\"./field/credits.html\">Nguồn ảnh</a> · <a href=\"./workspace.html#case\">Nghiên cứu điển hình VKU</a>",
       "team.eyebrow": "Hợp tác liên trường · VKU · KMUTNB · JNU",
       "team.title": "Đội ngũ Nhóm 06",
       "team.sub": "Năm sinh viên từ Việt Nam, Thái Lan và Hàn Quốc cùng phát triển công cụ giám sát điện năng và hỗ trợ ra quyết định giảm phát thải cho trường đại học.",
@@ -273,7 +328,6 @@
       "team.m3.major": "Trí tuệ Nhân tạo & Khoa học Dữ liệu",
       "team.m4.major": "Trí tuệ Nhân tạo & Khoa học Dữ liệu",
       "team.m5.major": "Phát triển Du lịch",
-      "foot.mission": "Giám sát điện năng bằng AI và hỗ trợ ra quyết định cho tòa nhà đại học phát thải thấp tại Việt Nam (VKU) kèm đối chiếu khu vực (JNU Ara, KMUTNB).",
       "foot.partners": "Các đơn vị liên quan",
       "foot.colExplore": "Khám phá",
       "foot.colWorkspace": "Không gian làm việc",
@@ -283,10 +337,8 @@
       "foot.wsSolar": "Bản đồ mái Solar (107)",
       "foot.wsReport": "Báo cáo quyết định A4",
       "foot.sources": "Nguồn dữ liệu",
-      "foot.tools": "Công cụ",
       "foot.credits": "Nguồn ảnh",
       "foot.github": "GitHub",
-      "foot.legal": "Global Net-Zero AI Co-Lab and Hackathon 2026 · Nhóm 06 · VKU · JNU · KMUTNB",
       "lang.label": "VI",
       "lang.aria": "Chuyển ngôn ngữ sang tiếng Anh"
     }
@@ -326,35 +378,6 @@
     window.dispatchEvent(new CustomEvent("syn-lang-change", { detail: { lang: next } }));
   }
 
-  function initAccordions() {
-    document.querySelectorAll(".syn-accordion").forEach((acc) => {
-      const triggers = Array.from(acc.querySelectorAll(".syn-acc-trigger"));
-      triggers.forEach((btn, idx) => {
-        btn.addEventListener("click", () => {
-          const expanded = btn.getAttribute("aria-expanded") === "true";
-          const panel = document.getElementById(btn.getAttribute("aria-controls"));
-          btn.setAttribute("aria-expanded", String(!expanded));
-          if (panel) panel.hidden = expanded;
-        });
-        btn.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            triggers[(idx + 1) % triggers.length].focus();
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            triggers[(idx - 1 + triggers.length) % triggers.length].focus();
-          } else if (e.key === "Home") {
-            e.preventDefault();
-            triggers[0].focus();
-          } else if (e.key === "End") {
-            e.preventDefault();
-            triggers[triggers.length - 1].focus();
-          }
-        });
-      });
-    });
-  }
-
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-lang-toggle]");
     if (btn) {
@@ -364,7 +387,6 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     setLang(getLang());
-    initAccordions();
   });
 
   window.SynergyI18n = { getLang, setLang };

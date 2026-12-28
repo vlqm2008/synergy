@@ -143,6 +143,60 @@ for (const width of [1440, 375]) {
   }));
 }
 
+test("on a phone, holding any part of the 360 degree button and dragging turns the building without scrolling", () => onLanding({ reducedMotion: true, width: 375, height: 812 }, async (page) => {
+  const show = () => page.run(() => document.querySelector("#orbit").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.until(() => !document.querySelector("#orbit").hidden && document.querySelector("#model-stage").dataset.ready === "true");
+  await show();
+  const read = () => page.run(() => {
+    const box = document.querySelector(".orbit-handle").getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.width, track: document.querySelector("#orbit").getBoundingClientRect().width,
+      angle: Number(document.querySelector("#orbit-slider").value), scroll: Math.round(scrollY) };
+  });
+  const start = await read();
+  assert.ok(start.size >= 44, `the button is only ${start.size}px wide`);
+
+  // Pick it up near its lower right edge and move a quarter of the way, drifting downwards as a thumb does.
+  const from = { x: start.x + 14, y: start.y + 14 };
+  await page.touch("touchStart", [from]);
+  for (let i = 1; i <= 8; i++) await page.touch("touchMove", [{ x: from.x + (start.track * i) / 32, y: from.y + i * 8 }]);
+  await page.touch("touchEnd", []);
+  const end = await read();
+  assert.ok(Math.abs(end.angle - 90) <= 3, `turned to ${end.angle}, not 90`);
+  assert.equal(end.scroll, start.scroll);
+}));
+
+test("the three campus circles choose the building", () => onLanding({ reducedMotion: true }, async (page) => {
+  for (const [id, name] of [["jnu", "JNU Ara · Jeju"], ["kmutnb", "KMUTNB · Bangkok"], ["vku", "VKU · Da Nang"]]) {
+    const shown = await page.run((id) => {
+      document.querySelector(`.st-switch [data-campus="${id}"]`).click();
+      return {
+        name: document.querySelector("#st-campus").textContent,
+        pressed: [...document.querySelectorAll('.st-switch [aria-pressed="true"]')].map((el) => el.dataset.campus),
+        stage: document.querySelector("#model-stage").dataset.modelCampus
+      };
+    }, id);
+    assert.deepEqual(shown, { name, pressed: [id], stage: id });
+  }
+}));
+
+test("the story shows one step at a time and keeps the next action in view", () => onLanding({ reducedMotion: true }, async (page) => {
+  const state = () => page.run(() => ({
+    open: [...document.querySelectorAll(".st-step")].filter((el) => el.checkVisibility()).map((el) => el.id),
+    selected: document.querySelector('.st-tabs [aria-selected="true"]').id,
+    action: document.querySelector(".st-cta .button").checkVisibility(),
+    height: document.querySelector(".st").getBoundingClientRect().height
+  }));
+  for (const step of [2, 3, 4, 1]) {
+    await page.run((n) => document.querySelector(`#tab-${n}`).click(), step);
+    const now = await state();
+    assert.deepEqual([now.open, now.selected, now.action], [[`chapter-${step}`], `tab-${step}`, true]);
+    assert.ok(now.height <= 680, `the story is ${now.height}px tall`);
+  }
+  await page.run(() => document.querySelector("#tab-1").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })));
+  assert.deepEqual((await state()).open, ["chapter-4"]);
+}));
+
 for (const campus of ["vku", "jnu", "kmutnb"]) {
   test(`the ${campus} building starts at 0 degrees and turns when dragged`, () => onLanding({ reducedMotion: true, query: `?campus=${campus}` }, async (page) => {
     const show = () => page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
