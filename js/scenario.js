@@ -114,19 +114,17 @@ function loadPlans() {
       return null; // storage blocked or not readable: start from the examples
     }
   };
-  const campus = (key) => (Object.hasOwn(network, key || "") ? key : "vku");
+  const campus = (key) => (network[key]?.load?.length ? key : "vku");
   const saved = read(PLAN_KEY);
   if (saved) {
     const scenarios = saved.scenarios || {};
-    // KMUTNB used to start without a factor. Drop that old empty default once, so the new one applies.
-    const old = scenarios.kmutnb;
-    if (old && !old.efVersion && old.ef === "") for (const key of ["ef", "efPreset", "efGas", "efDoc"]) delete old[key];
+    delete scenarios.kmutnb;
     return { active: campus(saved.active), scenarios };
   }
   const plans = read("syn-plans-2") || {};
   const guided = read("syn-decisions-1") || {};
   const migrated = {};
-  for (const key of Object.keys(network)) {
+  for (const key of Object.keys(network).filter((key) => network[key].load.length)) {
     const plan = plans.scenarios?.[key];
     if (plan || guided[key]) migrated[key] = migrateScenario(key, plan || {}, guided[key] || {});
   }

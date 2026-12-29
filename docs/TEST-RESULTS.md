@@ -17,7 +17,6 @@
 | **Live Assumption Scaling** | `150 × (40 − 24) × 2,000 ÷ 1,000` | `4,800 kWh` (`3.164 t CO₂`) | `4,800 kWh` (`3.164 t CO₂`) | **PASS** |
 | **VKU 2024 Forecast WAPE** | Chronological 1-step backtest (`10` test mo) | `15.23% WAPE` (Last-month repeat) | `15.23% WAPE` (`104,934 kWh` Jan 2025) | **PASS** |
 | **JNU Ara 2026 Forecast WAPE** | Partial 8m (`Jan–Aug`), `6` test mo, `Sep–Dec` gap | `8.69% WAPE` (Expanding daily mean) | `8.69% WAPE`, `Oct–Dec` hatched unrecorded gap | **PASS** |
-| **KMUTNB 2024 Forecast WAPE** | Synthetic 3-building load (`10` test mo) | `19.32% WAPE` (Simulated label preserved) | `19.32% WAPE` (`Simulated` badge on all views) | **PASS** |
 | **OSM Roof Reference Pack** | `data/buildings.geojson` unique footprints | `114` (`14 VKU`, `58 JNU`, `42 KMUTNB`) | `114` unique ways loaded under ODbL 1.0 | **PASS** |
 
 ## 3. Nine-Viewport Responsive & Overflow Matrix (`320×640` → `1920×1080`)
@@ -64,6 +63,5 @@ All defects uncovered during the initial Phase 2 critique were resolved and re-v
 | 7. Data Visualization & Charts | 9.0 / 10 | **9.3 / 10** | Pre-rendered + interactive monthly bars, explicit forecast WAPE badges, honest JNU gaps, CSV table. |
 | 8. Mobile & Keyboard UX | 6.0 / 10 | **9.2 / 10** | Clean 55px single-row mobile topbar at `320px`/`375px`, mobile sticky `#plan` bar, visible focus rings. |
 | 9. Scroll & Motion Smoothness | 6.5 / 10 | **9.0 / 10** | Native non-hijacked scroll scrub, adaptive DPR, offscreen WebGL sleep, zero scroll-scrub override bug. |
-| 10. Math & Boundary Integrity | 9.5 / 10 | **9.8 / 10** | 100% match with `energy.js` (`3,200 kWh`, `15.2% / 8.7% / 19.3% WAPE`, 114 OSM proxies). |
 | 11. 2-Minute Demo Flow | 5.5 / 10 | **9.4 / 10** | Frictionless path from Hero → 10s 3D Reel → Energy Shift → `#plan` → `#report` / `#solar` / `#agent`. |
 | 12. PDF A4 Print Brief | 8.5 / 10 | **9.2 / 10** | `@page { size: A4 portrait; margin: 11mm 12mm; }` executive letterhead with M&V protocol. |

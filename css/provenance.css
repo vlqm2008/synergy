@@ -1,0 +1,56 @@
+.dp-page {
+  max-width: 76rem;
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+  color: #202124;
+  overflow-wrap: anywhere;
+}
+.dp-header, .dp-section, .dp-details {
+  background: #fff;
+  border: 1px solid #d5d7d9;
+  border-radius: .65rem;
+  padding: clamp(1rem, 2.3vw, 1.65rem);
+  min-width: 0;
+}
+.dp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.dp-header h1 { margin: 0 0 .4rem; line-height: 1.15; }
+.dp-header p, .dp-section p, .dp-details p { margin: .5rem 0; }
+.dp-header label { display: grid; gap: .3rem; font-size: .875rem; }
+.dp-lang { min-height: 2.6rem; }
+.dp-section h2 { margin: 0 0 .75rem; font-size: 1.2rem; }
+.dp-page a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.dp-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dp-table :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding: .6rem .55rem;
+  border-block-end: 1px solid #e0e1e2;
+}
+.dp-table thead { background: #f4f4f5; }
+.dp-table tbody tr:last-child > * { border-block-end: 0; }
+.dp-mobile-label { display: none; }
+.dp-badge { display: inline-block; font-weight: 650; border-radius: .3rem; padding: .15rem .4rem; }
+.dp-reported { background: #e8f4ea; color: #1b5631; }
+.dp-requested { background: #fff1dc; color: #70430a; }
+.dp-formula { padding: .7rem .85rem; background: #f4f4f5; font-weight: 600; }
+.dp-details summary { cursor: pointer; font-weight: 700; }
+.dp-details[open] summary { margin-bottom: .75rem; }
+.dp-details li + li { margin-top: .4rem; }
+@media (max-width: 900px) {
+  .dp-table { display: block; }
+  .dp-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .dp-table tbody { display: grid; gap: .65rem; }
+  .dp-table tbody tr { display: grid; border: 1px solid #dedfe0; border-radius: .45rem; padding: .6rem .8rem; }
+  .dp-table tbody th { display: block; font-size: 1rem; }
+  .dp-table tbody :is(th, td) { border: 0; padding: .32rem 0; min-width: 0; }
+  .dp-table tbody td { display: grid; gap: .55rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .dp-table tbody .dp-empty { display: none; }
+  .dp-mobile-label { display: block; font-weight: 600; }
+}

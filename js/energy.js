@@ -662,7 +662,7 @@ function forecastNextMonth(d) {
   const next = monthOf(past, n);
   const nextYear = next.year;
   // Position in the shown window's GHI and day arrays: the same calendar month, one year earlier.
-  const nextMonthIdx = d.load.length >= 12 ? d.load.length % 12 : d.load.length;
+  const nextMonthIdx = d.load.length % 12;
   const nextMonthDays = daysInMonth(past, n);
   const nextMonthLabel = monthLabel(past, n);
   const nextMonthIso = monthIso(past, n);

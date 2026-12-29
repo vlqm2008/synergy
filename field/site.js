@@ -1,4 +1,4 @@
-import { campusRecords } from "./campus-data.js?v=3";
+import { yearlyElectricity, campusRecords } from "./campus-data.js?v=4";
 import { modelProfiles } from "./model-profiles.js?v=2";
 
 const $ = (selector) => document.querySelector(selector);
@@ -27,7 +27,7 @@ const notes = {
   },
   jnu: {
     badge: "Reported site meter",
-    shortBadge: "Reported 2025–26",
+    shortBadge: "Reported 2023–26",
     kind: "reported",
     fcMethod: "Same as the latest recorded month",
     fcNextLabel: "Sep 2026",
@@ -35,16 +35,6 @@ const notes = {
     scope: "Ara Lot 1 site meter, Jeju.",
     limit: "One lot under three addresses. Confirm the meter before site use."
   },
-  kmutnb: {
-    badge: "Simulated 3-building load",
-    shortBadge: "Simulated 2024",
-    kind: "simulated",
-    fcMethod: "Same as the latest simulated month",
-    fcNextLabel: "Jan 2025",
-    computeForecast: (d) => Math.round(d.load[d.load.length - 1]),
-    scope: "Three simulated buildings, Bangkok (27,000 m²).",
-    limit: "Simulated data, not measured."
-  }
 };
 
 const modeCopy = {
@@ -151,7 +141,7 @@ const modeCopyTh = {
 };
 
 const defaults = {
-  lighting: { count: 100, before: 40, after: 24, hours: 2000 },
+  lighting: { count: 1000, before: 40, after: 24, hours: 2000, tariff: "", fixtureCost: "" },
   heat: { delta: 2, sensitivity: 45, month: 4 },
   reuse: { keep: 60, elsewhere: 20 }
 };
@@ -200,7 +190,7 @@ function buildWorkspaceLinks() {
   }
 
   $$("[data-workspace]").forEach((a) => {
-    a.href = `./workspace.html#home?campus=${campus.id}`;
+    a.href = campus.load.length ? `./workspace.html#home?campus=${campus.id}` : "./workspace.html#choose";
   });
   $$("[data-workspace-audit]").forEach((a) => {
     a.href = `./workspace.html#audit?campus=${campus.id}`;
@@ -216,9 +206,9 @@ function buildWorkspaceLinks() {
 }
 
 const PHOTO_TEXT = {
-  vi: { vku: ["Đà Nẵng, Việt Nam", "2024 · Tổng điện toàn trường"], jnu: ["Jeju, Hàn Quốc", "9/2025–8/2026 · Công tơ khu đất"], kmutnb: ["Bangkok, Thái Lan", "2024 · Điện năng mô phỏng"] },
-  ko: { vku: ["베트남 다낭", "2024 · 대학 전체 보고 전력량"], jnu: ["대한민국 제주", "2025년 9월–2026년 8월 · 부지 계량기"], kmutnb: ["태국 방콕", "2024 · 모의 전력 사용량"] },
-  th: { vku: ["ดานัง เวียดนาม", "2024 · ยอดรวมทั้งสถาบันตามรายงาน"], jnu: ["เชจู เกาหลีใต้", "ก.ย. 2025–ส.ค. 2026 · มิเตอร์พื้นที่"], kmutnb: ["กรุงเทพฯ ไทย", "2024 · การใช้ไฟฟ้าจำลอง"] }
+  vi: { vku: ["Đà Nẵng, Việt Nam", "2024 · Tổng điện toàn trường"], jnu: ["Jeju, Hàn Quốc", "1/2023–8/2026 · Công tơ khu đất"], kmutnb: ["Bangkok, Thái Lan", ""] },
+  ko: { vku: ["베트남 다낭", "2024 · 대학 전체 보고 전력량"], jnu: ["대한민국 제주", "2023년 1월–2026년 8월 · 부지 계량기"], kmutnb: ["태국 방콕", ""] },
+  th: { vku: ["ดานัง เวียดนาม", "2024 · ยอดรวมทั้งสถาบันตามรายงาน"], jnu: ["เชจู เกาหลีใต้", "ม.ค. 2023–ส.ค. 2026 · มิเตอร์พื้นที่"], kmutnb: ["กรุงเทพฯ ไทย", ""] }
 };
 
 function showCampusPhotos() {
@@ -240,10 +230,10 @@ function showCampusPhotos() {
       <div class="field-place-body">
         <p class="eyebrow">${photo.location}</p>
         <h3>${photo.name}</h3>
-        <p>${photo.status}</p>
-        <div class="field-place-links">
+        ${photo.key === "kmutnb" ? "" : `<p>${photo.status}</p>`}
+        ${photo.key === "kmutnb" ? "" : `<div class="field-place-links">
           <a class="button button-paper button-sm" data-lab-campus="${photo.key}" href="#lab">${L(`Test ${photo.name}`, `Thử ${photo.name}`, `${photo.name} 분석`, `วิเคราะห์ ${photo.name}`)}</a>
-        </div>
+        </div>`}
       </div>
     </article>`
     )
@@ -290,10 +280,10 @@ function updateMonthReadout(index, isForecast = false) {
 
 const CAMPUS_LABELS = { vku: "VKU · Da Nang", jnu: "JNU Ara · Jeju", kmutnb: "KMUTNB · Bangkok" };
 const METER_SCOPE = {
-  en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter", kmutnb: "Three simulated buildings" },
-  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1", kmutnb: "Ba tòa nhà mô phỏng" },
-  ko: { vku: "캠퍼스 전체", jnu: "아라 1번지 부지 계량기", kmutnb: "모의 건물 3개 동" },
-  th: { vku: "ทั้งวิทยาเขต", jnu: "มิเตอร์แปลง Ara Lot 1", kmutnb: "อาคารจำลอง 3 หลัง" }
+  en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter" },
+  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1" },
+  ko: { vku: "캠퍼스 전체", jnu: "아라 1번지 부지 계량기" },
+  th: { vku: "ทั้งวิทยาเขต", jnu: "มิเตอร์แปลง Ara Lot 1" }
 };
 
 function setCampus(id) {
@@ -341,7 +331,17 @@ function setCampus(id) {
     button.setAttribute("aria-pressed", String(button.dataset.railCampus === campus.id))
   );
 
+  const available = campus.load.length > 0;
+  evidenceEl.hidden = !available;
+  $("#lab").hidden = !available;
+  $("#story").hidden = !available;
+  $(".about-grid").hidden = !available;
+  buildWorkspaceLinks();
+  if (!available) return;
+
   const totalKwh = campus.load.reduce((sum, v) => sum + v, 0);
+  $("#annual-electricity").innerHTML = yearlyElectricity(campus).map(({ year, months, kwh }) =>
+    `<tr><th scope="row">${year}</th><td>${months} months</td><td>${intFmt.format(kwh)} kWh</td></tr>`).join("");
   const totalDays = campus.days.slice(0, campus.load.length).reduce((sum, v) => sum + v, 0);
   const dailyAvg = Math.round(totalKwh / Math.max(1, totalDays));
   const maxVal = Math.max(...campus.load);
@@ -357,29 +357,21 @@ function setCampus(id) {
     },
     jnu: {
       badge: "Công tơ khu đất thực tế",
-      shortBadge: "Thực tế 2025–26",
+      shortBadge: "Thực tế 2023–26",
       scope: "Công tơ khu đất Ara lô 1, Jeju.",
       limit: "Một lô, ba địa chỉ. Cần xác nhận công tơ trước khi sử dụng.",
       fcMethod: "Bằng tháng gần nhất đã ghi nhận"
     },
-    kmutnb: {
-      badge: "Kịch bản mô phỏng 3 tòa nhà",
-      shortBadge: "Mô phỏng 2024",
-      scope: "Ba tòa nhà mô phỏng, Bangkok (27.000 m²).",
-      limit: "Số mô phỏng, không phải số đo.",
-      fcMethod: "Bằng tháng mô phỏng gần nhất"
-    }
+
   };
   const otherNotes = {
     ko: {
       vku: { badge: "대학 전체 보고 전력량", shortBadge: "보고값 2024", scope: "다낭 VKU 캠퍼스 전체 전력량.", limit: "캠퍼스 전체 계량값입니다. 실별 절감은 따로 측정해야 합니다.", fcMethod: "가장 최근 기록 월과 동일" },
-      jnu: { badge: "부지 계량기 보고값", shortBadge: "보고값 2025–26", scope: "제주 아라 1번지 부지 계량기.", limit: "한 지번에 주소가 세 개입니다. 사용 전 계량 범위를 확인하세요.", fcMethod: "가장 최근 기록 월과 동일" },
-      kmutnb: { badge: "모의 3개 동 부하", shortBadge: "모의값 2024", scope: "방콕의 모의 건물 3개 동 (27,000 m²).", limit: "모의 데이터이며 실측값이 아닙니다.", fcMethod: "가장 최근 모의 월과 동일" }
+      jnu: { badge: "부지 계량기 보고값", shortBadge: "보고값 2023–26", scope: "제주 아라 1번지 부지 계량기.", limit: "한 지번에 주소가 세 개입니다. 사용 전 계량 범위를 확인하세요.", fcMethod: "가장 최근 기록 월과 동일" },
     },
     th: {
       vku: { badge: "ยอดรวมทั้งวิทยาเขตตามรายงาน", shortBadge: "ตามรายงาน 2024", scope: "ไฟฟ้าทั้งวิทยาเขต VKU ดานัง", limit: "มิเตอร์ทั้งวิทยาเขต การประหยัดรายห้องต้องวัดแยก", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
-      jnu: { badge: "มิเตอร์พื้นที่ตามรายงาน", shortBadge: "ตามรายงาน 2025–26", scope: "มิเตอร์แปลง Ara Lot 1 เชจู", limit: "หนึ่งแปลงมีสามที่อยู่ ควรยืนยันขอบเขตมิเตอร์ก่อนใช้งาน", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
-      kmutnb: { badge: "โหลดจำลอง 3 อาคาร", shortBadge: "ข้อมูลจำลอง 2024", scope: "อาคารจำลอง 3 หลัง กรุงเทพฯ (27,000 ตร.ม.)", limit: "ข้อมูลจำลอง ไม่ใช่ค่าที่วัดได้", fcMethod: "เท่ากับเดือนจำลองล่าสุด" }
+      jnu: { badge: "มิเตอร์พื้นที่ตามรายงาน", shortBadge: "ตามรายงาน 2023–26", scope: "มิเตอร์แปลง Ara Lot 1 เชจู", limit: "หนึ่งแปลงมีสามที่อยู่ ควรยืนยันขอบเขตมิเตอร์ก่อนใช้งาน", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
     }
   };
   const vn = lang === "vi" ? viNotes[campus.id] : otherNotes[lang]?.[campus.id];
@@ -394,7 +386,7 @@ function setCampus(id) {
   }
   if ($("#anomaly-action")) {
     $("#anomaly-action").textContent = L(
-      `Check cooling hours and schedules for ${fullMonths[peakMonth.month]}.`,
+      "Hypotheses to test: a midday load peak and higher air-conditioning use. Monthly readings cannot establish either. Check interval meter data and cooling schedules.",
       `Kiểm tra giờ chạy điều hòa và lịch hoạt động tháng ${peakMonth.month + 1}.`,
       `${peakMonth.month + 1}월의 냉방 가동 시간과 일정을 점검하세요.`,
       `ตรวจสอบชั่วโมงทำความเย็นและตารางใช้งานของ ${monthNames[peakMonth.month]}`
@@ -412,7 +404,7 @@ function setCampus(id) {
     `${totalDays}일 (${intFmt.format(dailyAvg)} kWh/일)`,
     `${totalDays} วัน (${intFmt.format(dailyAvg)} kWh/วัน)`
   );
-  $("#campus-period").textContent = `${period(campus)} · ${daysLine}`;
+  $("#campus-period").textContent = `${period(campus)} · ${campus.load.length} months · ${daysLine}`;
   $("#campus-scope").textContent = vn ? vn.scope : metadata.scope;
   $("#data-note").textContent = vn ? vn.limit : metadata.limit;
 
@@ -433,12 +425,7 @@ function setCampus(id) {
       ko: "<strong>배출계수:</strong> 0.4173 kg CO₂e/kWh · 대한민국 2023",
       th: "<strong>ค่าการปล่อย:</strong> 0.4173 kg CO₂e/kWh · เกาหลีใต้ 2023"
     },
-    kmutnb: {
-      en: "<strong>Grid factor:</strong> 0.5562 kg CO₂/kWh · Thailand 2026 (simulated load)",
-      vi: "<strong>Hệ số phát thải:</strong> 0.5562 kg CO₂/kWh · Thái Lan 2026 (tải mô phỏng)",
-      ko: "<strong>배출계수:</strong> 0.5562 kg CO₂/kWh · 태국 2026 (모의 부하)",
-      th: "<strong>ค่าการปล่อย:</strong> 0.5562 kg CO₂/kWh · ไทย 2026 (โหลดจำลอง)"
-    }
+
   };
   if ($("#ef-source-note")) {
     const efLine = efByCampus[campus.id] || efByCampus.vku;
@@ -452,7 +439,7 @@ function setCampus(id) {
   $("#st-period").textContent = lang === "vi" ? `${monthOf(campus, 0).month + 1}/${monthOf(campus, 0).year}–${monthOf(campus, campus.load.length - 1).month + 1}/${monthOf(campus, campus.load.length - 1).year}` : period(campus);
   $("#st-scope").textContent = METER_SCOPE[lang][id];
   if ($("#ch2-daily")) $("#ch2-daily").textContent = `${intFmt.format(dailyAvg)} kWh/day`;
-  if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthNames[monthOf(campus, peakIdx).month]} · ${intFmt.format(maxVal)} kWh`;
+  if ($("#ch2-peak")) $("#ch2-peak").textContent = `${monthLabel(campus, peakIdx)} · ${intFmt.format(maxVal)} kWh`;
   if ($("#hud-boundary-badge")) $("#hud-boundary-badge").textContent = `${vn ? vn.shortBadge : metadata.shortBadge}`;
   if ($("#shift-campus-pill")) $("#shift-campus-pill").textContent = `${campus.title} · ${vn ? vn.shortBadge : metadata.shortBadge}`;
 
@@ -463,7 +450,8 @@ function setCampus(id) {
   $("#axis-mid").textContent = axisFmt(chartMax / 2);
 
   const slots = [];
-  const totalCols = campus.load.length === 12 ? 13 : 12;
+  const totalCols = campus.load.length + 1;
+  $("#chart").classList.toggle("long-record", totalCols > 13);
   $("#chart").style.setProperty("--cols", String(totalCols));
 
   const nzPalette = {
@@ -472,14 +460,14 @@ function setCampus(id) {
     high: "linear-gradient(180deg, #ef4444 0%, #b91c1c 100%)"
   };
 
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < totalCols; i++) {
     if (i < campus.load.length) {
       const val = campus.load[i];
       const isPeak = i === peakIdx;
       const tier = classifyNetZeroTier(val, maxVal, isPeak);
       const ratio = Math.max(0.03, Math.min(1, val / chartMax)).toFixed(4);
       slots.push(
-        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" data-nz-tier="${tier}" aria-pressed="${isPeak}" aria-label="${monthLabel(campus, i)}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${nzPalette[tier]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}</span></button>`
+        `<button type="button" class="chart-slot ${isPeak ? "is-peak" : ""}" data-month="${i}" data-nz-tier="${tier}" aria-pressed="${isPeak}" aria-label="${monthLabel(campus, i)}, ${intFmt.format(val)} kilowatt hours${isPeak ? ", peak month" : ""}" style="--bar:${ratio}; --bar-color:${nzPalette[tier]}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}${totalCols > 13 ? " " + String(monthOf(campus, i).year).slice(-2) : ""}</span></button>`
       );
     } else if (i === campus.load.length) {
       // Immediate next-month forecast slot for partial-year series (JNU Sep 2026)
@@ -487,17 +475,7 @@ function setCampus(id) {
       slots.push(
         `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}*</span></button>`
       );
-    } else {
-      slots.push(
-        `<div class="chart-slot" data-empty title="${monthLabel(campus, i)} unrecorded gap (not annualized)"><span class="bar" aria-hidden="true"></span><span class="chart-month">${monthNames[monthOf(campus, i).month]}</span><span class="sr-only">${monthNames[monthOf(campus, i).month]} unrecorded gap</span></div>`
-      );
     }
-  }
-  if (campus.load.length === 12) {
-    const ratio = Math.max(0.03, Math.min(1, fcVal / chartMax)).toFixed(4);
-    slots.push(
-      `<button type="button" class="chart-slot is-forecast" data-forecast="true" data-nz-tier="mid" aria-pressed="false" aria-label="Forecast ${metadata.fcNextLabel}, ${intFmt.format(fcVal)} kilowatt hours" style="--bar:${ratio}"><span class="bar" aria-hidden="true"></span><span class="chart-month">Fcst</span></button>`
-    );
   }
   $("#chart").innerHTML = slots.join("");
 
@@ -578,7 +556,17 @@ function controlsMarkup() {
       rangeField("count", L("Fixtures retrofitted", "Số bộ đèn thay mới", "교체 등기구 수", "จำนวนโคมที่เปลี่ยน"), v.count, 0, 1500, 10, "") +
       rangeField("before", L("Existing fixture power", "Công suất đèn cũ", "기존 등기구 소비전력", "กำลังไฟโคมเดิม"), v.before, 20, 80, 2, " W") +
       rangeField("after", L("Retrofit LED power", "Công suất đèn LED mới", "교체 LED 소비전력", "กำลังไฟโคม LED ใหม่"), v.after, 8, 40, 2, " W") +
-      rangeField("hours", L("Operating hours in period", "Số giờ bật trong kỳ", "기간 내 점등 시간", "ชั่วโมงใช้งานในช่วงเวลา"), v.hours, 0, 4000, 100, " h")
+      rangeField("hours", L("Operating hours in period", "Số giờ bật trong kỳ", "기간 내 점등 시간", "ชั่วโมงใช้งานในช่วงเวลา"), v.hours, 0, 4000, 100, " h") +
+      `<fieldset class="lab-finance">
+        <legend>Estimated retrofit costs and savings</legend>
+        <p>Use the same currency for both inputs. Include installation in the cost per fixture.</p>
+        <label class="exp-field">Electricity tariff (per kWh)<input id="tariff" name="tariff" type="number" min="0" step="any" inputmode="decimal" value="${v.tariff}"></label>
+        <label class="exp-field">Installed cost per fixture<input id="fixture-cost" name="fixtureCost" type="number" min="0" step="any" inputmode="decimal" value="${v.fixtureCost}"></label>
+        <dl>
+          <div><dt>${campus.load.length === 12 ? "Estimated annual bill savings" : "Estimated bill savings for the recorded period"}</dt><dd><output id="bill-savings" for="tariff count before after hours"></output></dd></div>
+          <div><dt>Simple payback (years)</dt><dd><output id="led-payback" for="tariff fixture-cost count before after hours"></output></dd></div>
+        </dl>
+      </fieldset>`
     );
   }
   if (mode === "heat") {
@@ -624,7 +612,7 @@ function summarize() {
       beforeSub: baseTonnes != null ? `${simulated ? (L("Simulated baseline", "Nền mô phỏng", "모의 기준선", "ค่าฐานจำลอง")) : L("Reported baseline", "Nền ghi nhận", "보고 기준선", "ค่าฐานตามรายงาน")} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : L("Reported campus period baseline", "Điện nền kỳ ghi nhận", "보고 기간 기준 전력량", "ค่าฐานของช่วงที่รายงาน"),
       afterEyebrow: L(`SCENARIO · ${Math.min(v.before, v.after)} W LED RETROFIT`, `KỊCH BẢN · ĐÈN LED ${Math.min(v.before, v.after)} W`, `시나리오 · ${Math.min(v.before, v.after)} W LED 교체`, `สถานการณ์ · เปลี่ยนเป็น LED ${Math.min(v.before, v.after)} W`),
       afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
-      afterSub: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis} · ${L("potential", "tiềm năng", "잠재", "ศักยภาพ")}` : L("EF unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF")})`,
+      afterSub: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : L("EF unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF")}) · ${number.format(100 * kwh / baseTotal)}% of baseline electricity`,
       deltaChip: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh`,
       carbonChip: avoidedTonnes != null ? `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : L("Factor unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF"),
       cues: { mode, amount: kwh, count: v.count, before: v.before, after: v.after }
@@ -691,8 +679,19 @@ function syncShiftVisuals() {
   model?.setShift(shiftPct / 100);
 }
 
+function updateLightingFinance() {
+  const v = experiments.lighting;
+  const savings = v.tariff === "" ? null : summary.amount * v.tariff;
+  const payback = campus.load.length === 12 && savings > 0 && v.fixtureCost !== "" ? v.count * v.fixtureCost / savings : null;
+  const financeFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
+  $("#bill-savings").textContent = Number.isFinite(savings) ? financeFormat.format(savings) : "";
+  $("#led-payback").textContent = Number.isFinite(payback) ? financeFormat.format(payback) : "";
+}
+
 function updateExperiment(animate = false) {
+  if (!campus.load.length) return;
   summary = summarize();
+  if (mode === "lighting") updateLightingFinance();
   const info = activeModeCopy(mode);
 
   $("#exp-label").textContent = summary.label;
@@ -765,6 +764,7 @@ function updateExperiment(animate = false) {
 }
 
 function renderExperiment() {
+  if (!campus.load.length) return;
   const info = activeModeCopy(mode);
   $$("[data-mode]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
@@ -790,6 +790,12 @@ function renderExperiment() {
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", ({ target }) => {
     const v = experiments[mode];
+    if (target.type === "number") {
+      v[target.name] = target.value !== "" && target.validity.valid && Number.isFinite(target.valueAsNumber)
+        ? target.valueAsNumber : "";
+      updateLightingFinance();
+      return;
+    }
     v[target.name] = Number(target.value);
     if (mode === "lighting" && v.after > v.before) {
       if (target.name === "after") {
@@ -806,7 +812,7 @@ function renderExperiment() {
       v.elsewhere = Math.min(v.elsewhere, Number(other.max));
       other.value = v.elsewhere;
     }
-    for (const input of form.querySelectorAll("input")) {
+    for (const input of form.querySelectorAll('input[type="range"]')) {
       $("#" + input.id + "-out").textContent = number.format(Number(input.value)) + input.dataset.unit;
       syncRangeTone(input);
     }
@@ -845,6 +851,7 @@ function renderExperiment() {
 }
 
 function downloadDecision() {
+  if (!campus.load.length) return;
   const info = modeCopy[mode];
   const factor =
     mode === "lighting" && campus.ef
@@ -873,6 +880,7 @@ function downloadDecision() {
 }
 
 function exportEvidenceCsv() {
+  if (!campus.load.length) return;
   const meta = notes[campus.id];
   const fcVal = meta.computeForecast(campus);
   const lines = [
@@ -1183,7 +1191,7 @@ async function loadModel() {
     if (!model) return;
     if (!$("#campus-experiment").hidden) {
       model.setCampus(campus.id);
-      model.update({ ...summary.cues, shift: shiftPct / 100 });
+      if (summary && campus.load.length) model.update({ ...summary.cues, shift: shiftPct / 100 });
     }
     model.setStep(storyStep);
   } catch (error) {
@@ -1306,3 +1314,30 @@ if ("IntersectionObserver" in window && $("#model")) {
 window.addEventListener("pagehide", () => {
   model?.dispose();
 });
+
+
+function renderVkuForecastComparison() {
+  const { load } = campusRecords.find(({ id }) => id === "vku");
+  const jnu = campusRecords.find(({ id }) => id === "jnu").load;
+  const jnuError = jnu.slice(2).reduce((sum, actual, i) => sum + Math.abs(actual - jnu[i + 1]), 0);
+  const jnuTotal = jnu.slice(2).reduce((sum, actual) => sum + actual, 0);
+  $("#jnu-wape").textContent = `${(100 * jnuError / jnuTotal).toFixed(2)}%`;
+  let actualTotal = 0;
+  let naiveError = 0;
+  let linearError = 0;
+  for (let month = 2; month < load.length; month++) {
+    const history = load.slice(0, month);
+    const meanMonth = (month - 1) / 2;
+    const meanLoad = history.reduce((sum, kwh) => sum + kwh, 0) / month;
+    const covariance = history.reduce((sum, kwh, i) => sum + (i - meanMonth) * (kwh - meanLoad), 0);
+    const variance = history.reduce((sum, _, i) => sum + (i - meanMonth) ** 2, 0);
+    const trend = meanLoad + (covariance / variance) * (month - meanMonth);
+    actualTotal += load[month];
+    naiveError += Math.abs(load[month] - load[month - 1]);
+    linearError += Math.abs(load[month] - trend);
+  }
+  $("#vku-naive-wape").textContent = `${(100 * naiveError / actualTotal).toFixed(2)}%`;
+  $("#vku-linear-wape").textContent = `${(100 * linearError / actualTotal).toFixed(2)}%`;
+}
+
+renderVkuForecastComparison();

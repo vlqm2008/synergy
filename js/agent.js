@@ -93,7 +93,7 @@ const advisor = (() => {
     solar: "Evaluate rooftop solar potential, direct self-consumption and uncredited surplus.",
     budget: "Can this campus meet our grid reduction goal within the available roof and budget?",
     simulate: "Simulate a 10% efficiency improvement.",
-    compare: "Compare VKU, JNU and KMUTNB with their evidence windows and data status.",
+    compare: "Compare VKU and JNU on their overlapping months.",
   };
 
   function mode() {
@@ -267,18 +267,12 @@ const advisor = (() => {
     }
 
     if (tool === "compare") {
-      const sitesSummary = Object.keys(network).map((k) => {
-        const cd = campusData(k),
-          cs = state(k),
-          cr = balance(cd, cs),
-          cDays = _sum(cd.days.slice(0, cd.load.length));
-        return `${cd.title} (${period(cd)}, ${cd.kind}): ${round(cr.base / cDays)} kWh/day, scenario -${round(cr.pct)}%`;
-      });
+      const shared = sharedElectricityWindow(campusData("vku"), campusData("jnu"));
       return {
-        comparisonRule: "Compare with explicit period and real vs simulated labels; never rank unlike institutions",
-        vkuSummary: sitesSummary[0],
-        jnuSummary: sitesSummary[1],
-        kmutnbSummary: sitesSummary[2],
+        comparisonRule: "Compare only the reported months shared by VKU and JNU. VKU covers the institution and JNU covers Ara Lot 1.",
+        sharedPeriod: shared ? `${shared.start} to ${shared.end} (${shared.count} months)` : "No overlapping reported months",
+        vkuKwh: shared?.vku ?? null,
+        jnuKwh: shared?.jnu ?? null,
       };
     }
 

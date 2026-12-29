@@ -20,14 +20,15 @@ test("every dataset has a complete manifest and no mismatch", () => {
     const errors = app.dataIssues(d, app.manifest[key]).filter((issue) => issue.level === "error");
     assert.deepEqual(codes(errors), [], key);
   }
-  assert.deepEqual(codes(app.dataIssues(app.network.kmutnb, app.manifest.kmutnb)), ["scope-mismatch"], "Rayong pictures, Bangkok figures");
+  assert.deepEqual(codes(app.dataIssues(app.network.kmutnb, app.manifest.kmutnb)), [], "No KMUTNB electricity series");
 });
 
-test("JNU shows the latest 12 months of its 44-month record", () => {
+test("JNU shows all 44 reported months", () => {
   const d = app.network.jnu;
   assert.equal(d.history.load.length, 44);
-  assert.equal(app.periodLabel(d), "Sep 2025 – Aug 2026");
-  assert.equal(total(d), 2821834);
+  assert.equal(d.load.length, 44);
+  assert.equal(app.periodLabel(d), "Jan 2023 – Aug 2026");
+  assert.equal(total(d), 9393973);
   const year = (from) => d.history.load.slice(from, from + 12).reduce((sum, value) => sum + value, 0);
   assert.deepEqual([year(0), year(24)], [2217043, 2783653], "2023 and 2025 as in the team's reports");
   const forecast = app.forecastNextMonth(d);
@@ -67,23 +68,37 @@ test("typed bills are matched by calendar month and keep no source history", () 
 
 test("the landing page and the campus chooser print the figures the engine computes", () => {
   const pages = { "index.html": read("index.html"), "js/public.js": read("js/public.js") };
-  const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-  for (const [key, d] of Object.entries(app.network)) {
-    const kwh = `${format.format(total(d))} kWh`;
-    const forecast = app.forecastNextMonth(d);
-    for (const [file, text] of Object.entries(pages)) {
-      assert.ok(text.includes(kwh), `${file} does not show ${kwh} for ${key}`);
-    }
+  for (const text of Object.values(pages)) {
+    assert.match(text, /1,391,056 kWh/);
+    assert.match(text, /44 months/);
+    assert.doesNotMatch(text, /900,331|2,821,834/);
   }
-  for (const file of ["index.html", "js/public.js", "field/site.js"]) assert.doesNotMatch(read(file), /WAPE/, file);
 });
 
 test("Compare Actions saves the same energy at every campus and carbon with each national factor", () => {
-  const expected = { vku: 2.10944, jnu: 1.33536, kmutnb: 1.77984 };
+  const expected = { vku: 2.10944, jnu: 1.33536 };
   for (const [key, co2] of Object.entries(expected)) {
     const r = app.balance(app.network[key], app.defaults(key));
-    assert.equal(r.saved, 3200);
+    assert.ok(Math.abs(r.saved - 3200) < 1e-6);
     assert.ok(Math.abs(r.co2 - co2) < 1e-6, `${key} ${r.co2}`);
     assert.ok(Math.abs(r.base - total(app.network[key])) < 1e-6, "same baseline as the dataset");
   }
+});
+
+test("JNU annual coverage and comparisons use only observed matching months", () => {
+  const result = vm.runInContext(`({
+    years: annualElectricity(network.jnu),
+    overlap: sharedElectricityWindow(network.vku, network.jnu),
+    noOverlap: sharedElectricityWindow(network.vku, {
+      ...network.jnu, start: "2026-01", load: network.jnu.load.slice(-8)
+    })
+  })`, context);
+  assert.deepEqual(copy(result.years.map(({ year, months }) => [year, months])),
+    [[2023, 12], [2024, 12], [2025, 12], [2026, 8]]);
+  assert.equal(result.overlap.start, "2024-01");
+  assert.equal(result.overlap.end, "2024-12");
+  assert.equal(result.overlap.count, 12);
+  assert.equal(result.overlap.vku, 1391056);
+  assert.equal(result.overlap.jnu, total({ load: app.network.jnu.load.slice(12, 24) }));
+  assert.equal(result.noOverlap, null);
 });

@@ -95,7 +95,8 @@ function navigate() {
   const values = (options.has("campus") ? options : search).getAll("campus");
   const campus = values[0];
   const invalidCampus = values.length > 1 || (values.length === 1 && !Object.hasOwn(network, campus));
-  if (invalidCampus) {
+  if (invalidCampus || campus && !network[campus].load.length) {
+    if (campus === "kmutnb") active = "vku";
     view = "choose";
   } else if (campus) {
     active = campus;
@@ -108,7 +109,7 @@ function navigate() {
       history.replaceState(null, "", canonical);
     }
   }
-  if (typeof syncDecisionFromUrlParams === "function") {
+  if (network[active].load.length && typeof syncDecisionFromUrlParams === "function") {
     syncDecisionFromUrlParams(options);
   }
   const publicView = Object.hasOwn(publicPages, view);
@@ -167,6 +168,7 @@ function render() {
       </div>
       <div class="side-campus-pills" role="group" aria-label="Quick campus switch">
         ${Object.entries(network)
+          .filter(([, campus]) => campus.load.length)
           .map(
             ([k, x]) =>
               `<button type="button" class="${active === k ? "is-on" : ""}" aria-pressed="${active === k}" onclick="switchCampus('${k}')">${x.title}</button>`
@@ -239,8 +241,19 @@ function render() {
     </div>
   `;
 
+  if (!activeInfo.load.length) {
+    $("#page").innerHTML = '<section class="ws-card"><h1>KMUTNB</h1></section>';
+    return;
+  }
+
   if (isPlanner()) {
     showPlanner();
+    if (page === "home") {
+      const rows = annualElectricity(campusData()).map(({ year, months, kwh }) =>
+        `<tr><th scope="row">${year}</th><td>${months} months</td><td>${fmt(kwh, 0)} kWh</td></tr>`).join("");
+      $("#page").insertAdjacentHTML("beforeend", `<section class="ws-card"><h2>Electricity by year</h2>
+        <table><thead><tr><th>Year</th><th>Coverage</th><th>Reported electricity</th></tr></thead><tbody>${rows}</tbody></table></section>`);
+    }
     // On phones the steps are one swipeable row: start it at the current step.
     const rail = $(".lc-step-rail");
     const step = rail?.querySelector("[aria-current]");
@@ -259,14 +272,7 @@ function render() {
 
   if (page === "simulator") calc();
   if (page === "import" && result) showImport();
-  if (page === "sources") {
-    $("#page").insertAdjacentHTML(
-      "afterbegin",
-      `<article class="panel copy" style="margin-bottom:16px"><h2>Campus Decision Datasets · Synergy</h2>` +
-        Object.values(network).map(notes).join('<hr style="border:0;border-top:1px solid var(--edge-quiet);margin:12px 0">') +
-        `</article>`
-    );
-  }
+
 }
 
 function heading(h, p, ctrl = "") {
@@ -624,21 +630,18 @@ function showImport() {
 }
 
 function sources() {
-  return (
-    heading(
-      "Data sources, attribution & licenses",
-      "Synergy · Global Net-Zero AI Co-Lab & Hackathon 2026 · Team 06 (VKU · JNU · KMUTNB)"
-    ) +
-    `<article class="panel copy">
-      <h2>107 Campus Building Outlines · OpenStreetMap (ODbL 1.0)</h2>
-      <p>Building footprints in <code>data/buildings.geojson</code> (12 VKU, 56 JNU, 39 KMUTNB = 107 unique closed ways) and the derived analyst subdivision <code>data/VKU-north-wing.geojson</code> (excluded from the 107 count) are © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>. OSM edit timestamps are not field survey dates; rotated bounding boxes are not surveyed wall dimensions; outlines do not correspond to 107 sub-meters.</p>
-      <h2 style="margin-top:14px">National Grid Emission Factors</h2>
-      <p><b>Vietnam:</b> 0.6592 kg CO₂/kWh (2023 Department of Climate Change / <a href="https://quacert.gov.vn/tin-tuc/chi-tiet/2539" target="_blank" rel="noreferrer">Quacert</a>) and 0.6187 kg CO₂/kWh (2026 Ministry of Agriculture and Environment Official Letter No. 11232/BNNMT-BĐKH). <b>South Korea:</b> 0.4173 kg CO₂e/kWh (2023 <a href="https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598" target="_blank" rel="noreferrer">Ministry of Climate, Energy and Environment</a>, applied as historical proxy to 2026 load). <b>Thailand:</b> 0.5562 kg CO₂/kWh (2026 Thailand Greenhouse Gas Management Organization Mitigation Project EF).</p>
-      <h2 style="margin-top:14px">Reference Benchmark Datasets (Kept Separate from Campus Baselines)</h2>
-      <p><b>CU-BEMS Bangkok:</b> <a href="https://www.nature.com/articles/s41597-020-00582-3" target="_blank" rel="noreferrer">Pipattanasomporn et al. (2020)</a>, Floor 4 lighting, Dec 2019. <b>SeoulTech Mirae Hall:</b> <a href="https://data.mendeley.com/datasets/cmt3nd67fg/1" target="_blank" rel="noreferrer">Hyuk-Yoon Kwon (2025)</a>, CC BY 4.0, shown in source TotalLoad scale. <b>EIU Vietnam:</b> <a href="https://eiusc.eiu.edu.vn/wp-content/uploads/2024/04/EIUSRC_2023_Posted.pdf#page=148" target="_blank" rel="noreferrer">EIU Sustainability Report 2023 Table 4</a>.</p>
-    </article>`
-  );
+  return renderDataProvenance();
 }
+
+window.addEventListener("syn-lang-change", () => {
+  if (page === "sources" && document.body.dataset.surface === "workspace") {
+    const previous = $(".dp-lang")?.matches(":focus");
+    const expanded = [...document.querySelectorAll(".dp-details")].map((details) => details.open);
+    $("#page").innerHTML = sources();
+    document.querySelectorAll(".dp-details").forEach((details, index) => { details.open = expanded[index] ?? false; });
+    if (previous) $(".dp-lang")?.focus();
+  }
+});
 
 function exportPage() {
   if (isPlanner()) return exportPlan();

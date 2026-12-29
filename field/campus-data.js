@@ -9,3 +9,5 @@ export const campusRecords = Object.entries(network).map(([id, d]) => ({
   days: d.days,
   ef: d.efPresets[0],
 }));
+
+export const yearlyElectricity = annualElectricity;

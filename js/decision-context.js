@@ -25,12 +25,13 @@ function decisionReuse() {
  });
 }
 function decisionCampusTable() {
- return `<div class="dc-table-wrap"><table class="dc-table tabular"><thead><tr><th>Campus</th><th>Period</th><th class="num">Total kWh</th><th class="num">kWh/day</th></tr></thead><tbody>
- ${Object.keys(network).map(key=>{
- const d=campusData(key), days=_sum(d.days.slice(0,d.load.length)), tot=_sum(d.load);
- return `<tr><th scope="row">${d.title}</th><td>${period(d)} · ${statusBadgeHtml(d)}</td><td class="num">${fmt(tot,0)}</td><td class="num">${days?fmt(tot/days,0):"—"}</td></tr>`;
- }).join("")}
- </tbody></table></div><p class="tp-note">The sites and periods differ, so use this to check coverage and scale.</p>`;
+ const shared = sharedElectricityWindow(campusData("vku"), campusData("jnu"));
+ if (!shared) return '<p class="tp-note">VKU and JNU have no overlapping reported months.</p>';
+ return `<div class="dc-table-wrap"><table class="dc-table tabular"><thead><tr><th>Campus</th><th>Shared period</th><th class="num">Total kWh</th><th class="num">kWh/day</th></tr></thead><tbody>
+ ${["vku", "jnu"].map((key) =>
+   `<tr><th scope="row">${network[key].title}</th><td>${shared.start} to ${shared.end} · ${shared.count} months</td><td class="num">${fmt(shared[key], 0)}</td><td class="num">${fmt(shared[key] / shared.days, 0)}</td></tr>`
+ ).join("")}
+ </tbody></table></div><p class="tp-note">VKU covers the whole institution. JNU covers Ara Lot 1.</p>`;
 }
 function decisionHeatForm(d) {
  const {heat}=decisionData();

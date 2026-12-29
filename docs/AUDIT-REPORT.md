@@ -18,8 +18,7 @@ Số hiển thị sẵn trong `index.html` và `js/public.js` vẫn là chữ vi
 | Trường | Kỳ | Tổng | Trạng thái | Phạm vi công tơ | Hình và 3D |
 |---|---|---:|---|---|---|
 | VKU | 1–12/2024 | 1,391,056 kWh | Thực tế | Toàn trường | Đà Nẵng |
-| JNU | 9/2025–8/2026 | 2,821,834 kWh | Thực tế | Ara, lô 1 | Jeju |
-| KMUTNB | 1–12/2024 | 900,331 kWh | **Mô phỏng** | 3 tòa giả lập, Bangkok | **Rayong** (lệch) |
+| JNU | 1/2023–8/2026 | 9,393,973 kWh | Thực tế | Ara, lô 1 | Jeju |
 
 Đơn vị: kWh. MWh và GWh đổi qua `toKwh()`, đơn vị lạ bị từ chối.
 

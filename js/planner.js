@@ -95,7 +95,7 @@ function effectiveCoolingSensitivity(s, fit) {
 }
 
 function switchCampus(k) {
-  if (!Object.hasOwn(network, k)) return;
+  if (!network[k]?.load?.length) return;
   active = k;
   document.body.dataset.campus = k;
   persist();
@@ -210,6 +210,7 @@ function renderContextHeader(d, s, r, fc, fit) {
         <div class="ctx-title">
           <div class="pills" role="group" aria-label="Select campus">
             ${Object.entries(network)
+              .filter(([, campus]) => campus.load.length)
               .map(
                 ([k, x]) =>
                   `<button type="button" aria-pressed="${active === k}" onclick="switchCampus('${k}')">${x.title}</button>`
@@ -340,7 +341,7 @@ function showPlanner() {
 function renderMissingEfPrompt(d) {
   const presets = d.efPresets || [];
   const whyNote = d.isSynthetic
-    ? "Left unset by default so synthetic B001–B003 building loads are not automatically counted as official Thailand campus Scope-2 inventory until you confirm a grid factor."
+    ? "A grid factor is required to estimate emissions."
     : "Select an official national grid factor matching the country and billing reference year, or enter a documented manual factor.";
   return `<div class="callout warn-box no-print" style="margin:10px 0 0">
     <strong>Grid emission factor unset (Scope-2 purchased electricity):</strong>
@@ -358,9 +359,6 @@ function renderMissingEfPrompt(d) {
 }
 
 function mvpBuildingScopeText(d) {
-  if (d.title === "KMUTNB") {
-    return "Covers all 3 MVP building categories (Simulated): B001 Academic (12,000 m²), B002 Laboratory (8,500 m²), and B003 Office (6,500 m²) — 27,000 m² total synthetic floor area; 39 OSM roof outlines are separate spatial references.";
-  }
   if (d.title === "JNU") {
     return `Shared site utility meter (Ara Lot 1, ${periodLabel(d)}, three street addresses). Academic, Laboratory, and Office buildings are not sub-metered separately; 56 OSM roof outlines are spatial references only.`;
   }
@@ -407,13 +405,13 @@ function renderForecastHorizonBridge(d, fc) {
 
 /** Every campus with its use per day. The rows open that campus. */
 function overviewCampuses() {
-  return `<ul class="tp-campuses">${Object.keys(network)
+  return `<ul class="tp-campuses">${Object.keys(network).filter((key) => network[key].load.length)
     .map((key) => {
       const campus = campusData(key);
       const days = _sum(campus.days.slice(0, campus.load.length)) || 1;
       return `<li><a href="#home?campus=${key}" ${key === active ? 'aria-current="true"' : ""}>
         <img src="${campusBrands[key].logo}" alt="" width="36" height="36">
-        <span><strong>${campus.title}</strong><small>${period(campus)}${campus.isSynthetic ? " · simulated" : ""}</small></span>
+        <span><strong>${campus.title}</strong><small>${period(campus)}</small></span>
         <b class="tabular">${fmt(_sum(campus.load) / days, 0)} <small>kWh/day</small></b>
       </a></li>`;
     })
@@ -513,7 +511,7 @@ function notes(d) {
         ? '<a href="https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045" target="_blank" rel="noreferrer">University of Danang Decision 5495</a> · Team 06 ERA5 Da Nang meteorology.'
         : d.title === "JNU"
           ? "Team 06 · JNU Ara Lot 1 monthly electricity (MOLIT Architecture HUB, January 2023 to August 2026) and KMA Jeju temperature."
-          : "Team 06 · Synthetic three-building scenario (B001–B003, 27,000 m²). Spatial OSM buildings at KMUTNB are independent geographic references."
+          : "Data requested"
     }</p>
     <p><a href="${nasa(d)}" target="_blank" rel="noreferrer">NASA POWER · SYN1deg</a> 2001–2025 monthly mean daily horizontal irradiance near ${d.lat}°, ${d.lon}°. Every 2 m² of usable roof allows one 400 W module (<code>kWp × GHI × days × PR × (1 − shade)</code>). Operational efficiency reduces demand first; on-site PV direct use is capped by remaining monthly demand; surplus exports receive zero credit in baseline screening.</p>
   `;
@@ -523,7 +521,7 @@ function notes(d) {
 function renderConsumptionForecastChart(d, s, fc, fit, heat) {
   const n = d.load.length;
   // Twelve slots from the first reading (missing months stay as gaps), plus the next month when all twelve exist.
-  const totalSlots = n === 12 ? 13 : 12;
+  const totalSlots = Math.max(12, n + 1);
   const labels = Array.from({ length: totalSlots }, (_, i) =>
     `${monthName(d, i)} '${String(monthOf(d, i).year).slice(-2)}`
   );
@@ -628,7 +626,7 @@ function renderConsumptionForecastChart(d, s, fc, fit, heat) {
         ${labels
           .map(
             (lb, i) =>
-              `<text class="suite-axis-month ${i===fcSlot || (i%3===0 && Math.abs(i-fcSlot)>1) ? "" : "suite-axis-skip"}" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#d97706;font-weight:700" : i === fit.peak ? "fill:#dc2626;font-weight:700" : ""}">${lb}</text>`
+              `<text class="suite-axis-month ${i===fcSlot || (i % (n > 24 ? 6 : 3) === 0 && Math.abs(i - fcSlot) > 1) ? "" : "suite-axis-skip"}" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="${i === fcSlot ? "fill:#d97706;font-weight:700" : i === fit.peak ? "fill:#dc2626;font-weight:700" : ""}">${lb}</text>`
           )
           .join("")}
       </svg>
@@ -1111,7 +1109,7 @@ function auditUI(d, s, r, fit, fc) {
             s.area
               ? `<b>${fmt(r.base / s.area, 1)} kWh/m²</b> over ${period(d)} ${d.isPartial ? "(8-month partial window — not annual EUI)" : ""} · Verify floor area matches meter scope.`
               : d.endUse?.matchedFloorAreaM2
-                ? `Simulated B001–B003 matched floor area (27,000 m²): <b>${fmt(r.base / d.endUse.matchedFloorAreaM2, 1)} kWh/m²</b> (Simulated). Enter custom m² above to override.`
+                ? `Matched floor area: <b>${fmt(r.base / d.endUse.matchedFloorAreaM2, 1)} kWh/m²</b> (Simulated). Enter custom m² above to override.`
                 : "Unavailable — enter gross floor area served by this exact meter to compute kWh/m²."
           }
         </div>
@@ -1303,29 +1301,11 @@ function planResults(d, s, r) {
     ]);
   }
 
-  // Cross-campus evidence-bounded comparison matrix (no rankings!)
-  const stdInterventionKwhDay = ((100 * (40 - 24) * 8) / 1000); // Common 100-fixture × 16 W × 8 h/day = 12.8 kWh/day reference
-  const crossRows = Object.keys(network).map((k) => {
-    const cd = campusData(k);
-    const cs = state(k);
-    const cr = balance(cd, cs);
-    const cDays = _sum(cd.days.slice(0, cd.load.length));
-    const cEf = activeEfMeta(cd, cs);
-    const matchedArea = cs.area ? Number(cs.area) : cd.endUse?.matchedFloorAreaM2 || null;
-    const euiCell = matchedArea
-      ? `${fmt(cr.base / matchedArea, 1)} kWh/m²${cd.isPartial ? " (8 mo)" : ""}`
-      : "— (Unmatched scope)";
-    return [
-      `<button type="button" class="plain" onclick="switchCampus('${k}')">${cd.title} ${I("arrow-up-right")}</button>`,
-      `${period(cd)} (${cDays} d)`,
-      statusBadgeHtml(cd),
-      `${fmt(cr.base / cDays, 1)} kWh/d`,
-      euiCell,
-      `−${fmt(stdInterventionKwhDay * cDays, 0)} kWh (${fmt(stdInterventionKwhDay, 1)} kWh/d)`,
-      `−${fmt(cr.pct, 1)}% (${fmt(cr.grid / 1000, 1)} MWh left)`,
-      cEf.available ? `${fmt(cr.co2 ?? 0, 2)} t ${cEf.gas}` : "Factor unset",
-    ];
-  });
+  const shared = sharedElectricityWindow(campusData("vku"), campusData("jnu"));
+  const crossRows = shared ? ["vku", "jnu"].map((key) => [
+    network[key].title, `${shared.start} to ${shared.end} · ${shared.count} months`,
+    `${fmt(shared[key], 0)} kWh`, `${fmt(shared[key] / shared.days, 1)} kWh/day`
+  ]) : [];
 
   return `
     <article class="panel">
@@ -1380,11 +1360,9 @@ function planResults(d, s, r) {
         <h2>Cross-campus comparison (evidence-bounded)</h2>
         <small>Normalized per day · No institution ranking</small>
       </div>
-      <p>Each site is shown alongside its actual evidence window and measured/simulated status. Common lighting benchmark applies 100 fixtures (40 W → 24 W, 8 h/day = 12.8 kWh/day) across each site's recorded days.</p>
-      ${grid(
-        ["Campus", "Evidence window", "Data status", "Normalized load", "Matched EUI", "Common 100-fixture test", "Active plan Δ", "Avoided emissions"],
-        crossRows
-      )}
+      <p>VKU covers the whole institution. JNU covers Ara Lot 1.</p>
+      ${shared ? grid(["Campus", "Shared period", "Reported electricity", "Daily average"], crossRows)
+        : "<p>VKU and JNU have no overlapping reported months.</p>"}
       <div class="controls" style="margin-top:12px;justify-content:flex-end">
         ${page === "plan" ? go("report", "Generate Decision Report", "arrow-right", true) : ""}
       </div>
@@ -1797,7 +1775,7 @@ function solarUI(d, s, r) {
       <div id="solarResourceTable" style="margin-top:12px">
         ${grid(
           ["Month", "Mean daily GHI (kWh/m²)", "PV generated (kWh)", "Direct on-site use (kWh)", "Uncredited surplus (kWh)"],
-          r.rows.map((x, i) => [monthName(d, i), fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)])
+          r.rows.map((x, i) => [monthLabel(d, i), fmt(d.ghi[i], 3), fmt(x.pv, 1), fmt(x.used, 1), fmt(x.excess, 1)])
         )}
       </div>
     </details>
@@ -1805,11 +1783,11 @@ function solarUI(d, s, r) {
 }
 
 function resourceCompare() {
-  const seq = Object.values(network).map((x) => ({
+  const seq = Object.values(network).filter((x) => x.load.length).map((x) => ({
     name: x.title,
     yield:
       _sum(
-        x.ghi.map(
+        x.ghi.slice(0, 12).map(
           (v, i) => v * [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i]
         )
       ) * 0.8,

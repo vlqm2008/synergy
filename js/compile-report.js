@@ -33,18 +33,20 @@ function compileCampus(key) {
 }
 
 function compileChart({ d, fit }) {
+  const compact = d.load.length > 12;
   const top = Math.max(...fit.daily);
   return `<div class="cr-chart">
     <span class="cr-label">Average daily use by month (kWh/day)</span>
-    <div class="cr-bars" role="img" aria-label="Average daily electricity use for ${d.title}, highest in ${monthName(d, fit.peak)}">
+    <div class="cr-bars${compact ? " cr-bars-long" : ""}" style="--cr-months:${d.load.length}" role="img" aria-label="Average daily electricity use for ${d.title}, highest in ${monthLabel(d, fit.peak)}">
       ${fit.daily
         .map(
-          (value, i) => `<div class="cr-bar${i === fit.peak ? " is-peak" : ""}">
-        <span>${fmt(value, 0)}</span><i style="flex-grow:${(value / top).toFixed(4)}"></i><b>${monthName(d, i)}</b>
+          (value, i) => `<div class="cr-bar${i === fit.peak ? " is-peak" : ""}" title="${monthLabel(d, i)} · ${fmt(value, 0)} kWh/day">
+        <span>${compact ? "" : fmt(value, 0)}</span><i style="flex-grow:${(value / top).toFixed(4)}"></i><b>${compact ? "" : monthName(d, i)}</b>
       </div>`
         )
         .join("")}
     </div>
+    ${compact ? `<small>${monthLabel(d, 0)} – ${monthLabel(d, d.load.length - 1)}</small>` : ""}
   </div>`;
 }
 
@@ -96,12 +98,12 @@ function compileSheet(reports) {
       <div class="cr-meta"><strong>${reports.map(({ d }) => d.title).join(" · ")}</strong><span>${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></div>
     </div>
     ${reports.map(compileSection).join("")}
-    <p class="cr-note">${reports.length > 1 ? "Campuses cover different periods and types of data, so their figures are not added together. " : ""}Savings and Scope 2 values are planning estimates, not verified results.</p>
+    <p class="cr-note">${reports.length > 1 ? "Individual reports show each site’s own period. For a comparison, use the shared period in the planner. " : ""}Savings and Scope 2 values are planning estimates, not verified results.</p>
   </article>`;
 }
 
 function compileReport(d, s, r, fit, fc) {
-  const all = Object.keys(network).map(compileCampus);
+  const all = Object.keys(network).filter((key) => network[key].load.length).map(compileCampus);
   const valid = all.filter((report) => !report.error);
   const picked = valid.filter(({ key }) => !compileChoice || compileChoice.includes(key));
   document.title = picked.length
@@ -110,7 +112,7 @@ function compileReport(d, s, r, fit, fc) {
   return `${renderUnifiedShellHeader(d, "report")}
   <section class="ws-card cr-picker no-print">
     <h1>Compile Decision Report</h1>
-    <p>Choose one to three campuses. They share one A4 page that you can save as PDF.</p>
+    <p>Choose one or both campuses with reported data. They share one A4 page that you can save as PDF.</p>
     <fieldset>
       <legend class="sr-only">Campuses in the report</legend>
       ${all

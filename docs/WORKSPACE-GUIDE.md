@@ -24,7 +24,7 @@ Mở: <https://vlqm2008.github.io/synergy/workspace.html>. Chọn trường ở 
 
 ## Ví dụ nhanh (JNU)
 
-1. Chọn **JNU**. Overview hiện 2,821,834 kWh (9/2025–8/2026).
+1. Chọn **JNU**. Overview hiện 9,393,973 kWh (1/2023–8/2026, 44 tháng).
 2. Mở **Energy Audit**: tháng cao điểm là 3/2026.
 3. Mở **Compare Actions**, giữ mặc định 100 đèn 40 W → 24 W: tiết kiệm ước tính 3,200 kWh, khoảng 1.335 t CO₂e.
 4. Mở **Decision Report** và in PDF.

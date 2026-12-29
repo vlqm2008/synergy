@@ -22,5 +22,4 @@ Prior to **The Living Campus** redesign, Synergy possessed strong deterministic 
 - **Dataset Boundaries & Chronological Forecast Backtests:**
   - **VKU (Da Nang):** 12 reported institutional monthly totals (2024) · **15.23% WAPE** across 10 chronological test months (Last-month repeat).
   - **JNU Ara (Jeju):** 8 reported monthly totals (`Jan–Aug 2026`, Ara Lot 1; two street addresses share one lot ID) · **8.69% WAPE** across 6 chronological test months (Expanding daily mean); `Sep–Dec 2026` explicitly shown as unrecorded gaps and never annualized.
-  - **KMUTNB (Bangkok):** Synthetic 3-building scenario (`B001–B003`, 27,000 m², 2024) · **19.32% WAPE** across 10 simulated test months.
 - **Spatial & AI Honesty:** 107 named OSM roof outlines (`12 VKU`, `56 JNU`, `39 KMUTNB`, ODbL 1.0) remain labeled as unverified screening proxies; AI Advisor defaults to 100% local deterministic execution with explicit payload preview before optional Gemini Cloud requests.

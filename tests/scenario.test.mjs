@@ -3,7 +3,7 @@ import { after, before, test } from "node:test";
 import { startBrowser } from "./helpers/browser.mjs";
 import { startServer } from "./helpers/server.mjs";
 
-const CAMPUSES = ["vku", "jnu", "kmutnb"];
+const CAMPUSES = ["vku", "jnu"];
 let server;
 let browser;
 before(async () => { [server, browser] = await Promise.all([startServer(), startBrowser()]); });

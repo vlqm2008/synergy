@@ -11,7 +11,7 @@
   <p align="center">
     <b>Biến hóa đơn điện của trường đại học thành một việc tiết kiệm điện có thể kiểm chứng.</b>
     <br />
-    AI-powered energy monitoring and decision support for low-carbon campuses, built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.
+    Energy monitoring and decision support for low-carbon campuses, built by Team 06 for the Global Net-Zero AI Co-Lab &amp; Hackathon 2026.
     <br />
     <br />
     <a href="https://vlqm2008.github.io/synergy/"><strong>View live demo »</strong></a>
@@ -248,8 +248,7 @@ The tests cover the calculations, the shared scenario, the layout at several scr
 | Dataset | Coverage | Status |
 |---|---|---|
 | VKU, Da Nang | 1,391,056 kWh, 12 months of 2024 ([University of Danang Decision 5495](https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045)) | Reported |
-| JNU Ara Lot 1, Jeju | 2,821,834 kWh, Sep 2025 to Aug 2026; 44 months from Jan 2023 test the forecast (MOLIT Architecture HUB) | Reported |
-| KMUTNB, Bangkok | 900,331 kWh, 12 months of 2024, for three imagined buildings (27,000 m²) | **Simulated** |
+| JNU Ara Lot 1, Jeju | 9,393,973 kWh across 44 months, Jan 2023 to Aug 2026 (MOLIT Architecture HUB) | Reported |
 | Roof outlines | 107 named buildings (12 VKU, 56 JNU, 39 KMUTNB) from [OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Not surveyed |
 | Sunlight | [NASA POWER](https://power.larc.nasa.gov/) monthly averages, 2001–2025 | Reference |
 
@@ -272,7 +271,7 @@ CO₂ is electricity multiplied by the national grid factor (Scope 2). You can c
 | South Korea 2023 (default for JNU) | 0.4173 kg CO₂e/kWh | [MCEE](https://mcee.go.kr/home/web/board/read.do?boardId=1829260&boardMasterId=939&menuId=10598) |
 | Thailand 2026 (optional) | 0.5562 kg CO₂/kWh | TGO |
 
-KMUTNB starts with the Thai factor. Its electricity data is simulated, so treat its CO₂ as illustrative. The Korean factor is in CO₂e and the others are CO₂ only, so do not compare the campuses' totals directly.
+The Korean factor uses CO₂e. The Vietnam and Thailand factors use CO₂.
 
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
@@ -288,7 +287,6 @@ Scores are WAPE: total error divided by total electricity, lower is better. **Bo
 |---|---:|---:|---:|---:|
 | VKU 2024 | 10 | **15.23%** | 18.26% | 15.41% |
 | JNU Ara, Jan 2023–Aug 2026 | 42 | **8.84%** | 12.15% | 8.25% |
-| KMUTNB 2024 (simulated) | 10 | **19.32%** | 23.35% | 21.47% |
 
 The app picks between the first two methods; the third is only a benchmark, even though it scores better on JNU. Most records are short and the same months were used to pick the method, so treat the scores as a rough guide.
 

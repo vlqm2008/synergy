@@ -119,6 +119,7 @@ function renderUnifiedShellHeader(d, step, nextHref = "", nextLabel = "") {
       <div class="lc-shell-campus">
         <div class="pills" role="group" aria-label="Switch active campus">
           ${Object.entries(network)
+            .filter(([, campus]) => campus.load.length)
             .map(
               ([k, x]) =>
                 `<button type="button" data-pill-campus="${k}" aria-pressed="${active === k}" onclick="switchCampus('${k}')">${typeof campusBrands !== "undefined" && campusBrands[k] ? `<img src="${campusBrands[k].logo}" alt="" class="pill-campus-logo">` : ""}${x.title}</button>`
@@ -197,7 +198,7 @@ function auditTopics(d, s, r, fit, fc) {
       tone: "red",
       facts: [
         ["Above average", `${fmt((fit.daily[fit.peak] / average - 1) * 100, 0)}%`],
-        [`Lowest · ${monthName(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+        [`Lowest · ${monthLabel(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
       ]
     },
     {
@@ -282,9 +283,9 @@ function auditPeak(d, s, r, fit) {
   const lowest = fit.daily.indexOf(Math.min(...fit.daily));
   const above = fit.daily.flatMap((value, i) => (value > average ? [[value, i]] : [])).sort((a, b) => b[0] - a[0]);
   return `${topicStats([
-    [`Peak · ${monthName(d, fit.peak)}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
+    [`Peak · ${monthLabel(d, fit.peak)}`, `${fmt(highest, 0)} kWh/day`, `${fmt((highest / average - 1) * 100, 0)}% above average`],
     ["Average", `${fmt(average, 0)} kWh/day`],
-    [`Lowest · ${monthName(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
+    [`Lowest · ${monthLabel(d, lowest)}`, `${fmt(fit.daily[lowest], 0)} kWh/day`]
   ])}
   ${topicFolds([
     [
@@ -710,7 +711,7 @@ function reportSheet(choice, est, d, s, r, fit, fc) {
       <div class="tabular report-meta-right">
         <div>Status: <strong>${escapeHtml(d.badge || d.kind)}</strong></div>
         <div>Window: <strong>${period(d)}</strong></div>
-        <div class="nz-val-red">Peak: <strong>${monthName(d, fit.peak)} (${fmt(fit.daily[fit.peak], 0)} kWh/d)</strong></div>
+        <div class="nz-val-red">Peak: <strong>${monthLabel(d, fit.peak)} (${fmt(fit.daily[fit.peak], 0)} kWh/d)</strong></div>
       </div>
     </div>
 
@@ -718,7 +719,7 @@ function reportSheet(choice, est, d, s, r, fit, fc) {
       <div class="nz-balance-head">
         <span class="nz-tag-green">● Saved: −${decisionEnergy(est.savedKwh)} (−${fmt(est.savingsPct, 2)}%)</span>
         <span class="nz-tag-yellow">● Forecast (${fc.nextMonthLabel}): ${fmt(fc.forecastKwh, 0)} kWh</span>
-        <span class="nz-tag-red">● Peak Month (${monthName(d, fit.peak)}): ${fmt(d.load[fit.peak], 0)} kWh</span>
+        <span class="nz-tag-red">● Peak Month (${monthLabel(d, fit.peak)}): ${fmt(d.load[fit.peak], 0)} kWh</span>
       </div>
       <div class="nz-balance-track">
         <span class="nz-seg-green" style="width:${Math.max(4, savedShare * 2.5).toFixed(1)}%"></span>

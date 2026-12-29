@@ -22,7 +22,7 @@ async function onLanding(options, check) {
 const heroState = () => ({
   video: document.querySelector(".hero-clip.is-active").dataset.clip,
   card: document.querySelector('[data-rail-campus][aria-pressed="true"]').dataset.railCampus,
-  link: new URL(document.querySelector("[data-workspace]").href).hash.split("campus=")[1]
+  link: new URL(document.querySelector("[data-workspace]").href).hash.split("campus=")[1] ?? "choose"
 });
 
 for (const width of [1440, 1100, 940]) {
@@ -61,7 +61,7 @@ for (const [width, height] of [[1440, 900], [1024, 700], [690, 900], [375, 812]]
 
 test("campus cards and arrows keep the video, card and workspace link together", () => onLanding({}, async (page) => {
   const click = (selector) => page.run((target) => document.querySelector(target).click(), selector);
-  const expect = async (id) => assert.deepEqual(await page.run(heroState), { video: id, card: id, link: id });
+  const expect = async (id) => assert.deepEqual(await page.run(heroState), { video: id, card: id, link: id === "kmutnb" ? "choose" : id });
   await click('[data-rail-campus="kmutnb"]');
   await expect("kmutnb");
   await page.until(() => { const clip = document.querySelector(".hero-clip.is-active"); return !clip.paused && clip.loop; });
@@ -167,7 +167,7 @@ test("on a phone, holding any part of the 360 degree button and dragging turns t
 }));
 
 test("the three campus circles choose the building", () => onLanding({ reducedMotion: true }, async (page) => {
-  for (const [id, name] of [["jnu", "JNU Ara · Jeju"], ["kmutnb", "KMUTNB · Bangkok"], ["vku", "VKU · Da Nang"]]) {
+  for (const [id, name] of [["jnu", "JNU Ara · Jeju"], ["vku", "VKU · Da Nang"]]) {
     const shown = await page.run((id) => {
       document.querySelector(`.st-switch [data-campus="${id}"]`).click();
       return {
@@ -197,7 +197,7 @@ test("the story shows one step at a time and keeps the next action in view", () 
   assert.deepEqual((await state()).open, ["chapter-4"]);
 }));
 
-for (const campus of ["vku", "jnu", "kmutnb"]) {
+for (const campus of ["vku", "jnu"]) {
   test(`the ${campus} building starts at 0 degrees and turns when dragged`, () => onLanding({ reducedMotion: true, query: `?campus=${campus}` }, async (page) => {
     const show = () => page.run(() => document.querySelector("#model").scrollIntoView({ behavior: "instant", block: "center" }));
     const angle = () => page.run(() => [document.querySelector("#orbit-value").textContent, document.querySelector("#orbit-slider").value]);
@@ -236,3 +236,37 @@ test("every team card and organization shows its logo", () => onLanding({}, asyn
   });
   assert.equal(await page.run(() => document.querySelectorAll(".partner-logos li img").length), 7);
 }));
+
+for (const width of [1440, 375]) {
+  test(`VKU forecast and LED economics work at ${width}px`, () => onLanding({ width, reducedMotion: true }, async (page) => {
+    const read = (selector) => page.run((target) => document.querySelector(target).textContent, selector);
+    const enter = (selector, value) => page.run((target, amount) => {
+      const input = document.querySelector(target);
+      input.value = amount;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, selector, value);
+
+    assert.equal(await read("#vku-naive-wape"), "15.23%");
+    assert.equal(await read("#vku-linear-wape"), "24.32%");
+    assert.match(await read("#shift-m-delta"), /32,000 kWh/);
+    assert.match(await read("#shift-m-carbon"), /21.094 t CO₂/);
+    assert.equal(await read("#bill-savings"), "");
+    assert.equal(await read("#led-payback"), "");
+    await enter("#tariff", "2");
+    assert.equal(await read("#bill-savings"), "64,000");
+    assert.equal(await read("#led-payback"), "");
+    await enter("#fixture-cost", "128");
+    assert.equal(await read("#led-payback"), "2");
+    await page.run(() => document.querySelector('[data-fixture-preset="100"]').click());
+    assert.equal(await read("#bill-savings"), "6,400");
+    assert.equal(await read("#led-payback"), "2");
+    await enter("#tariff", "0");
+    assert.equal(await read("#bill-savings"), "0");
+    assert.equal(await read("#led-payback"), "");
+    await enter("#tariff", "-1");
+    assert.equal(await read("#bill-savings"), "");
+    await page.run(() => document.querySelector("#exp-reset").click());
+    assert.match(await read("#shift-m-delta"), /32,000 kWh/);
+    assert.equal(await read("#bill-savings"), "");
+  }));
+}

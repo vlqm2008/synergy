@@ -3290,3 +3290,50 @@ body {
   background: #FA9628;
   color: #0D2614;
 }
+
+.forecast-comparison {
+  margin-top: 2rem;
+}
+.forecast-comparison th,
+.forecast-comparison td {
+  text-align: start;
+}
+.decision-context {
+  max-width: 72ch;
+}
+.lab-finance {
+  min-inline-size: 0;
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+.lab-finance input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+}
+.lab-finance dl {
+  margin-block-end: 0;
+}
+.lab-finance dd {
+  margin-inline-start: 0;
+  min-block-size: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 821px) {
+  .about .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#lab[hidden], #story[hidden], .about-grid[hidden], #campus-evidence[hidden] {
+  display: none;
+}
+.chart-contents:has(.long-record) {
+  overflow-x: auto;
+}
+#chart.long-record {
+  min-width: 90rem;
+}

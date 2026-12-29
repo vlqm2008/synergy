@@ -6,8 +6,7 @@ const publicPages = {
 
 const campusCards = [
   ["vku", "Vietnam", "VKU", "Da Nang", "Reported", "Jan–Dec 2024", "1,391,056 kWh", "University-wide monthly electricity totals (12 mo)."],
-  ["jnu", "South Korea", "JNU Ara", "Jeju", "Reported", "Sep 2025–Aug 2026", "2,821,834 kWh", "Ara Lot 1 site meter, latest 12 months of a 44-month record."],
-  ["kmutnb", "Thailand", "KMUTNB", "Bangkok", "Simulated", "Jan–Dec 2024", "900,331 kWh", "Synthetic three-building scenario (B001–B003 · 27,000 m²)."],
+  ["jnu", "South Korea", "JNU Ara", "Jeju", "Reported", "Jan 2023–Aug 2026", "44 months", "Ara Lot 1 site record."],
 ];
 
 function campusMedia(id, extraClass = "") {
@@ -42,7 +41,7 @@ function campusPicker() {
               <img class="suite-campus-crest" src="assets/logos/${id}-logo.png" alt="${name} logo" loading="lazy">
             </span>
             <span class="suite-pill ${status === "Reported" ? "suite-pill-ok" : "suite-pill-warn"}">${status}</span>
-            <span class="tabular" style="font-weight:700;color:var(--ink)">${periodTxt} · ${wapeTxt}</span>
+            <span class="tabular" style="font-weight:700;color:var(--ink)">${[periodTxt, wapeTxt].filter(Boolean).join(" · ")}</span>
             <span>${scope}</span>
           </span>
         </label>`

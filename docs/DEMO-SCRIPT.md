@@ -11,7 +11,6 @@
 2. Point out the three-campus telemetry rail right below the hero:
    - **VKU (Da Nang):** `1,391,056 kWh` · *Reported 2024* · `~15.2% WAPE (10 test mo)`
    - **JNU Ara (Jeju):** `1,897,838 kWh` · *Partial 8 months (Jan–Aug 2026)* · `~8.7% WAPE (6 test mo)`
-   - **KMUTNB (Bangkok):** `900,331 kWh` · *Simulated 3-building load* · `~19.3% WAPE (10 test mo)`
 3. Note **Guest · Local** in the header: zero login wall, 100% browser-local privacy, with planned Supabase + GitHub OAuth documented transparently.
 
 ## [0:20 – 0:45] The Five-Step 3D Campus Story (`#story`)
