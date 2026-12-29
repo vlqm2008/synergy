@@ -18,7 +18,7 @@ function agentUI(d, s, r) {
           <button type="button" onclick="advisor.preset('solar')">Check solar yield</button>
           <button type="button" onclick="advisor.preset('budget')">Test my target &amp; budget</button>
           <button type="button" onclick="advisor.preset('simulate')">Try 10% savings</button>
-          <button type="button" onclick="advisor.preset('compare')">Compare VKU and JNU</button>
+          <button type="button" onclick="advisor.preset('compare')">Compare campuses</button>
         </div>
 
         <label style="margin-top:10px">Ask a scenario or what-if question
@@ -273,6 +273,7 @@ const advisor = (() => {
         sharedPeriod: shared ? `${shared.start} to ${shared.end} (${shared.count} months)` : "No overlapping reported months",
         vkuKwh: shared?.vku ?? null,
         jnuKwh: shared?.jnu ?? null,
+        illustrativeSites: illustrativeRows().map((row) => `${row.title} ${row.period}: ${round(row.kwh)} kWh (illustrative, not measured)`).join("; ") || null,
       };
     }
 
@@ -345,7 +346,7 @@ const advisor = (() => {
     }
     if (tool === "compare") {
       if (data.vkuKwh == null) return `${data.sharedPeriod}, so VKU and JNU cannot be compared.`;
-      return `Over ${data.sharedPeriod}, VKU reported ${fmt(data.vkuKwh, 0)} kWh and JNU ${fmt(data.jnuKwh, 0)} kWh. VKU covers the whole institution and JNU one site meter (Ara Lot 1), so these totals do not rank the two campuses. KMUTNB is left out because its series is illustrative.`;
+      return `Over ${data.sharedPeriod}, VKU reported ${fmt(data.vkuKwh, 0)} kWh and JNU ${fmt(data.jnuKwh, 0)} kWh. VKU covers the whole institution and JNU one site meter (Ara Lot 1), so these totals do not rank the two campuses.${data.illustrativeSites ? ` For reference only: ${data.illustrativeSites}.` : ""}`;
     }
     if (tool === "budget") {
       return `To reach ${data.targetPercent}% grid reduction at ${data.campus}, ${data.requiredModules == null ? "current direct-use and shading caps cannot reach the target" : `${data.requiredModules} whole 400 W modules are needed (${data.fitsRoof ? "fits within" : "exceeds"} ${data.usableRoofM2} m² usable area)`}. ${data.optimizedCost != null ? `Within your ${data.currency} budget, the solver selects ${data.optimizedModules} modules + ${data.optimizedEfficiencyPercent}% operational reduction (${fmt(data.optimizedReductionPercent, 1)}% total reduction).` : "Add unit costs and a budget in Scenario Planner to run capital optimization."}`;

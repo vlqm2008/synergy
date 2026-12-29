@@ -326,7 +326,7 @@ for (const width of [1440, 375]) {
       assert.deepEqual(state.details, [false, false]);
       assert.match(state.numbers, /44/);
       assert.match(state.numbers, /0\.4173/);
-      assert.doesNotMatch(state.numbers, /900,331|B001/);
+      assert.match(state.numbers, /B001/);
     }
   }));
 }

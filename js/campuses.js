@@ -281,6 +281,16 @@ function sharedElectricityWindow(a, b) {
   };
 }
 
+/** Illustrative series, kept apart from the reported comparison and always labelled. */
+function illustrativeRows() {
+  return Object.values(network).filter((d) => d.isSynthetic && d.load.length).map((d) => ({
+    title: d.title,
+    period: periodLabel(d),
+    days: d.days.reduce((sum, value) => sum + value, 0),
+    kwh: d.load.reduce((sum, value) => sum + value, 0),
+  }));
+}
+
 /** Converts a reading to kWh. An unknown unit is an error, never a guess. */
 function toKwh(value, unit = "kWh") {
   if (!Object.hasOwn(UNIT_TO_KWH, unit)) throw new Error(`Unknown energy unit "${unit}". Use kWh, MWh or GWh.`);

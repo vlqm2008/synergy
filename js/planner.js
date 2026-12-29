@@ -359,6 +359,9 @@ function renderMissingEfPrompt(d) {
 }
 
 function mvpBuildingScopeText(d) {
+  if (d.title === "KMUTNB") {
+    return "Covers all 3 MVP building categories (illustrative): B001 Academic (12,000 m²), B002 Laboratory (8,500 m²), and B003 Office (6,500 m²) — 27,000 m² total floor area; 39 OSM roof outlines are separate spatial references.";
+  }
   if (d.title === "JNU") {
     return `Shared site utility meter (Ara Lot 1, ${periodLabel(d)}, three street addresses). Academic, Laboratory, and Office buildings are not sub-metered separately; 56 OSM roof outlines are spatial references only.`;
   }
@@ -1306,6 +1309,9 @@ function planResults(d, s, r) {
     network[key].title, `${shared.start} to ${shared.end} · ${shared.count} months`,
     `${fmt(shared[key], 0)} kWh`, `${fmt(shared[key] / shared.days, 1)} kWh/day`
   ]) : [];
+  crossRows.push(...illustrativeRows().map((row) => [
+    row.title, `${row.period} · Illustrative`, `${fmt(row.kwh, 0)} kWh`, `${fmt(row.kwh / row.days, 1)} kWh/day`
+  ]));
 
   return `
     <article class="panel">
@@ -1360,7 +1366,7 @@ function planResults(d, s, r) {
         <h2>Cross-campus comparison (evidence-bounded)</h2>
         <small>Normalized per day · No institution ranking</small>
       </div>
-      <p>VKU covers the whole institution. JNU covers Ara Lot 1.</p>
+      <p>VKU covers the whole institution. JNU covers Ara Lot 1. Illustrative rows are not measurements.</p>
       ${shared ? grid(["Campus", "Shared period", "Reported electricity", "Daily average"], crossRows)
         : "<p>VKU and JNU have no overlapping reported months.</p>"}
       <div class="controls" style="margin-top:12px;justify-content:flex-end">

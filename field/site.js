@@ -1,4 +1,4 @@
-import { yearlyElectricity, campusRecords } from "./campus-data.js?v=5";
+import { yearlyElectricity, campusRecords } from "./campus-data.js?v=6";
 import { modelProfiles } from "./model-profiles.js?v=2";
 
 const $ = (selector) => document.querySelector(selector);
@@ -35,6 +35,16 @@ const notes = {
     scope: "Ara Lot 1 site meter, Jeju.",
     limit: "One lot under three addresses. Confirm the meter before site use."
   },
+  kmutnb: {
+    badge: "Illustrative 3-building load",
+    shortBadge: "Illustrative 2024",
+    kind: "simulated",
+    fcMethod: "Same as the latest illustrative month",
+    fcNextLabel: "Jan 2025",
+    computeForecast: (d) => Math.round(d.load[d.load.length - 1]),
+    scope: "Three illustrative buildings, Bangkok (27,000 m²).",
+    limit: "Illustrative data, not measured."
+  }
 };
 
 const modeCopy = {
@@ -206,9 +216,9 @@ function buildWorkspaceLinks() {
 }
 
 const PHOTO_TEXT = {
-  vi: { vku: ["Đà Nẵng, Việt Nam", "2024 · Tổng điện toàn trường"], jnu: ["Jeju, Hàn Quốc", "1/2023–8/2026 · Công tơ khu đất"], kmutnb: ["Bangkok, Thái Lan", ""] },
-  ko: { vku: ["베트남 다낭", "2024 · 대학 전체 보고 전력량"], jnu: ["대한민국 제주", "2023년 1월–2026년 8월 · 부지 계량기"], kmutnb: ["태국 방콕", ""] },
-  th: { vku: ["ดานัง เวียดนาม", "2024 · ยอดรวมทั้งสถาบันตามรายงาน"], jnu: ["เชจู เกาหลีใต้", "ม.ค. 2023–ส.ค. 2026 · มิเตอร์พื้นที่"], kmutnb: ["กรุงเทพฯ ไทย", ""] }
+  vi: { vku: ["Đà Nẵng, Việt Nam", "2024 · Tổng điện toàn trường"], jnu: ["Jeju, Hàn Quốc", "1/2023–8/2026 · Công tơ khu đất"], kmutnb: ["Bangkok, Thái Lan", "2024 · Điện năng minh hoạ"] },
+  ko: { vku: ["베트남 다낭", "2024 · 대학 전체 보고 전력량"], jnu: ["대한민국 제주", "2023년 1월–2026년 8월 · 부지 계량기"], kmutnb: ["태국 방콕", "2024 · 예시 전력 사용량"] },
+  th: { vku: ["ดานัง เวียดนาม", "2024 · ยอดรวมทั้งสถาบันตามรายงาน"], jnu: ["เชจู เกาหลีใต้", "ม.ค. 2023–ส.ค. 2026 · มิเตอร์พื้นที่"], kmutnb: ["กรุงเทพฯ ไทย", "2024 · การใช้ไฟฟ้าตัวอย่าง"] }
 };
 
 function showCampusPhotos() {
@@ -230,10 +240,10 @@ function showCampusPhotos() {
       <div class="field-place-body">
         <p class="eyebrow">${photo.location}</p>
         <h3>${photo.name}</h3>
-        ${photo.key === "kmutnb" ? "" : `<p>${photo.status}</p>`}
-        ${photo.key === "kmutnb" ? "" : `<div class="field-place-links">
+        <p>${photo.status}</p>
+        <div class="field-place-links">
           <a class="button button-paper button-sm" data-lab-campus="${photo.key}" href="#lab">${L(`Test ${photo.name}`, `Thử ${photo.name}`, `${photo.name} 분석`, `วิเคราะห์ ${photo.name}`)}</a>
-        </div>`}
+        </div>
       </div>
     </article>`
     )
@@ -280,10 +290,10 @@ function updateMonthReadout(index, isForecast = false) {
 
 const CAMPUS_LABELS = { vku: "VKU · Da Nang", jnu: "JNU Ara · Jeju", kmutnb: "KMUTNB · Bangkok" };
 const METER_SCOPE = {
-  en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter" },
-  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1" },
-  ko: { vku: "캠퍼스 전체", jnu: "아라 1번지 부지 계량기" },
-  th: { vku: "ทั้งวิทยาเขต", jnu: "มิเตอร์แปลง Ara Lot 1" }
+  en: { vku: "Whole campus", jnu: "Ara Lot 1 site meter", kmutnb: "Three illustrative buildings" },
+  vi: { vku: "Toàn khuôn viên", jnu: "Công tơ lô Ara Lot 1", kmutnb: "Ba tòa nhà minh hoạ" },
+  ko: { vku: "캠퍼스 전체", jnu: "아라 1번지 부지 계량기", kmutnb: "예시 건물 3개 동" },
+  th: { vku: "ทั้งวิทยาเขต", jnu: "มิเตอร์แปลง Ara Lot 1", kmutnb: "อาคารตัวอย่าง 3 หลัง" }
 };
 
 function setCampus(id) {
@@ -362,16 +372,24 @@ function setCampus(id) {
       limit: "Một lô, ba địa chỉ. Cần xác nhận công tơ trước khi sử dụng.",
       fcMethod: "Bằng tháng gần nhất đã ghi nhận"
     },
-
+    kmutnb: {
+      badge: "Chuỗi minh hoạ 3 tòa nhà",
+      shortBadge: "Minh hoạ 2024",
+      scope: "Ba tòa nhà minh hoạ, Bangkok (27.000 m²).",
+      limit: "Số minh hoạ, không phải số đo.",
+      fcMethod: "Bằng tháng minh hoạ gần nhất"
+    }
   };
   const otherNotes = {
     ko: {
       vku: { badge: "대학 전체 보고 전력량", shortBadge: "보고값 2024", scope: "다낭 VKU 캠퍼스 전체 전력량.", limit: "캠퍼스 전체 계량값입니다. 실별 절감은 따로 측정해야 합니다.", fcMethod: "가장 최근 기록 월과 동일" },
       jnu: { badge: "부지 계량기 보고값", shortBadge: "보고값 2023–26", scope: "제주 아라 1번지 부지 계량기.", limit: "한 지번에 주소가 세 개입니다. 사용 전 계량 범위를 확인하세요.", fcMethod: "가장 최근 기록 월과 동일" },
+      kmutnb: { badge: "예시 3개 동 부하", shortBadge: "예시값 2024", scope: "방콕의 예시 건물 3개 동 (27,000 m²).", limit: "예시 데이터이며 실측값이 아닙니다.", fcMethod: "가장 최근 예시 월과 동일" }
     },
     th: {
       vku: { badge: "ยอดรวมทั้งวิทยาเขตตามรายงาน", shortBadge: "ตามรายงาน 2024", scope: "ไฟฟ้าทั้งวิทยาเขต VKU ดานัง", limit: "มิเตอร์ทั้งวิทยาเขต การประหยัดรายห้องต้องวัดแยก", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
       jnu: { badge: "มิเตอร์พื้นที่ตามรายงาน", shortBadge: "ตามรายงาน 2023–26", scope: "มิเตอร์แปลง Ara Lot 1 เชจู", limit: "หนึ่งแปลงมีสามที่อยู่ ควรยืนยันขอบเขตมิเตอร์ก่อนใช้งาน", fcMethod: "เท่ากับเดือนล่าสุดที่บันทึก" },
+      kmutnb: { badge: "โหลดตัวอย่าง 3 อาคาร", shortBadge: "ข้อมูลตัวอย่าง 2024", scope: "อาคารตัวอย่าง 3 หลัง กรุงเทพฯ (27,000 ตร.ม.)", limit: "ข้อมูลตัวอย่าง ไม่ใช่ค่าที่วัดได้", fcMethod: "เท่ากับเดือนตัวอย่างล่าสุด" }
     }
   };
   const vn = lang === "vi" ? viNotes[campus.id] : otherNotes[lang]?.[campus.id];
@@ -425,7 +443,12 @@ function setCampus(id) {
       ko: "<strong>배출계수:</strong> 0.4173 kg CO₂e/kWh · 대한민국 2023",
       th: "<strong>ค่าการปล่อย:</strong> 0.4173 kg CO₂e/kWh · เกาหลีใต้ 2023"
     },
-
+    kmutnb: {
+      en: "<strong>Grid factor:</strong> 0.5562 kg CO₂/kWh · Thailand 2026 (illustrative load)",
+      vi: "<strong>Hệ số phát thải:</strong> 0.5562 kg CO₂/kWh · Thái Lan 2026 (tải minh hoạ)",
+      ko: "<strong>배출계수:</strong> 0.5562 kg CO₂/kWh · 태국 2026 (예시 부하)",
+      th: "<strong>ค่าการปล่อย:</strong> 0.5562 kg CO₂/kWh · ไทย 2026 (โหลดตัวอย่าง)"
+    }
   };
   if ($("#ef-source-note")) {
     const efLine = efByCampus[campus.id] || efByCampus.vku;
@@ -611,7 +634,7 @@ function summarize() {
       carbonShort,
       beforeEyebrow: L(`BEFORE · ${v.before} W BASELINE CIRCUIT`, `TRƯỚC · MẠCH NỀN ${v.before} W`, `변경 전 · ${v.before} W 기준 회로`, `ก่อน · วงจรฐาน ${v.before} W`),
       beforeMain: `${intFmt.format(baseTotal)} kWh`,
-      beforeSub: baseTonnes != null ? `${simulated ? (L("Illustrative baseline", "Nền mô phỏng", "모의 기준선", "ค่าฐานจำลอง")) : L("Reported baseline", "Nền ghi nhận", "보고 기준선", "ค่าฐานตามรายงาน")} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : L("Reported campus period baseline", "Điện nền kỳ ghi nhận", "보고 기간 기준 전력량", "ค่าฐานของช่วงที่รายงาน"),
+      beforeSub: baseTonnes != null ? `${simulated ? (L("Illustrative baseline", "Nền mô phỏng", "예시 기준선", "ค่าฐานจำลอง")) : L("Reported baseline", "Nền ghi nhận", "보고 기준선", "ค่าฐานตามรายงาน")} · ${number.format(baseTonnes)} t ${campus.ef.gasBasis}` : L("Reported campus period baseline", "Điện nền kỳ ghi nhận", "보고 기간 기준 전력량", "ค่าฐานของช่วงที่รายงาน"),
       afterEyebrow: L(`SCENARIO · ${Math.min(v.before, v.after)} W LED RETROFIT`, `KỊCH BẢN · ĐÈN LED ${Math.min(v.before, v.after)} W`, `시나리오 · ${Math.min(v.before, v.after)} W LED 교체`, `สถานการณ์ · เปลี่ยนเป็น LED ${Math.min(v.before, v.after)} W`),
       afterMain: `${intFmt.format(Math.max(0, baseTotal - kwh))} kWh`,
       afterSub: `${L("Est.", "Ước tính", "추정", "ประมาณ")} −${number.format(kwh)} kWh (${avoidedTonnes != null ? `−${carbon.format(avoidedTonnes)} t ${campus.ef.gasBasis}` : L("EF unset", "Chưa gán EF", "배출계수 미설정", "ยังไม่กำหนด EF")}) · ${number.format(100 * kwh / baseTotal)}% of baseline electricity`,
@@ -634,9 +657,9 @@ function summarize() {
       result: L(`+${number.format(added)} kWh added in ${fullMonths[monthOf(campus, v.month).month]}`, `+${number.format(added)} kWh tăng thêm trong ${monthNames[monthOf(campus, v.month).month]}`, `${monthOf(campus, v.month).month + 1}월 +${number.format(added)} kWh 증가`, `เพิ่ม +${number.format(added)} kWh ใน ${monthNames[monthOf(campus, v.month).month]}`),
       formula: `+${v.delta} °C × ${v.sensitivity} kWh/day/°C × ${days} days = +${number.format(added)} kWh (${fullMonths[monthOf(campus, v.month).month]} shifts from ${intFmt.format(monthBase)} to ${intFmt.format(monthBase + added)} kWh).`,
       carbonShort,
-      beforeEyebrow: `${simulated ? (L("ILLUSTRATIVE", "MÔ PHỎNG", "모의", "จำลอง")) : L("RECORDED", "GHI NHẬN", "기록", "บันทึกจริง")} · ${monthLabel(campus, v.month).toUpperCase()}`,
+      beforeEyebrow: `${simulated ? (L("ILLUSTRATIVE", "MÔ PHỎNG", "예시", "จำลอง")) : L("RECORDED", "GHI NHẬN", "기록", "บันทึกจริง")} · ${monthLabel(campus, v.month).toUpperCase()}`,
       beforeMain: `${intFmt.format(monthBase)} kWh`,
-      beforeSub: simulated ? (L("Illustrative monthly baseline", "Nền tháng mô phỏng", "모의 월 기준선", "ค่าฐานรายเดือนจำลอง")) : L(`${days} calendar days · observed month baseline`, `${days} ngày · nền tháng thực tế`, `${days}일 · 실측 월 기준선`, `${days} วัน · ค่าฐานเดือนที่บันทึก`),
+      beforeSub: simulated ? (L("Illustrative monthly baseline", "Nền tháng mô phỏng", "예시 월 기준선", "ค่าฐานรายเดือนจำลอง")) : L(`${days} calendar days · observed month baseline`, `${days} ngày · nền tháng thực tế`, `${days}일 · 실측 월 기준선`, `${days} วัน · ค่าฐานเดือนที่บันทึก`),
       afterEyebrow: L(`STRESSED · +${v.delta} °C WARMER MONTH`, `MÔ PHỎNG · NÓNG HƠN +${v.delta} °C`, `시나리오 · +${v.delta} °C 더운 달`, `สถานการณ์ · เดือนที่ร้อนขึ้น +${v.delta} °C`),
       afterMain: `${intFmt.format(monthBase + added)} kWh`,
       afterSub: `+${number.format(added)} kWh (${carbonShort})`,
@@ -1176,7 +1199,7 @@ async function loadModel() {
   const wire = $("#model-wire");
   const orbit = $("#orbit-slider");
   try {
-    const { createModel } = await import("./campus-model.js?v=11");
+    const { createModel } = await import("./campus-model.js?v=12");
     model = createModel($("#model-stage"), {
       motion: reduced,
       onAngle(degrees) {
@@ -1196,6 +1219,8 @@ async function loadModel() {
       if (summary && campus.load.length) model.update({ ...summary.cues, shift: shiftPct / 100 });
     }
     model.setStep(storyStep);
+    // A slow turn by default; dragging, scrolling or the dial stops it. Visitors who ask for less motion get a still view.
+    model.setAutoRotate(!reduced.matches);
   } catch (error) {
     console.error("3D campus model failed to load", error);
     $("#model-stage").removeAttribute("data-ready");

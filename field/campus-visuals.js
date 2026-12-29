@@ -27,7 +27,7 @@ const campusVisuals = Object.freeze({
     "name": "KMUTNB",
     "location": "Bangkok, Thailand",
     "alt": "KMUTNB university buildings on the bank of the Chao Phraya River in Bangkok, viewed from across the water.",
-    "status": "",
+    "status": "2024 · Illustrative electricity use",
     "date": "2019-07-25",
     "asset": "./field/assets/kmutnb-river-photo.webp",
     "source": "https://commons.wikimedia.org/wiki/File:King_Mongkut%27s_University_of_Technology_North_Bangkok_%28view_from_Chao_Phraya_River%29.jpg",

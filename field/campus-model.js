@@ -3,7 +3,7 @@ import { buildCampusModel, createMaterials } from "./campus-buildings.js";
 import { modelProfiles } from "./model-profiles.js";
 
 const TAU = Math.PI * 2;
-const AUTO_ROTATE_SPEED = 0.32; // radians per second
+const AUTO_ROTATE_SPEED = 0.2; // radians per second
 const WHEEL_TURN_PX = 1400; // wheel travel for one full turn
 const WHEEL_EASE = 14;
 const GLIDE_DECAY = 3.2; // how quickly the spin left by a drag fades, per second

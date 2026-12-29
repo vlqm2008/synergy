@@ -30,8 +30,10 @@ function decisionCampusTable() {
  return `<div class="dc-table-wrap"><table class="dc-table tabular"><thead><tr><th>Campus</th><th>Shared period</th><th class="num">Total kWh</th><th class="num">kWh/day</th></tr></thead><tbody>
  ${["vku", "jnu"].map((key) =>
    `<tr><th scope="row">${network[key].title}</th><td>${shared.start} to ${shared.end} · ${shared.count} months</td><td class="num">${fmt(shared[key], 0)}</td><td class="num">${fmt(shared[key] / shared.days, 0)}</td></tr>`
+ ).join("")}${illustrativeRows().map((row) =>
+   `<tr><th scope="row">${row.title}</th><td>${row.period} · Illustrative</td><td class="num">${fmt(row.kwh, 0)}</td><td class="num">${fmt(row.kwh / row.days, 0)}</td></tr>`
  ).join("")}
- </tbody></table></div><p class="tp-note">VKU covers the whole institution. JNU covers Ara Lot 1.</p>`;
+ </tbody></table></div><p class="tp-note">VKU covers the whole institution. JNU covers Ara Lot 1. Illustrative rows are not measurements.</p>`;
 }
 function decisionHeatForm(d) {
  const {heat}=decisionData();
