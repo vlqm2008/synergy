@@ -330,3 +330,11 @@ for (const width of [1440, 375]) {
     }
   }));
 }
+
+test("the advisor compares VKU and JNU on their shared months", () => onWorkspace("agent?campus=vku", {}, async (page) => {
+  await page.until(() => document.querySelector("#askAI"));
+  await page.run(() => advisor.preset("compare"));
+  const answer = await page.until(() => document.querySelector("#responseAI").textContent);
+  assert.doesNotMatch(answer, /undefined|null|NaN/);
+  assert.match(answer, /2024-01 to 2024-12 \(12 months\).*VKU reported 1,391,056 kWh and JNU /);
+}));

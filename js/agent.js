@@ -18,11 +18,11 @@ function agentUI(d, s, r) {
           <button type="button" onclick="advisor.preset('solar')">Check solar yield</button>
           <button type="button" onclick="advisor.preset('budget')">Test my target &amp; budget</button>
           <button type="button" onclick="advisor.preset('simulate')">Try 10% savings</button>
-          <button type="button" onclick="advisor.preset('compare')">Compare 3 campuses</button>
+          <button type="button" onclick="advisor.preset('compare')">Compare VKU and JNU</button>
         </div>
 
         <label style="margin-top:10px">Ask a scenario or what-if question
-          <textarea id="question" rows="3" maxlength="650" placeholder="e.g., What happens if we cut electricity use by 8% under a +2 °C hotter month, or how do VKU, JNU and KMUTNB compare?"></textarea>
+          <textarea id="question" rows="3" maxlength="650" placeholder="e.g., What happens if we cut electricity use by 8% under a +2 °C hotter month, or how do VKU and JNU compare?"></textarea>
         </label>
         <div class="controls" style="margin-top:8px">
           <button type="button" class="solid" id="askAI" onclick="advisor.run()">Analyze scenario</button>
@@ -344,7 +344,8 @@ const advisor = (() => {
       return `Lighting strategy "${data.lightingStrategy}" (${data.formula}) saves ${fmt(data.lightingSavedKWh, 0)} kWh. Circular inventory (${data.destinationEvidenceStatus}): ${data.inventoryBalanced ? `balanced across ${data.originalFixtures} original units (${data.retainedInService} retained, ${data.reusedElsewhere} reused, ${data.sentForRecyclingShipmentUnits} sent for recycling${data.recyclingShipmentKg != null ? ` [${fmt(data.recyclingShipmentKg, 1)} kg shipment]` : ""}, ${data.disposedUnits} disposed) plus ${data.newUnitsProcuredSeparately} new units procured.` : "unbalanced — reconcile fixture counts in Scenario Planner."}`;
     }
     if (tool === "compare") {
-      return `${data.vkuSummary} | ${data.jnuSummary} | ${data.kmutnbSummary}. Because VKU is an annual institution total, JNU is one site meter rather than a whole campus, and KMUTNB is a 3-building synthetic scenario, compare daily intensities and standardized interventions rather than ranking campuses.`;
+      if (data.vkuKwh == null) return `${data.sharedPeriod}, so VKU and JNU cannot be compared.`;
+      return `Over ${data.sharedPeriod}, VKU reported ${fmt(data.vkuKwh, 0)} kWh and JNU ${fmt(data.jnuKwh, 0)} kWh. VKU covers the whole institution and JNU one site meter (Ara Lot 1), so these totals do not rank the two campuses. KMUTNB is left out because its series is illustrative.`;
     }
     if (tool === "budget") {
       return `To reach ${data.targetPercent}% grid reduction at ${data.campus}, ${data.requiredModules == null ? "current direct-use and shading caps cannot reach the target" : `${data.requiredModules} whole 400 W modules are needed (${data.fitsRoof ? "fits within" : "exceeds"} ${data.usableRoofM2} m² usable area)`}. ${data.optimizedCost != null ? `Within your ${data.currency} budget, the solver selects ${data.optimizedModules} modules + ${data.optimizedEfficiencyPercent}% operational reduction (${fmt(data.optimizedReductionPercent, 1)}% total reduction).` : "Add unit costs and a budget in Scenario Planner to run capital optimization."}`;
