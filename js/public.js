@@ -99,6 +99,7 @@ function campusCaseStudy() {
 function renderPublic(view, invalidCampus = false) {
   const content = { tools: catalogMarkup, case: campusCaseStudy, choose: campusPicker }[view]();
   const shell = document.getElementById("public-site");
+  const chooseHref = view === "tools" ? "#choose?return=tools" : "#choose";
   shell.innerHTML = `<header class="suite-top"><div class="suite-top-inner">
     <a class="suite-brand" href="./index.html" aria-label="Synergy Living Campus home"><img src="assets/synergy-logo.png" alt="" width="34" height="34"><strong>Synergy</strong><span class="suite-brand-sub">Workspace</span></a>
     <a class="bar-home" href="./index.html" aria-label="Back to home page">${I("chevron-left")} <span>Home page</span></a>
@@ -106,7 +107,7 @@ function renderPublic(view, invalidCampus = false) {
       <a href="index.html#story">Living 3D</a>
       <a href="#tools" ${view === "tools" ? 'aria-current="page"' : ""}>Explore tools</a>
       <a href="#case" ${view === "case" ? 'aria-current="page"' : ""}>VKU case</a>
-      <a href="#choose" class="suite-open" ${view === "choose" ? 'aria-current="page"' : ""}>Choose campus</a>
+      <a href="${chooseHref}" class="suite-open" ${view === "choose" ? 'aria-current="page"' : ""}>Choose campus</a>
     </nav>
     <details class="suite-public-menu">
       <summary>Menu</summary>
@@ -114,14 +115,14 @@ function renderPublic(view, invalidCampus = false) {
         <a href="index.html#story">Living 3D Story</a>
         <a href="#tools">Explore tools</a>
         <a href="#case">VKU case study</a>
-        <a href="#choose">Choose campus</a>
+        <a href="${chooseHref}">Choose campus</a>
         <a href="#home?campus=${active}">Open ${active.toUpperCase()} overview</a>
       </nav>
     </details>
   </div></header>
   <div class="suite-content" role="main" tabindex="-1">${
     invalidCampus
-      ? '<p role="status" class="callout warn-box" style="margin-top:20px">This link specifies an invalid campus. Choose VKU, JNU Ara, or KMUTNB below to open its reported workspace.</p>'
+      ? '<p role="status" class="callout warn-box" style="margin-top:20px">This link specifies an invalid campus. Choose VKU or JNU Ara below to open its reported workspace.</p>'
       : ""
   }${content}</div>
   <footer class="suite-footer"><div><strong>Synergy · Team 06</strong><a href="#sources">Data sources</a><a href="field/credits.html">Image credits</a><span>Global Net-Zero AI Co-Lab &amp; Hackathon 2026</span></div></footer>`;
@@ -130,7 +131,10 @@ function renderPublic(view, invalidCampus = false) {
   document.title = publicPages[view] + " · Synergy";
   document.getElementById("sp-campus")?.addEventListener("submit", (event) => {
     event.preventDefault();
-    location.hash = "home?campus=" + new FormData(event.currentTarget).get("campus");
+    const options = new URLSearchParams(location.hash.split("?")[1]);
+    const destination = options.get("return") === "tools" ? "tools" : "home";
+    const campus = new FormData(event.currentTarget).get("campus");
+    location.hash = destination + "?" + new URLSearchParams({ campus });
   });
   shell.querySelector(".suite-content").focus({ preventScroll: true });
 }
