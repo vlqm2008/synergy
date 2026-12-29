@@ -28,7 +28,7 @@ function dataChecksHtml(k) {
 
 function statusBadgeHtml(d) {
   if (d.isUserOverride) return `<span class="tag tag-assumption">User session bills</span>`;
-  if (d.isSynthetic) return `<span class="tag tag-simulated">Simulated</span>`;
+  if (d.isSynthetic) return `<span class="tag tag-simulated">Illustrative</span>`;
   if (d.isPartial) return `<span class="tag tag-partial">Reported · Partial (${d.load.length} mo)</span>`;
   return `<span class="tag tag-reported">Reported</span>`;
 }
@@ -56,7 +56,7 @@ function activeEfMeta(d, s) {
       source: preset.source,
       url: preset.url,
       note: preset.note,
-      provenance: d.isSynthetic ? "Sourced EF × Simulated load" : "Sourced national factor",
+      provenance: d.isSynthetic ? "Sourced EF × Synthetic load" : "Sourced national factor",
     };
   }
   return {
@@ -149,7 +149,7 @@ function openEvidenceDrawer() {
     <p>Every number in the GUI, AI advisor and exported report comes from the same deterministic formulas below. Source records remain immutable.</p>
     <div class="controls" style="margin:10px 0">
       <span class="tag tag-reported">Reported</span>
-      <span class="tag tag-simulated">Simulated</span>
+      <span class="tag tag-simulated">Illustrative</span>
       <span class="tag tag-assumption">User assumption</span>
       <span class="tag tag-forecast">Forecast</span>
       <span class="tag tag-map">Map estimate</span>
@@ -461,7 +461,7 @@ function renderWorkspaceStart(d, s, r, fit, fc) {
           <img src="${campusBrands[active].logo}" alt="${d.title} logo" width="52" height="52">
           <div><h1>${d.title} energy overview</h1><p>${escapeHtml(d.name)}</p></div>
         </div>
-        ${topicCard("audit", { ...usage, facts: undefined, label: d.isSynthetic ? "Simulated electricity" : "Reported electricity" }, "tp-card-plain tp-card-hero")}
+        ${topicCard("audit", { ...usage, facts: undefined, label: d.isSynthetic ? "Illustrative electricity" : "Reported electricity" }, "tp-card-plain tp-card-hero")}
         ${topicStats([
           ["Average per day", usage.facts[0][1]],
           [`Forecast · ${fc.nextMonthLabel}`, forecast.value],
@@ -723,7 +723,7 @@ function homeUI(d, s, r, fit, fc) {
             [
               ...d.load.map((v, i) => [
                 monthLabel(d, i),
-                d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
+                d.isUserOverride ? "User input" : d.isSynthetic ? "Illustrative" : "Reported",
                 d.days[i],
                 fmt(v, 0),
                 fmt(v / d.days[i], 1),
@@ -883,7 +883,7 @@ function renderEndUseSection(d, s) {
       <div class="form-section">
         <div class="line">
           <h3>End-use electricity breakdown</h3>
-          <span class="tag tag-simulated">Explicitly simulated</span>
+          <span class="tag tag-simulated">Illustrative</span>
         </div>
         <p>${escapeHtml(d.endUse.provenance)}.</p>
         <div class="enduse-bars">
@@ -1109,7 +1109,7 @@ function auditUI(d, s, r, fit, fc) {
             s.area
               ? `<b>${fmt(r.base / s.area, 1)} kWh/m²</b> over ${period(d)} ${d.isPartial ? "(8-month partial window — not annual EUI)" : ""} · Verify floor area matches meter scope.`
               : d.endUse?.matchedFloorAreaM2
-                ? `Matched floor area: <b>${fmt(r.base / d.endUse.matchedFloorAreaM2, 1)} kWh/m²</b> (Simulated). Enter custom m² above to override.`
+                ? `Matched floor area: <b>${fmt(r.base / d.endUse.matchedFloorAreaM2, 1)} kWh/m²</b> (Illustrative). Enter custom m² above to override.`
                 : "Unavailable — enter gross floor area served by this exact meter to compute kWh/m²."
           }
         </div>
@@ -1125,7 +1125,7 @@ function auditUI(d, s, r, fit, fc) {
       ["Month", "Status", "Days", "Energy (kWh)", "Daily avg (kWh/d)", "Mean °C", "MoM Δ (kWh/d)", "Retrospective ref (kWh/d)"],
       d.load.map((v, i) => [
         monthLabel(d, i),
-        d.isUserOverride ? "User input" : d.isSynthetic ? "Simulated" : "Reported",
+        d.isUserOverride ? "User input" : d.isSynthetic ? "Illustrative" : "Reported",
         d.days[i],
         fmt(v, 0),
         fmt(fit.daily[i], 1),

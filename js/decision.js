@@ -143,7 +143,7 @@ function renderUnifiedShellHeader(d, step, nextHref = "", nextLabel = "") {
 }
 
 function forecastEvidence(d, fc) {
-  const source = d.isSynthetic ? " Simulated readings only." : "";
+  const source = d.isSynthetic ? " Synthetic values only." : "";
   if (fc.scoresSuppressed) return `${escapeHtml(fc.limitedReason)}${source}`;
   return `Usually off by <strong class="tabular">${fmt(fc.baselineWon ? fc.baselineMaeKwh : fc.candidateMaeKwh, 0)} kWh</strong> across <strong class="tabular">${fc.sampleCount}</strong> chronological test months.${source} ${escapeHtml(fc.limitedReason)}`;
 }
@@ -155,7 +155,7 @@ function exportAuditMonthlyCsv() {
     ["Month", "Status", "Days", "Electricity_kWh", "Daily_Avg_kWh"],
     ...d.load.map((v, i) => [
       monthLabel(d, i),
-      d.isSynthetic ? "Simulated" : "Reported",
+      d.isSynthetic ? "Illustrative" : "Reported",
       d.days[i],
       v,
       Number((v / d.days[i]).toFixed(2))
@@ -229,7 +229,7 @@ function auditTopics(d, s, r, fit, fc) {
       note: period(d),
       facts: [
         ["Months recorded", String(d.load.length)],
-        ["Meters", d.isSynthetic ? "Simulated" : "One site total"]
+        ["Meters", d.isSynthetic ? "Illustrative" : "One site total"]
       ]
     }
   ];
