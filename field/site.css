@@ -3337,3 +3337,5 @@ body {
 #chart.long-record {
   min-width: 90rem;
 }
+
+.evidence-panel[hidden] { display: none; }

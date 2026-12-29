@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="preload" href="./field/assets/hero/vku.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="./field/tokens.css?v=26">
-  <link rel="stylesheet" href="./field/site.css?v=60">
+  <link rel="stylesheet" href="./field/site.css?v=61">
   <link rel="stylesheet" href="./field/story.css?v=2">
   <script defer src="./field/assets/gsap.min.js"></script>
   <script defer src="./field/assets/ScrollTrigger.min.js"></script>
@@ -129,10 +129,11 @@
           </button>
           <button type="button" class="rail-campus" data-rail-campus="jnu" aria-pressed="false">
             <div class="rail-top"><span class="campus-brand-inline"><img src="./assets/logos/jnu-logo.png" alt="" class="campus-mini-logo"><strong>JNU Ara · Jeju</strong></span></div>
-            <div class="rail-metrics tabular"><span class="nz-val-green">44 months</span></div>
+            <div class="rail-metrics tabular"><span class="nz-val-green">9,393,973 kWh</span> <small>· 44 months</small></div>
           </button>
           <button type="button" class="rail-campus" data-rail-campus="kmutnb" aria-pressed="false">
             <div class="rail-top"><span class="campus-brand-inline"><img src="./assets/logos/kmutnb-logo.png" alt="" class="campus-mini-logo"><strong>KMUTNB · Bangkok</strong></span></div>
+            <div class="rail-metrics tabular"><span class="nz-val-green">862,579 kWh</span> <small>· Bldgs 52 &amp; 44 · FY2023</small></div>
           </button>
         </div>
       </div>
@@ -142,7 +143,7 @@
     <section id="evidence" class="evidence section-pad" aria-labelledby="evidence-title">
       <div class="frame">
         <div class="start-steps" aria-label="How to start in 3 steps">
-          <a class="start-step-card" href="#campus-evidence">
+          <a class="start-step-card" data-workspace-audit href="./workspace.html#audit?campus=vku">
             <strong data-i18n="steps.1.title">1. Read reported meter records</strong>
             <span data-i18n="steps.1.desc">Inspect VKU 2024 totals, May peak (140,420 kWh), and the next-month forecast.</span>
           </a>
@@ -161,11 +162,10 @@
             <p class="eyebrow"><i aria-hidden="true"></i> <span data-i18n="evidence.eyebrow">Meter Evidence and Forecast Boundary</span></p>
             <h2 id="evidence-title" data-i18n-html="evidence.title">Read the meter<br>before you act.</h2>
           </div>
-          <p class="decision-context">VKU reports 12 months of institution-wide electricity in 2024. JNU reports 44 months for Ara Lot 1 from January 2023 to August 2026. The shared period is January–December 2024.</p>
-          <p data-i18n="evidence.sub">Pick a campus to see its monthly electricity and next-month forecast.</p>
+          <p class="decision-context">VKU reports 12 months of institution-wide electricity in 2024. JNU reports 44 months for Ara Lot 1 from January 2023 to August 2026. The shared period is January–December 2024. <a href="https://fte.kmutnb.ac.th/wp-content/uploads/2021/km/s2566.pdf#page=175">KMUTNB’s published total</a> covers Faculty of Technical Education buildings 52 and 44 only, October 2022 to September 2023.</p>
         </header>
 
-        <div class="evidence-panel">
+        <div class="evidence-panel" hidden>
           <p id="campus-url-status" class="data-note campus-url-status" role="status" hidden></p>
 
           <div class="campus-switch" role="group" aria-label="Campus dataset switcher">
