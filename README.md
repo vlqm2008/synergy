@@ -16,6 +16,8 @@
     <br />
     <a href="https://vlqm2008.github.io/synergy/"><strong>View live demo »</strong></a>
     &middot;
+    <a href="docs/Team6_Synergy_Final_Presentation.pdf">Presentation</a>
+    &middot;
     <a href="#getting-started">Get started</a>
     &middot;
     <a href="https://github.com/vlqm2008/synergy/issues/new?labels=bug">Report Bug</a>
@@ -34,6 +36,16 @@
   <p align="center"><sub>Landing page. Trang chủ với cảnh quay trên cao của ba trường.</sub></p>
 </div>
 
+<a id="award"></a>
+
+## Award / Giải thưởng
+
+<div align="center">
+  <img src=".github/assets/merit-award.webp" alt="Merit Award board (USD 150) and crystal trophy from the Global Net-Zero AI Co-Lab &amp; Hackathon 2026" width="480">
+  <p><b>🏆 Merit Award (USD 150)</b><br />Korea - Vietnam - Thailand Global Net-Zero AI Co-Lab &amp; Hackathon 2026, Da Nang, December 2026<br />Synergy đạt giải Merit Award tại cuộc thi.</p>
+  <p><a href="docs/Team6_Synergy_Final_Presentation.pdf"><b>View our final presentation (PDF, 14 slides) »</b></a><br /><sub>Xem bài thuyết trình chung kết của Team 06.</sub></p>
+</div>
+
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
@@ -41,6 +53,7 @@
 <details>
   <summary>Table of Contents</summary>
   <ol>
+    <li><a href="#award">Award</a></li>
     <li>
       <a href="#about-the-project">About The Project</a>
       <ul>
