@@ -557,16 +557,18 @@ function controlsMarkup() {
       rangeField("before", L("Existing fixture power", "Công suất đèn cũ", "기존 등기구 소비전력", "กำลังไฟโคมเดิม"), v.before, 20, 80, 2, " W") +
       rangeField("after", L("Retrofit LED power", "Công suất đèn LED mới", "교체 LED 소비전력", "กำลังไฟโคม LED ใหม่"), v.after, 8, 40, 2, " W") +
       rangeField("hours", L("Operating hours in period", "Số giờ bật trong kỳ", "기간 내 점등 시간", "ชั่วโมงใช้งานในช่วงเวลา"), v.hours, 0, 4000, 100, " h") +
-      `<fieldset class="lab-finance">
-        <legend>Estimated retrofit costs and savings</legend>
-        <p>Use the same currency for both inputs. Include installation in the cost per fixture.</p>
+      `<details class="lab-finance">
+        <summary>${L("Costs and payback", "Chi phí và hoàn vốn", "비용 및 회수 기간", "ต้นทุนและระยะคืนทุน")}</summary>
+        <p>Use one currency. Include installation in fixture cost.</p>
+        <div class="lab-finance-inputs">
         <label class="exp-field">Electricity tariff (per kWh)<input id="tariff" name="tariff" type="number" min="0" step="any" inputmode="decimal" value="${v.tariff}"></label>
         <label class="exp-field">Installed cost per fixture<input id="fixture-cost" name="fixtureCost" type="number" min="0" step="any" inputmode="decimal" value="${v.fixtureCost}"></label>
+        </div>
         <dl>
           <div><dt>${campus.load.length === 12 ? "Estimated annual bill savings" : "Estimated bill savings for the recorded period"}</dt><dd><output id="bill-savings" for="tariff count before after hours"></output></dd></div>
           <div><dt>Simple payback (years)</dt><dd><output id="led-payback" for="tariff fixture-cost count before after hours"></output></dd></div>
         </dl>
-      </fieldset>`
+      </details>`
     );
   }
   if (mode === "heat") {
