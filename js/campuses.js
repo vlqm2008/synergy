@@ -124,13 +124,70 @@ const network = {
     title: "KMUTNB",
     area: "Bangkok, Thailand",
     country: "Thailand",
-    name: "King Mongkut’s University of Technology North Bangkok",
+    year: 2024,
+    start: "2024-01",
+    kind: "Synthetic load",
+    badge: "Illustrative",
+    isSynthetic: true,
+    isPartial: false,
+    defaultWay: 158474996,
+    scope:
+      "KMUTNB team scenario · three simulated buildings B001–B003. These figures are not measured at KMUTNB or at Chulalongkorn University.",
+    boundaryNote:
+      "Synthetic 3-building scenario (B001 Academic 12,000 m², B002 Lab 8,500 m², B003 Office 6,500 m²). Mapped OSM roofs are separate spatial references.",
+    load: [
+      86212.24, 82654.14, 54330.47, 54345.47, 55781.47, 81711.81, 93029.58,
+      86606.37, 86944.65, 54471.41, 84598.42, 79645.31,
+    ],
+    days: [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+    ghi: [
+      5.0498, 5.4948, 5.7043, 6.0636, 5.5397, 5.3297, 5.1427, 5.1178, 4.9238,
+      4.7189, 4.855, 4.877,
+    ],
     lat: 13.82,
     lon: 100.515,
-    load: [],
-    days: [],
-    ghi: [],
-    efPresets: [],
+    name: "King Mongkut’s University of Technology North Bangkok",
+    center: [13.82156, 100.51408],
+    temp: [
+      27.24, 27.58, 28.14, 28.9, 29.77, 30.43, 30.67, 30.46, 29.73, 28.85,
+      27.92, 27.5,
+    ],
+    efPresets: [
+      {
+        id: "th_2026_tgo",
+        label: "Thailand Grid 2026 · 0.5562 kg CO₂/kWh (TGO)",
+        value: 0.5562,
+        gasBasis: "CO₂",
+        country: "Thailand",
+        year: 2026,
+        units: "kg CO₂/kWh",
+        source: "Thailand Greenhouse Gas Management Organization (TGO Mitigation Project EF, May 21, 2026)",
+        url: "",
+        note: "Illustrative application only — KMUTNB electricity series is synthetic (B001–B003).",
+      },
+    ],
+    endUse: {
+      status: "Simulated",
+      provenance: "Explicitly simulated in Team 06 synthetic daily dataset (B001–B003, 27,000 m² total)",
+      matchedFloorAreaM2: 27000,
+      ac: [
+        29623.94, 28241.91, 17580.35, 18216.91, 19238.46, 29768.74, 34714.43,
+        32080.62, 31830.88, 18449.05, 29394.89, 27249.58,
+      ],
+      lighting: [
+        15403.76, 14646.55, 7711.02, 7735.07, 7829.06, 13769.33, 15842.31,
+        14744.38, 14725.85, 7738.85, 14882.86, 13875.2,
+      ],
+      equipment: [
+        41184.49, 39765.72, 29039.08, 28393.62, 28713.86, 38173.79, 42472.88,
+        39781.42, 40387.94, 28283.49, 40320.7, 38520.58,
+      ],
+    },
+    sampleAction: {
+      role: "Academic Building Operations Coordinator (Scenario)",
+      unitMassKg: 1.3,
+      coolingTrimKw: 28,
+    },
   },
 };
 
@@ -167,7 +224,15 @@ const manifest = {
       "Only January to August 2026 was checked against the original CSV.",
     ],
   },
-  kmutnb: { status: "requested" },
+  kmutnb: {
+    source: "Team 06 synthetic daily dataset, three buildings (B001–B003)",
+    coverage: { start: "2024-01", end: "2024-12" },
+    unit: "kWh",
+    status: "simulated",
+    geographicScope: { country: "Thailand", city: "Bangkok", meter: "Three simulated buildings" },
+    visualScope: { city: "Rayong", subject: "KMUTNB Rayong campus video and 3D model" },
+    caveats: ["Simulated, not measured at KMUTNB."],
+  },
 };
 
 const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

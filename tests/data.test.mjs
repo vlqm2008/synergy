@@ -20,7 +20,7 @@ test("every dataset has a complete manifest and no mismatch", () => {
     const errors = app.dataIssues(d, app.manifest[key]).filter((issue) => issue.level === "error");
     assert.deepEqual(codes(errors), [], key);
   }
-  assert.deepEqual(codes(app.dataIssues(app.network.kmutnb, app.manifest.kmutnb)), [], "No KMUTNB electricity series");
+  assert.deepEqual(codes(app.dataIssues(app.network.kmutnb, app.manifest.kmutnb)), ["scope-mismatch"], "Rayong pictures, Bangkok figures");
 });
 
 test("JNU shows all 44 reported months", () => {
@@ -76,7 +76,7 @@ test("the landing page and the campus chooser print the figures the engine compu
 });
 
 test("Compare Actions saves the same energy at every campus and carbon with each national factor", () => {
-  const expected = { vku: 2.10944, jnu: 1.33536 };
+  const expected = { vku: 2.10944, jnu: 1.33536, kmutnb: 1.77984 };
   for (const [key, co2] of Object.entries(expected)) {
     const r = app.balance(app.network[key], app.defaults(key));
     assert.ok(Math.abs(r.saved - 3200) < 1e-6);

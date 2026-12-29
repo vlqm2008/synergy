@@ -511,7 +511,7 @@ function notes(d) {
         ? '<a href="https://www.udn.vn/english/Sustainable-Development-Goals/the-university-of-danang-issues-a-commitment-to-carbon-neutrality-by-2030-and-orientation-to-2045" target="_blank" rel="noreferrer">University of Danang Decision 5495</a> · Team 06 ERA5 Da Nang meteorology.'
         : d.title === "JNU"
           ? "Team 06 · JNU Ara Lot 1 monthly electricity (MOLIT Architecture HUB, January 2023 to August 2026) and KMA Jeju temperature."
-          : "Data requested"
+          : "Team 06 synthetic daily dataset (B001–B003), not measured at KMUTNB."
     }</p>
     <p><a href="${nasa(d)}" target="_blank" rel="noreferrer">NASA POWER · SYN1deg</a> 2001–2025 monthly mean daily horizontal irradiance near ${d.lat}°, ${d.lon}°. Every 2 m² of usable roof allows one 400 W module (<code>kWp × GHI × days × PR × (1 − shade)</code>). Operational efficiency reduces demand first; on-site PV direct use is capped by remaining monthly demand; surplus exports receive zero credit in baseline screening.</p>
   `;

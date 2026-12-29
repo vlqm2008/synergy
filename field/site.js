@@ -1,4 +1,4 @@
-import { yearlyElectricity, campusRecords } from "./campus-data.js?v=4";
+import { yearlyElectricity, campusRecords } from "./campus-data.js?v=5";
 import { modelProfiles } from "./model-profiles.js?v=2";
 
 const $ = (selector) => document.querySelector(selector);

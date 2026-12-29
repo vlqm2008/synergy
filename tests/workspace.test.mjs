@@ -18,7 +18,7 @@ async function onWorkspace(hash, options, check) {
   }
 }
 
-for (const campus of ["vku", "jnu"]) {
+for (const campus of ["vku", "jnu", "kmutnb"]) {
   test(`sidebar buttons fit and stay readable for ${campus}`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
     const buttons = await page.run(() => {
       // A canvas turns any CSS colour, color-mix() included, into plain RGB.
@@ -46,7 +46,7 @@ for (const campus of ["vku", "jnu"]) {
         };
       });
     });
-    assert.equal(buttons.length, 4);
+    assert.equal(buttons.length, 5);
     for (const button of buttons) {
       const first = buttons.find((other) => other.group === button.group);
       assert.ok(button.insidePod, `${button.text} leaves its box`);
@@ -89,7 +89,7 @@ for (const [width, height] of [[1440, 900], [375, 812]]) {
 const pick = (campus) => document.querySelector(`[name="compile-campus"][value="${campus}"]`).click();
 const compiled = () => [...document.querySelectorAll("[data-compiled-campus]")].map((el) => el.dataset.compiledCampus);
 
-test("the compiled report puts one or two campuses on one A4 page", () => onWorkspace("report?campus=vku", {}, async (page) => {
+test("the compiled report puts one to three campuses on one A4 page", () => onWorkspace("report?campus=vku", {}, async (page) => {
   await page.run(() => document.querySelector('.dc-export a[href="#report?view=compile"]').click());
   await page.until(() => document.querySelector(".cr-sheet"));
 
@@ -103,10 +103,10 @@ test("the compiled report puts one or two campuses on one A4 page", () => onWork
     const [width, height] = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/).slice(1).map(Number);
     assert.ok(Math.abs(width - 595) < 2 && Math.abs(height - 842) < 2, `page is ${width} x ${height} pt, not A4`);
   };
-  await check(["vku", "jnu"]);
+  await check(["vku", "jnu", "kmutnb"]);
   // The fullest report: every campus also has a hotter month, an equipment reuse plan and solar.
   await page.run(() => {
-    for (const campus of ["vku", "jnu"]) withCampus(campus, () => {
+    for (const campus of Object.keys(network)) withCampus(campus, () => {
       const data = decisionData();
       data.heat = { enabled: true, month: 0, delta: 2, sensitivity: 45 };
       data.reuse = { enabled: true, retained: 60, reused: 20, recycled: 20, disposed: 0, unknown: 0 };
@@ -114,10 +114,12 @@ test("the compiled report puts one or two campuses on one A4 page", () => onWork
     });
     render();
   });
-  await check(["vku", "jnu"]);
+  await check(["vku", "jnu", "kmutnb"]);
   await page.run(pick, "jnu");
-  await check(["vku"]);
+  await check(["vku", "kmutnb"]);
   await page.run(pick, "vku");
+  await check(["kmutnb"]);
+  await page.run(pick, "kmutnb");
   assert.deepEqual(await page.run(compiled), []);
   assert.equal(await page.run(() => document.querySelector(".cr-picker button").disabled), true);
 }));
@@ -125,7 +127,7 @@ test("the compiled report puts one or two campuses on one A4 page", () => onWork
 test("the compiled report shows the same figures as each campus report", () => onWorkspace("report?view=compile", {}, async (page) => {
   await page.until(() => document.querySelector(".cr-sheet"));
   const saved = await page.run(() => Object.fromEntries([...document.querySelectorAll("[data-compiled-campus]")].map((el) => [el.dataset.compiledCampus, el.querySelector(".is-saving strong").innerText.match(/[\d,.]+ kWh/)[0]])));
-  for (const campus of ["vku", "jnu"]) {
+  for (const campus of ["vku", "jnu", "kmutnb"]) {
     await page.run((next) => { location.hash = `report?campus=${next}`; }, campus);
     const single = await page.until((next) => document.querySelector(`[data-report-campus="${next}"] .nz-card-green strong`)?.innerText, campus);
     assert.ok(single.includes(saved[campus]), `${campus}: ${saved[campus]} is not in "${single}"`);
@@ -146,7 +148,7 @@ const click = (page, selector) => page.run((target) => document.querySelector(ta
 const showsTopic = (page, topic) => page.until((id) => document.querySelector(".tp-detail")?.dataset.topic === id, topic);
 const cards = () => [...document.querySelectorAll("[data-topic-card]")].map((el) => el.dataset.topicCard);
 
-for (const campus of ["vku", "jnu"]) {
+for (const campus of ["vku", "jnu", "kmutnb"]) {
   test(`cards on the left swap the details on the right for ${campus}`, () => onWorkspace(`home?campus=${campus}`, {}, async (page) => {
     for (const [route, topics] of Object.entries(SPLIT)) {
       await page.run((next) => { location.hash = next; }, `${route}?campus=${campus}`);

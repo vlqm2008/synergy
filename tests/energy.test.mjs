@@ -131,7 +131,7 @@ test("each campus starts with the documented example and no solar", () => {
     assert.equal(r.used, 0, key);
   }
   near(app.balance(app.network.vku, app.defaults("vku")).co2, 2.10944);
-  assert.equal(app.forecastNextMonth(app.network.kmutnb).available, false);
+  assert.equal(app.forecastNextMonth(app.network.kmutnb).available, true);
 });
 
 test("next month gets an equal share of the hours", () => {
