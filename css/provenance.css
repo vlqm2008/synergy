@@ -54,3 +54,33 @@
   .dp-table tbody .dp-empty { display: none; }
   .dp-mobile-label { display: block; font-weight: 600; }
 }
+
+.dp-campus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+.dp-campus-card {
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid #d5d7d9;
+  border-radius: .45rem;
+}
+.dp-page .dp-campus-card h3 {
+  margin: 0 0 .6rem;
+  color: #283433;
+  font-size: 1rem;
+}
+.dp-campus-card dl { margin: 0; }
+.dp-campus-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  gap: .5rem;
+  padding: .35rem 0;
+  border-block-start: 1px solid #e8e9ea;
+}
+.dp-campus-card dt { font-weight: 650; }
+.dp-campus-card dd { margin: 0; min-width: 0; }
+@media (max-width: 900px) {
+  .dp-campus-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -312,13 +312,15 @@ for (const width of [1440, 375]) {
         title: document.querySelector(".dp-page h1").textContent,
         overflow: document.documentElement.scrollWidth > innerWidth,
         sections: document.querySelectorAll(".dp-table").length,
+        campuses: document.querySelectorAll(".dp-campus-card").length,
         details: [...document.querySelectorAll(".dp-details")].map(({ open }) => open),
         numbers: document.querySelector(".dp-page").textContent,
       }));
       assert.equal(state.lang, lang);
       assert.equal(state.title, title);
       assert.equal(state.overflow, false);
-      assert.equal(state.sections, 3);
+      assert.equal(state.sections, 2);
+      assert.equal(state.campuses, 3);
       assert.deepEqual(state.details, [false, false]);
       assert.match(state.numbers, /44/);
       assert.match(state.numbers, /0\.4173/);

@@ -7,8 +7,8 @@ const provenanceCopy = {
     campusCols: ["Campus", "Data", "Period", "Status", "Source", "Limitation"],
     rows: [
       ["Monthly electricity · 12 months", "Jan–Dec 2024", "Reported", "University of Danang · Decision 5495", "Institution-wide totals cannot identify waste in individual buildings or by end use."],
-      ["Monthly electricity · Ara Lot 1", "Jan 2023 – Aug 2026 (44 months)", "Reported", "MOLIT Architecture HUB · Team 06 dataset", "Confirm the meter boundary. Three addresses appear under the lot, which excludes other lots. Only Jan–Aug 2026 was checked against the original CSV."],
-      ["Data requested"]
+      ["Monthly electricity · Ara Lot 1", "Sep 2025 – Aug 2026 (summary window)", "Reported", "MOLIT Architecture HUB · Team 06 dataset", "Confirm the meter boundary. Three addresses appear under the lot, which excludes other lots. Only Jan–Aug 2026 was checked against the original CSV. Forecast testing uses Jan 2023 – Aug 2026 (44 months)."],
+      ["Previous electricity scenario", "", "Simulated", "", "The previous scenario used synthetic values. No measured campus readings are shown."]
     ],
     solar: "Solar method",
     formula: "PV generation (kWh) = capacity (kWp) × daily irradiance (kWh/m²/day) × days × performance ratio × (1 − shading fraction).",
@@ -35,8 +35,8 @@ const provenanceCopy = {
     campusCols: ["Trường", "Dữ liệu", "Kỳ", "Trạng thái", "Nguồn", "Giới hạn"],
     rows: [
       ["Điện theo tháng · 12 tháng", "01–12/2024", "Đã công bố", "Đại học Đà Nẵng · Quyết định 5495", "Tổng điện toàn trường không xác định được lãng phí theo từng tòa nhà hay mục đích sử dụng."],
-      ["Điện theo tháng · Lô Ara 1", "01/2023 – 08/2026 (44 tháng)", "Đã công bố", "MOLIT Architecture HUB · Dữ liệu Team 06", "Cần xác nhận phạm vi công tơ. Lô có ba địa chỉ và không bao gồm các lô khác. Chỉ 01–08/2026 đã được đối chiếu với CSV gốc."],
-      ["Đã yêu cầu dữ liệu"]
+      ["Điện theo tháng · Lô Ara 1", "09/2025 – 08/2026 (kỳ tóm tắt)", "Đã công bố", "MOLIT Architecture HUB · Dữ liệu Team 06", "Cần xác nhận phạm vi công tơ. Lô có ba địa chỉ và không bao gồm các lô khác. Chỉ 01–08/2026 đã được đối chiếu với CSV gốc. Kiểm thử dự báo dùng 44 tháng từ 01/2023 đến 08/2026."],
+      ["Kịch bản điện trước đây", "", "Mô phỏng", "", "Kịch bản trước đây dùng số liệu mô phỏng. Trang không hiển thị số đo của trường."]
     ],
     solar: "Phương pháp tính điện mặt trời",
     formula: "Điện mặt trời (kWh) = công suất (kWp) × bức xạ ngày (kWh/m²/ngày) × số ngày × tỷ lệ hiệu suất × (1 − tỷ lệ che bóng).",
@@ -63,8 +63,8 @@ const provenanceCopy = {
     campusCols: ["대학", "데이터", "기간", "상태", "출처", "한계"],
     rows: [
       ["월별 전력 사용량 · 12개월", "2024년 1–12월", "보고됨", "다낭대학교 · 결정 제5495호", "대학 전체 합계로는 건물이나 용도별 낭비를 파악할 수 없습니다."],
-      ["월별 전력 사용량 · 아라 1번지", "2023년 1월 – 2026년 8월 (44개월)", "보고됨", "국토교통부 건축HUB · Team 06 데이터", "계량 범위를 확인해야 합니다. 이 지번에는 주소 세 곳이 나타나며 다른 지번은 제외됩니다. 2026년 1–8월만 원본 CSV와 대조했습니다."],
-      ["데이터 요청됨"]
+      ["월별 전력 사용량 · 아라 1번지", "2025년 9월 – 2026년 8월 (요약 기간)", "보고됨", "국토교통부 건축HUB · Team 06 데이터", "계량 범위를 확인해야 합니다. 이 지번에는 주소 세 곳이 나타나며 다른 지번은 제외됩니다. 2026년 1–8월만 원본 CSV와 대조했습니다. 예측 검증에는 2023년 1월부터 2026년 8월까지 44개월을 사용합니다."],
+      ["이전 전력 시나리오", "", "모의", "", "이전 시나리오는 합성 데이터를 사용했습니다. 대학 실측 데이터는 표시하지 않습니다."]
     ],
     solar: "태양광 산정 방법",
     formula: "발전량 (kWh) = 용량 (kWp) × 일평균 일사량 (kWh/m²/일) × 일수 × 성능비 × (1 − 음영 비율).",
@@ -91,8 +91,8 @@ const provenanceCopy = {
     campusCols: ["มหาวิทยาลัย", "ข้อมูล", "ช่วงเวลา", "สถานะ", "แหล่งที่มา", "ข้อจำกัด"],
     rows: [
       ["ไฟฟ้ารายเดือน · 12 เดือน", "ม.ค.–ธ.ค. 2024", "รายงานแล้ว", "มหาวิทยาลัยดานัง · คำตัดสิน 5495", "ยอดรวมทั้งมหาวิทยาลัยใช้ระบุความสูญเปล่าแยกตามอาคารหรือประเภทการใช้ไม่ได้"],
-      ["ไฟฟ้ารายเดือน · แปลง Ara Lot 1", "ม.ค. 2023 – ส.ค. 2026 (44 เดือน)", "รายงานแล้ว", "MOLIT Architecture HUB · ข้อมูล Team 06", "ต้องยืนยันขอบเขตมิเตอร์ แปลงนี้มีสามที่อยู่และไม่รวมแปลงอื่น ตรวจสอบกับ CSV ต้นฉบับเฉพาะ ม.ค.–ส.ค. 2026"],
-      ["ขอข้อมูลแล้ว"]
+      ["ไฟฟ้ารายเดือน · แปลง Ara Lot 1", "ก.ย. 2025 – ส.ค. 2026 (ช่วงสรุป)", "รายงานแล้ว", "MOLIT Architecture HUB · ข้อมูล Team 06", "ต้องยืนยันขอบเขตมิเตอร์ แปลงนี้มีสามที่อยู่และไม่รวมแปลงอื่น ตรวจสอบกับ CSV ต้นฉบับเฉพาะ ม.ค.–ส.ค. 2026 ใช้ 44 เดือนตั้งแต่ ม.ค. 2023 ถึง ส.ค. 2026 เพื่อทดสอบการพยากรณ์"],
+      ["สถานการณ์ไฟฟ้าเดิม", "", "จำลอง", "", "สถานการณ์เดิมใช้ข้อมูลสังเคราะห์ หน้านี้ไม่แสดงค่าที่วัดจากมหาวิทยาลัย"]
     ],
     solar: "วิธีคำนวณพลังงานแสงอาทิตย์",
     formula: "พลังงานไฟฟ้า (kWh) = กำลังติดตั้ง (kWp) × รังสีรายวัน (kWh/m²/วัน) × จำนวนวัน × อัตราส่วนสมรรถนะ × (1 − สัดส่วนเงาบัง)",
@@ -133,10 +133,12 @@ function renderDataProvenance() {
     "https://docs.google.com/spreadsheets/d/1jB93ZZ6vRQGkZy22vuCh1YkHkYOsAPZZWNADCQ_IsgM/edit?gid=1049218885#gid=1049218885"
   ];
   const badge = (label, reported) => `<span class="dp-badge ${reported ? "dp-reported" : "dp-requested"}">${escapeHtml(label)}</span>`;
-  const campusRows = ["VKU", "JNU", "KMUTNB"].map((name, index) => {
+  const campusCards = ["VKU", "JNU", "KMUTNB"].map((name, index) => {
     const [data, period, status, source, limit] = text.rows[index];
-    if (index === 2) return [name, "", "", badge(data, false), "", ""];
-    return [name, escapeHtml(data), escapeHtml(period), badge(status, true), provenanceLink(source, campusSources[index]), escapeHtml(limit)];
+    const entries = [escapeHtml(data), escapeHtml(period), badge(status, index < 2), provenanceLink(source, campusSources[index]), escapeHtml(limit)];
+    return `<article class="dp-campus-card"><h3>${name}</h3><dl>
+      ${entries.map((entry, i) => `<div><dt>${escapeHtml(text.campusCols[i+1])}</dt><dd>${entry || "—"}</dd></div>`).join("")}
+    </dl></article>`;
   });
   const factors = [
     [0, network.vku.efPresets[0], "Department of Climate Change / Quacert"],
@@ -162,7 +164,7 @@ function renderDataProvenance() {
         ${languages.map(([key, name]) => `<option lang="${key}" value="${key}" ${key === lang ? "selected" : ""}>${name}</option>`).join("")}
       </select></label>
     </header>
-    <section class="dp-section"><h2 id="dp-campus">${text.campus}</h2>${provenanceTable("dp-campus", text.campusCols, campusRows)}</section>
+    <section class="dp-section"><h2 id="dp-campus">${text.campus}</h2><div class="dp-campus-grid">${campusCards.join("")}</div></section>
     <section class="dp-section"><h2 id="dp-solar">${text.solar}</h2>
       <p class="dp-formula">${text.formula}</p><p>${text.solarNote}</p><p>${text.solarSource}</p>
       ${provenanceTable("dp-solar", text.solarCols, solarRows)}
